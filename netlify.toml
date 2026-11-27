@@ -1,0 +1,32 @@
+# Beyond the Alibi: the home page, the admin page, and both games on one site.
+#   /            home page          (public/index.html)
+#   /admin       site admin         (public/admin.html)
+#   /murder/     Murder & Motive    (public/murder/index.html)
+#   /neighbor/   Nice Quiet Neighbor (public/neighbor/index.html)
+[build]
+  publish = "public"
+  command = "echo 'no build step'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/murder"
+  to = "/murder/"
+  status = 301
+
+[[redirects]]
+  from = "/neighbor"
+  to = "/neighbor/"
+  status = 301
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
