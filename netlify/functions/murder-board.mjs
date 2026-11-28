@@ -3,7 +3,9 @@ import { json, readSession } from '../lib/murder/util.mjs';
 import { getDoc } from '../lib/murder/firestore.mjs';
 import { currentChallenges, topCareers, topCases, topWeek } from '../lib/murder/game.mjs';
 
-const pub = c => c && { id: c.id, type: c.type, title: c.title, blurb: c.blurb, code: c.code, seed: c.seed, era: c.era, diff: c.diff, mutators: c.mutators || [], attempts: c.attempts, startedAt: c.startedAt };
+const pub = c => c && { id: c.id, type: c.type, title: c.title, blurb: c.blurb, code: c.code, seed: c.seed, era: c.era, diff: c.diff, mutators: c.mutators || [], attempts: c.attempts, startedAt: c.startedAt,
+  // the case week's custom killer nickname and suspect names, so players see them too
+  nick: c.nick || '', names: Array.isArray(c.names) ? c.names : [], sname: c.sname || '', srole: c.srole || 'innocent' };
 
 export default async (req) => {
   try {
