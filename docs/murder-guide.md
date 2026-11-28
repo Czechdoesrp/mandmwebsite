@@ -226,7 +226,7 @@ Netlify only reads variables when it deploys: **Deploys → Trigger deploy**.
 
 
 ## Custom Case of the Week
-In the admin panel, a case week can also have a **Killer's nickname** (replaces the generated one everywhere), a **Custom suspect name** (replaces one of the twelve suspects), and **That suspect is** Innocent or The killer. Players aren't told which. The **Description** shows at the top of the case and in the Discord announcement.
+In the admin panel, a case week can also have a **Killer's nickname** (replaces the generated one everywhere) and its own **Suspect names**. Press **Choose suspect names** to list all twelve suspects by job and age, then type a name for any you want to rename (blank keeps the generated name), or paste a list of up to twelve names and press **Fill in order** or **Fill in random order**. Only names change; jobs, alibis and clues stay the same, so the case plays exactly as generated. **Show spoilers** marks which slot is the killer. Two suspects can't share a name. The **Description** shows at the top of the case and in the Discord announcement. (Weeks published before this change may carry the older single **Custom suspect name**; the game still honours it.)
 
 ## Achievements
 - 50 badges in four tiers (Common, Uncommon, Rare, Legendary). Players see them under **Achievements** on the title screen.
