@@ -245,7 +245,7 @@
     <form class="card" id="hofForm">
       <p class="kicker">Leaderboards</p>
       <h2>Hall of Fame</h2>
-      <p class="hint">Reads the top 5 straight from each game's Firebase leaderboard. Find the project ID in Firebase under Project settings. The collection is the name you see in Firestore Database, for example <code>lives</code>. For the live weekly challenge, use <code>challenges/{active}/entries</code> and it follows whichever challenge is active. Leave a game blank to hide it.</p>
+      <p class="hint">Reads the top 5 straight from each game's Firebase leaderboard. Find the project ID in Firebase under Project settings. The collection is the name you see in Firestore Database, for example <code>lives</code>. For the live weekly challenge, use <code>challenges/{active}/entries</code> and it follows whichever challenge is active. Chain of Custody and Family Business come filled in with their all-time boards (<code>coc_players</code> / <code>bestCase</code> and <code>fb_players</code> / <code>bestScore</code>); add the project ID to switch them on. Their weekly boards are <code>coc_challenges/{active}/entries</code> and <code>fb_challenges/{active}/entries</code> with score field <code>score</code>. Leave a game's project ID blank to hide it.</p>
       <div id="hofBoards" style="display:flex;flex-direction:column;gap:14px"></div>
       <button class="btn red" type="submit">Save leaderboards</button>
       <div class="msg" id="hofMsg" hidden></div>
@@ -524,6 +524,7 @@
         '</div><div class="btnrow"><button class="mini" type="button" data-test="' + i + '">Test connection</button></div><div class="lbres" id="lbres' + i + '" hidden></div></fieldset>';
     }).join('');
     boards.forEach(function(b, i){ BF.forEach(function(f){ $('b' + i + f[0]).value = b[f[0]] || ''; }); });
+    boards.forEach(function(b, i){ if (b.label) $('hofBoards').querySelector('[data-b="' + i + '"] legend').textContent = b.label; });
   }
   function readBoard(i){ var o = {}; BF.forEach(function(f){ o[f[0]] = $('b' + i + f[0]).value.trim(); }); return o; }
   $('hofBoards').addEventListener('click', function(e){
@@ -541,7 +542,7 @@
   });
   $('hofForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var boards = [0, 1].map(readBoard);
+    var boards = Array.prototype.map.call($('hofBoards').querySelectorAll('fieldset'), function(f, i){ return readBoard(i); });
     postContent('leaderboards', boards, $('hofMsg'), 'Saved. Scores refresh on the home page about once a minute.').catch(function(){});
   });
 
