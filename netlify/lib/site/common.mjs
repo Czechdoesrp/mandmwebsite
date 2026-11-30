@@ -79,6 +79,9 @@ export const DEFAULT_CONTENT = {
   leaderboards: [
     { label: "Murder & Motive", projectId: "", collection: "", nameField: "name", scoreField: "score", apiKey: "" },
     { label: "Nice Quiet Neighbor", projectId: "", collection: "", nameField: "name", scoreField: "score", apiKey: "" },
+    // New games come pre-filled with their all-time board; they stay hidden until a project ID is saved.
+    { label: "Chain of Custody", projectId: "", collection: "coc_players", nameField: "name", scoreField: "bestCase", apiKey: "" },
+    { label: "Family Business", projectId: "", collection: "fb_players", nameField: "name", scoreField: "bestScore", apiKey: "" },
   ],
   updatedAt: null,
 };
