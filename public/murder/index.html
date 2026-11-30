@@ -595,7 +595,7 @@ let nextDiff=store.get("mm_diff",0);if(!DIFF[nextDiff])nextDiff=0;
 const maxHours=()=>Math.max(3,8+D().h-(hasMut("nightshift")?1:0)+(rank()>=1?1:0)+(rank()>=4?1:0)-(P.panic>=60?1:0)-(P.panic>=80?1:0)+(P.career&&K?(K.partner&&K.partner.close>=50?1:0)-(K.stress>=70?1:0)-(K.health<35?1:0):0));
 function newSeed(){let s;const a=new Uint32Array(1);do{crypto.getRandomValues(a);s=a[0]}while(stats.seeds.includes(s));return s}
 function startCase(seed,diff,career,opts){opts=opts||{};sel=null;if(!stats.seeds.includes(seed)){stats.seeds.push(seed);if(stats.seeds.length>5000)stats.seeds.shift();store.set("nta_stats",stats)}
-  C=generate(seed);P={day:1,hours:8,vs:[0,1],nxt:2,saved:[],panic:25,done:{},clues:[],letters:[],tags:{},dug:{},alibi:{},talked:{},sus:{},watched:{},searched:{},stake:null,patrol:null,press:0,profile:false,over:null,tab:"victims",confirm:null,notice:""};if(career)P.career=1;P.muts=career&&K?caseMuts(K.muts):(opts.muts||[]);P.challenge=opts.challenge||null;if(opts.preview)P.preview=1;if(opts.custom&&(opts.custom.blurb||opts.custom.nick||opts.custom.sname||(opts.custom.names||[]).some(Boolean)))P.custom=opts.custom;applyCaseMuts(C,P.muts);applyCustom();
+  C=generate(seed);P={day:1,hours:8,vs:[0,1],nxt:2,saved:[],panic:25,done:{},clues:[],letters:[],tags:{},dug:{},alibi:{},talked:{},sus:{},watched:{},searched:{},stake:null,patrol:null,press:0,profile:false,over:null,tab:"victims",confirm:null,notice:""};if(career)P.career=1;P.muts=career&&K?caseMuts(K.muts):(opts.muts||[]);P.challenge=opts.challenge||null;if(opts.preview)P.preview=1;if(opts.custom&&(opts.custom.blurb||opts.custom.nick||opts.custom.sname))P.custom=opts.custom;applyCaseMuts(C,P.muts);applyCustom();
   let df=diff===undefined?nextDiff:diff;if(typeof NET!=="undefined"&&NET.cfg&&NET.cfg.weeklyCode===code(seed)&&NET.cfg.weeklyDiff>=0)df=NET.cfg.weeklyDiff;
   P.diff=DIFF[df]?df:0;P.panic=D().panic;P.hours=maxHours();save();render();window.scrollTo(0,0);csOpen()}
 function save(){if(!C||!P)return;if(P.career){if(K){K.P=P;K.caseSeed=C.seed;saveK()}}else if(!P.preview)store.set("nta2_game",{seed:C.seed,P})}
@@ -1284,7 +1284,7 @@ function careerFront(){
 
 /* ===================== DISCORD, LEADERBOARD, WEEKLY ===================== */
 const NET={online:/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname),user:null,invite:null,board:null,boardErr:null,tab:"careers",loginMsg:"",checked:false,meErr:false,
- admin:{msg:"",status:null,busy:false,type:"case",spoil:null,f:{code:"",seed:"",diff:0,era:0,att:"unlimited",title:"",blurb:"",ann:true,ping:false,muts:[],names:[],list:""}}};
+ admin:{msg:"",status:null,busy:false,type:"case",spoil:null,f:{code:"",seed:"",diff:0,era:0,att:"unlimited",title:"",blurb:"",ann:true,ping:false,muts:[]}}};
 async function api(path,opt={}){const r=await fetch(path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.error)||("Error "+r.status));return j}
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const DISCORD_ICON='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path fill="currentColor" d="M20 5.3A17 17 0 0 0 15.8 4l-.5 1a15.7 15.7 0 0 0-6.6 0l-.5-1A17 17 0 0 0 4 5.3C1.4 9.2.7 13 1 16.8A17 17 0 0 0 6.2 19.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.8l.4-.3a12 12 0 0 0 12 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7A17 17 0 0 0 23 16.8c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>';
@@ -1371,20 +1371,14 @@ function boardCard(){
  ${rows.length?`<div class="lb">${rows.map((r,i)=>`<div class="lb-row ${NET.user&&r.uid===NET.user.id?"me":""}"><span class="rk">${i+1}</span>${r.avatar?`<img src="${escH(r.avatar)}" alt="">`:"<span></span>"}<span class="nm">${escH(r.name)}<small>${escH(r.detail||"")}</small></span><span class="sc">${Number(r.score).toLocaleString()}</span></div>`).join("")}</div>`:`<p class="empty">No scores yet. Be the first.</p>`}
  ${NET.user&&b.me?`<p class="sub">Your best career: <b>${(b.me.bestCareer||0).toLocaleString()}</b> (${b.me.careers||0} played). Your best case: <b>${(b.me.bestCase||0).toLocaleString()}</b> (${b.me.cases||0} played).</p>`:""}</section>`;
 }
-/* a Case of the Week can carry its own nickname for the killer, its own names for any of the twelve suspects
-   (names[i] renames suspect i, in the order the case generates them), or, on older weeks, one named suspect */
+/* a Case of the Week can carry its own nickname for the killer and one named suspect */
 function applyCustom(){const u=P&&P.custom;if(!u||!C)return;
- const walk=(o,a,b,seen)=>{seen=seen||new Set();if(seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(typeof v==="string"&&v.includes(a))o[k]=v.split(a).join(b);else if(v&&typeof v==="object")walk(v,a,b,seen)}};
+ const walk=(o,a,b)=>{for(const k in o){const v=o[k];if(typeof v==="string"&&v.includes(a))o[k]=v.split(a).join(b);else if(v&&typeof v==="object")walk(v,a,b)}};
  if(u.nick&&C.mo.moniker!==u.nick){const was=C.mo.moniker;C.letters.forEach(l=>{l.body=String(l.body).split(was).join(u.nick)});C.mo.moniker=u.nick}
- const nm=Array.isArray(u.names)?u.names.map(x=>String(x||"").trim().slice(0,40)):[];
- if(nm.some(Boolean)){
-  /* two passes through placeholders, longest names first, so a new name can't be caught by the next rename */
-  const olds=C.suspects.map(s=>s.name),fin=olds.map((o,i)=>nm[i]||o),tok=i=>"\u0001"+i+"\u0001",ord=olds.map((o,i)=>i).filter(i=>fin[i]!==olds[i]).sort((a,b)=>olds[b].length-olds[a].length);
-  ord.forEach(i=>walk(C,olds[i],tok(i)));ord.forEach(i=>walk(C,tok(i),fin[i]))}
- else if(u.sname){const ki=C.suspects.findIndex(s=>s.killer),others=C.suspects.map((s,i)=>i).filter(i=>i!==ki),j=u.srole==="killer"?ki:others[Math.floor(rng((C.seed^0x5A1E77)>>>0)()*others.length)],nm0=C.suspects[j].name;
+ if(u.sname){const ki=C.suspects.findIndex(s=>s.killer),others=C.suspects.map((s,i)=>i).filter(i=>i!==ki),j=u.srole==="killer"?ki:others[Math.floor(rng((C.seed^0x5A1E77)>>>0)()*others.length)],nm0=C.suspects[j].name;
   if(nm0!==u.sname){const clash=C.suspects.find(s=>s.name===u.sname);if(clash)clash.name="\u0000";walk(C.suspects,nm0,u.sname);walk(C.letters,nm0,u.sname);walk(C.victims,nm0,u.sname);C.suspects[j].name=u.sname;if(clash)clash.name=nm0}}}
 function startWeeklyFrom(c,preview){
- const ch={id:preview?"preview":c.id,title:c.title},custom={blurb:c.blurb||"",nick:c.nick||"",names:Array.isArray(c.names)?c.names:[],sname:c.sname||"",srole:c.srole||"innocent"};
+ const ch={id:preview?"preview":c.id,title:c.title},custom={blurb:c.blurb||"",nick:c.nick||"",sname:c.sname||"",srole:c.srole||"innocent"};
  if(c.type==="career"){newCareer({seed:c.seed>>>0,era:c.era,diff:c.diff,muts:c.mutators||[],challenge:preview?null:ch,preview});render();window.scrollTo(0,0);return}
  VIEW=null;startCase(parseInt(c.code,36),c.diff,false,{muts:caseMuts(c.mutators),challenge:preview?null:ch,preview,custom});
 }
@@ -1392,11 +1386,11 @@ function startWeeklyFrom(c,preview){
 /* ---- admin panel ---- */
 function adRead(){const f=NET.admin.f,g=id=>document.getElementById(id);if(!g("a-title"))return f;
  f.code=g("a-code")?g("a-code").value.trim():f.code;f.seed=g("a-seed")?g("a-seed").value.trim():f.seed;f.diff=+g("a-diff").value;f.era=g("a-era")?+g("a-era").value:f.era;f.att=g("a-att").value;
- f.title=g("a-title").value.trim();f.blurb=g("a-blurb").value.trim();if(g("a-nick"))f.nick=g("a-nick").value.trim();const nb=[...document.querySelectorAll(".a-name")];if(nb.length)nb.forEach(x=>{f.names[+x.dataset.n]=x.value.replace(/\s+/g," ").trim()});if(g("a-list"))f.list=g("a-list").value;f.ann=g("a-ann").checked;f.ping=g("a-ping").checked;f.muts=[...document.querySelectorAll(".a-mut:checked")].map(x=>x.value).slice(0,4);return f}
+ f.title=g("a-title").value.trim();f.blurb=g("a-blurb").value.trim();if(g("a-nick")){f.nick=g("a-nick").value.trim();f.sname=g("a-sname").value.trim();f.srole=g("a-srole").value}f.ann=g("a-ann").checked;f.ping=g("a-ping").checked;f.muts=[...document.querySelectorAll(".a-mut:checked")].map(x=>x.value).slice(0,4);return f}
 function adChallenge(){const f=adRead(),t=NET.admin.type,muts=f.muts.filter(m=>MUTS[m]&&(t==="career"||MUTS[m].scope==="case"));
  const auto=muts.map(m=>MUTS[m].name).join(" + ")||(t==="career"?"A straight career":"A straight case");
  const c={type:t,diff:f.diff,mutators:muts,attempts:f.att,title:f.title||auto,blurb:f.blurb,announce:f.ann,ping:f.ping};
- if(t==="career"){c.era=f.era;c.seed=/^\d+$/.test(f.seed)?(+f.seed)>>>0:0}else{c.code=f.code.toUpperCase();c.nick=f.nick||"";c.names=Array.from({length:12},(x,i)=>f.names[i]||"")}
+ if(t==="career"){c.era=f.era;c.seed=/^\d+$/.test(f.seed)?(+f.seed)>>>0:0}else{c.code=f.code.toUpperCase();c.nick=f.nick||"";c.sname=f.sname||"";c.srole=f.srole==="killer"?"killer":"innocent"}
  return c}
 async function adminCall(body,quiet){const Ad=NET.admin;Ad.busy=true;if(!quiet)Ad.msg="Working...";render();
  try{const r=await api("/murder/api/admin",{method:"POST",body:JSON.stringify(body)});
@@ -1409,23 +1403,9 @@ function spoilers(c){
  if(c.type==="career"){if(!c.seed)return `<p class="sub">Leave the seed blank for a random career, or type a number to preview one.</p>`;
   return `<ul>${[1,2,3,4].map(n=>{const C2=applyCaseMuts(generate(careerCaseSeed(c.seed,n)),caseMuts(c.mutators)),k=C2.suspects.find(s=>s.killer);return `<li>Case ${n}: ${C2.mo.moniker}, ${k.name} (${TYPES[C2.mo.type].label})</li>`}).join("")}</ul><p class="sub">The first four killers of this career, in order.</p>`}
  if(!/^[0-9A-Z]{1,7}$/.test(c.code)||parseInt(c.code,36)>4294967295)return `<p class="sub">Type or roll a case code to preview it.</p>`;
- const C2=applyCaseMuts(generate(parseInt(c.code,36)),caseMuts(c.mutators)),ki=C2.suspects.findIndex(s=>s.killer),k=C2.suspects[ki],fk=C2.letters.filter(l=>!l.genuine).length,kn=(c.names&&c.names[ki])||k.name;
- return `<p><b>${escH(c.nick||C2.mo.moniker)}</b>: ${escH(kn)}${kn!==k.name?` (generated as ${k.name})`:""}, ${k.occ}, ${C2.city}. ${TYPES[C2.mo.type].label}.</p><p>Kills ${C2.mo.vtype} by ${C2.mo.method}. Next strikes on days ${C2.strike.slice(2,6).join(", ")} in ${C2.victims.slice(2,6).map(v=>v.district).join(", ")}.</p><p class="sub" style="margin:0">Letters: ${C2.letters.length-fk} real, ${fk} fake. On ${DIFF[c.diff].n}, the last allowed death lands on day ${C2.strike[DMAX[c.diff]-1]} if nobody is saved.</p>`;
+ const C2=applyCaseMuts(generate(parseInt(c.code,36)),caseMuts(c.mutators)),k=C2.suspects.find(s=>s.killer),fk=C2.letters.filter(l=>!l.genuine).length;
+ return `<p><b>${C2.mo.moniker}</b>: ${k.name}, ${k.occ}, ${C2.city}. ${TYPES[C2.mo.type].label}.</p><p>Kills ${C2.mo.vtype} by ${C2.mo.method}. Next strikes on days ${C2.strike.slice(2,6).join(", ")} in ${C2.victims.slice(2,6).map(v=>v.district).join(", ")}.</p><p class="sub" style="margin:0">Letters: ${C2.letters.length-fk} real, ${fk} fake. On ${DIFF[c.diff].n}, the last allowed death lands on day ${C2.strike[DMAX[c.diff]-1]} if nobody is saved.</p>`;
 }
-/* Case of the Week: the admin can rename any or all of the twelve suspects */
-function weekSuspects(){const f=NET.admin.f,cd=String(f.code||"").toUpperCase();if(!/^[0-9A-Z]{1,7}$/.test(cd)||parseInt(cd,36)>4294967295)return null;
- return applyCaseMuts(generate(parseInt(cd,36)),caseMuts(f.muts.filter(m=>MUTS[m]&&MUTS[m].scope==="case"))).suspects}
-function nameClash(c){if(c.type!=="case"||!(c.names||[]).some(Boolean))return "";const S=weekSuspects();if(!S)return "";
- const fin=S.map((s,i)=>c.names[i]||s.name),low=fin.map(n=>n.toLowerCase()),d=fin.find((n,i)=>low.indexOf(n.toLowerCase())!==i);return d?`Two suspects would both be called ${d}. Give each suspect a different name.`:""}
-function suspectNamer(){const Ad=NET.admin,f=Ad.f,set=f.names.filter(Boolean).length;
- if(!Ad.names)return `<div class="acts" style="margin:6px 0">${btn("adNames","",set?`Edit suspect names (${set} of 12 renamed)`:"Choose suspect names")}</div>`;
- const S=weekSuspects();if(!S)return `<p class="sub">Type or roll a case code above, then press ${btn("adNames","","Load the suspects")} to name them.</p>`;
- const ki=S.findIndex(s=>s.killer),sp=!!Ad.spoil;
- return `<h3 style="margin:14px 0 4px">Suspect names</h3><p class="sub" style="margin-top:0">Type a name for any suspect you want to rename. Blank keeps the generated name. Everything else about them (job, alibi, clues) stays the same, so the case plays exactly as generated.${sp?"":" Press Show spoilers to see which one is the killer."}</p>
-  <div class="agrid">${S.map((s,i)=>`<label>${i+1}. ${escH(s.occ)}, ${s.age}${sp&&i===ki?` <b style="color:var(--blood,#c33)">(the killer)</b>`:""}<input class="field a-name" data-n="${i}" maxlength="40" value="${escH(f.names[i]||"")}" placeholder="${escH(s.name)}"></label>`).join("")}</div>
-  <label class="blockl">Or paste a list of names (one per line, or separated by commas)<textarea class="field" id="a-list" rows="3" style="width:100%;text-transform:none">${escH(f.list||"")}</textarea></label>
-  <div class="acts" style="margin:6px 0">${btn("adNamesFill","order","Fill in order")}${btn("adNamesFill","shuffle","Fill in random order")}${btn("adNamesClear","","Clear all names")}${btn("adNames","","Hide")}</div>
-  <p class="sub" style="margin-top:0">Changing the case code or mutators keeps the names in the same slots, but the suspects behind them change. Check the list again before you publish.</p>`}
 function adminScreen(){
  const Ad=NET.admin,st=Ad.status,f=Ad.f,t=Ad.type;
  const muts=Object.entries(MUTS).filter(([,m])=>t==="career"||m.scope==="case");
@@ -1449,8 +1429,10 @@ function adminScreen(){
   ${Ad.spoil?`<div class="panel" style="margin:6px 0 12px">${Ad.spoil}</div>`:""}
   <label class="blockl">Title<input class="field wide" style="width:100%" id="a-title" maxlength="60" value="${escH(f.title)}" placeholder="Leave blank to name it after the mutators"></label>
   <label class="blockl">Description<input class="field wide" style="width:100%" id="a-blurb" maxlength="300" value="${escH(f.blurb)}" placeholder="Optional. Shown at the top of the case and in the announcement"></label>
-  ${t==="case"?`<div class="agrid"><label>Killer's nickname<input class="field" id="a-nick" maxlength="40" value="${escH(f.nick||"")}" placeholder="e.g. The Pine Street Ghost"></label></div>
-   ${suspectNamer()}`:""}
+  ${t==="case"?`<div class="agrid"><label>Killer's nickname<input class="field" id="a-nick" maxlength="40" value="${escH(f.nick||"")}" placeholder="e.g. The Pine Street Ghost"></label>
+   <label>Custom suspect name<input class="field" id="a-sname" maxlength="40" value="${escH(f.sname||"")}" placeholder="e.g. a server member's name"></label>
+   <label>That suspect is<select class="field" id="a-srole"><option value="innocent" ${f.srole!=="killer"?"selected":""}>Innocent</option><option value="killer" ${f.srole==="killer"?"selected":""}>The killer</option></select></label></div>
+   <p class="sub" style="margin-top:0">Leave these blank to keep the generated names. The custom suspect replaces one of the twelve; players aren't told which role you picked.</p>`:""}
   <p><label><input type="checkbox" id="a-ann" ${f.ann?"checked":""}> Announce it in Discord</label> <label style="margin-left:14px"><input type="checkbox" id="a-ping" ${f.ping?"checked":""}> Ping @here</label></p>
   <div class="acts">${btn("adTry","","Try it first (not posted)")}${Ad.busy?`<span class="sub">Working...</span>`:btn("adPublish","","Publish",0,"red")}</div>
   <p class="sub">A case week and a career week run side by side; publishing replaces only the one of the same kind. Rough guide from simulated play: one or two mutators is plenty; Night Shift, Lab Backlog, and Short Fuse together on Nightmare is brutal.</p></section>
@@ -1475,15 +1457,9 @@ Object.assign(A,{
  adType(t){adRead();NET.admin.type=t;NET.admin.spoil=null},
  adRand(){adRead();const s=newSeed(),cs=NET.admin.type==="case",v=cs?code(s):String(s),box=document.getElementById(cs?"a-code":"a-seed");if(box)box.value=v;if(cs)NET.admin.f.code=v;else NET.admin.f.seed=v;NET.admin.spoil=spoilers(adChallenge())},
  adSpoil(){NET.admin.spoil=spoilers(adChallenge())},
- adNames(){adRead();NET.admin.names=!(NET.admin.names&&document.querySelector(".a-name"))},
- adNamesFill(how){const f=adRead(),L=String(f.list||"").split(/[\n,]/).map(x=>x.replace(/\s+/g," ").trim().slice(0,40)).filter(Boolean).slice(0,12);
-  if(!L.length){NET.admin.msg="Paste some names into the box first.";return}
-  if(how==="shuffle")for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
-  f.names=Array.from({length:12},(x,i)=>L[i]||"");NET.admin.msg=L.length<12?`Named ${L.length} suspects. The other ${12-L.length} keep their generated names.`:"All twelve suspects named.";if(NET.admin.spoil)NET.admin.spoil=spoilers(adChallenge())},
- adNamesClear(){adRead();NET.admin.f.names=[];if(NET.admin.spoil)NET.admin.spoil=spoilers(adChallenge())},
- adTry(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}if(nameClash(c)){NET.admin.msg=nameClash(c);return}
+ adTry(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}
   if(c.type==="career"&&!c.seed){c.seed=newSeed();NET.admin.f.seed=String(c.seed)}startWeeklyFrom(c,true);return true},
- adPublish(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}if(nameClash(c)){NET.admin.msg=nameClash(c);return}
+ adPublish(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}
   if(!confirm(`Publish "${c.title}"${c.announce?" and announce it in Discord":""}? This replaces the current ${c.type==="career"?"career":"case"} of the week.`))return;adminCall({action:"publish",...c});return true},
  adResults(t){adminCall({action:"results",type:t});return true},
  adEnd(t){if(!confirm(`End this week's ${t==="career"?"career":"case"} challenge? Its leaderboard closes.`))return;adminCall({action:"end",type:t});return true},

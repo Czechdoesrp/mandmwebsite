@@ -18,7 +18,7 @@
   'use strict';
   var script = document.currentScript;
   var GAME = script && script.getAttribute('data-game');
-  var RULES = { neighbor: /^nqn_/, murder: /^(mm_|nta)/ };   // must match netlify/functions/save.mjs
+  var RULES = { neighbor: /^nqn_/, murder: /^(mm_|nta)/, family: /^fb_/ };   // must match netlify/functions/save.mjs
   var MATCH = RULES[GAME];
   var SKIP = /(_last|_preview)$/;                             // per-device scratch data, never synced
   var META = 'bta_sync_' + GAME, BACKUP = 'bta_backup_' + GAME;

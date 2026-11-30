@@ -36,20 +36,8 @@ export default async (req) => {
         c.blurb = String(b.blurb || '').slice(0, 300);
         if (type === 'case') {
           c.nick = String(b.nick || '').slice(0, 40);
-          // Custom suspect names: names[i] renames suspect i (in the order the case generates them). Blank keeps the generated name.
-          const S = buildCase(code, mutators).suspects;
-          const raw = Array.isArray(b.names) ? b.names : [];
-          const names = S.map((s, i) => String(raw[i] || '').replace(/\s+/g, ' ').trim().slice(0, 40));
-          if (names.some(Boolean)) {
-            const fin = S.map((s, i) => names[i] || s.name), low = fin.map(n => n.toLowerCase());
-            const dup = fin.find((n, i) => low.indexOf(n.toLowerCase()) !== i);
-            if (dup) return json({ error: `Two suspects would both be called ${dup}. Give each suspect a different name.` }, 400);
-            c.names = names;
-          } else if (b.sname) {
-            // older single-suspect option, still honoured if something sends it
-            c.sname = String(b.sname).slice(0, 40);
-            c.srole = b.srole === 'killer' ? 'killer' : 'innocent';
-          }
+          c.sname = String(b.sname || '').slice(0, 40);
+          c.srole = b.srole === 'killer' ? 'killer' : 'innocent';
         }
         const prev = await currentChallenge(type);
         if (prev) { await setDoc(`mm_challenges/${prev.id}`, { ...prev, active: false, endedAt: new Date().toISOString() }); try { await awardWeek({ ...prev, active: false }); } catch (err) { console.error('week badges', err); } }
@@ -85,9 +73,8 @@ export default async (req) => {
         const top = await topWeek(c.id, 3);
         const lines = top.length ? top.map((r, i) => `${medal[i]} **${r.name}** · ${fmt(r.score)} · ${r.detail}`) : ['Nobody finished this week.'];
         if (c.type === 'case') {
-          const C = buildCase(c.code, c.mutators), ki = C.suspects.findIndex(s => s.killer), k = C.suspects[ki];
-          const kname = (Array.isArray(c.names) && c.names[ki]) || (c.sname && c.srole === 'killer' ? c.sname : k.name);
-          lines.push('', `The killer was ||${kname}, a ${k.occ} from ${C.districts.includes(k.district) ? k.district : 'the city'}||.`);
+          const C = buildCase(c.code, c.mutators), k = C.suspects.find(s => s.killer);
+          lines.push('', `The killer was ||${c.sname && c.srole === 'killer' ? c.sname : k.name}, a ${k.occ} from ${C.districts.includes(k.district) ? k.district : 'the city'}||.`);
         }
         await postWebhook({ embeds: [{ title: `🏆 Weekly results: ${c.title}`, color: COLORS.gold, description: lines.join('\n'), thumbnail: top[0] ? { url: top[0].avatar } : undefined, footer: { text: 'Murder & Motive weekly challenge' } }] }, null, weeklyHook());
         return json({ ok: true, posted: top.length });

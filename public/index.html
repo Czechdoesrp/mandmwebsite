@@ -32,6 +32,8 @@
   .quick a:hover{transform:translateY(-1px);border-color:var(--paper)}
   .quick a.k{color:#ff8a8a;border-color:var(--blood-deep)}
   .quick a.k:hover{border-color:var(--blood)}
+  .quick a.f{color:#e9cf86;border-color:#5c4a1c}
+  .quick a.f:hover{border-color:#e9cf86}
   .quick a span{font-family:var(--f-type);font-weight:400;letter-spacing:.06em;color:var(--muted);text-transform:none}
 
   /* ---------- now showing + feed ---------- */
@@ -107,6 +109,7 @@
   .games-head{display:flex;flex-direction:column;gap:2px}
   .games{display:grid;gap:22px;margin-top:20px}
   @media (min-width:760px){.games{grid-template-columns:1fr 1fr}}
+  @media (min-width:1100px){.games{grid-template-columns:repeat(3,1fr)}}
   .bag{
     display:flex;flex-direction:column;text-decoration:none;color:var(--bone);
     background:var(--board);border:1px solid var(--rule);border-radius:4px;overflow:hidden;
@@ -129,6 +132,10 @@
   .bag.b h3{color:var(--blood)}
   .bag.b .bag-top{background:#26090b;color:var(--blood);border-bottom:1px solid var(--blood-deep)}
   .bag.b .bag-top .zip{background:repeating-linear-gradient(90deg,rgba(195,20,29,.6) 0 6px,transparent 6px 10px)}
+  .bag.c h3{color:#e9cf86}
+  .bag.c .bag-top{background:#0e3a2c;color:#e9cf86;border-bottom:1px solid #2a6450}
+  .bag.c .bag-top .zip{background:repeating-linear-gradient(90deg,rgba(233,207,134,.6) 0 6px,transparent 6px 10px)}
+  .bag.c .btn{background:#0e3a2c;border-color:#e9cf86;color:#e9cf86}
 
 
   /* ---------- case of the month: manila case folder ---------- */
@@ -225,6 +232,7 @@
   <nav class="quick" aria-label="Play the games">
     <a href="/murder/">🔍 Murder &amp; Motive <span>· play free</span></a>
     <a class="k" href="/neighbor/">🏡 Nice Quiet Neighbor <span>· play free</span></a>
+    <a class="f" href="/family/">🎩 Family Business <span>· play free</span></a>
   </nav>
 </header>
 
@@ -323,6 +331,20 @@
           <p class="role">You're the one they're hunting.</p>
           <p>Live a whole life from 18 to the end. Keep the job, keep the friends, keep the secret, and keep your alibi straight.</p>
           <span class="btn red">Become the neighbor →</span>
+        </div>
+      </a>
+      <a class="bag c" href="/family/">
+        <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>C</span></div>
+        <dl class="fields">
+          <div><dt>Item</dt><dd>Exhibit C</dd></div>
+          <div><dt>Role</dt><dd>The boss</dd></div>
+          <div><dt>Status</dt><dd>Under indictment</dd></div>
+        </dl>
+        <div class="bag-body">
+          <h3>Family Business</h3>
+          <p class="role">You run the rackets.</p>
+          <p>Take one corner of an American city in 1950. Pay off the cops, outlast the feds and the other families, and hand the chair down for as long as the family lasts.</p>
+          <span class="btn">Take the chair →</span>
         </div>
       </a>
     </div>

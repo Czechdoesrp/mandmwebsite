@@ -10,6 +10,7 @@ import { getDoc, setDoc } from '../lib/shared/firestore.mjs';
 const GAMES = {
   neighbor: /^nqn_/,
   murder: /^(mm_|nta)/,
+  family: /^fb_/,
 };
 const SKIP = /(_last|_preview)$/;        // per-device scratch data, never synced
 const MAX_BYTES = 900_000;               // Firestore allows about 1 MB per document

@@ -3,6 +3,7 @@
 #   /admin       site admin         (public/admin.html)
 #   /murder/     Murder & Motive    (public/murder/index.html)
 #   /neighbor/   Nice Quiet Neighbor (public/neighbor/index.html)
+#   /family/     Family Business    (public/family/index.html)
 [build]
   publish = "public"
   command = "echo 'no build step'"
@@ -19,6 +20,11 @@
 [[redirects]]
   from = "/neighbor"
   to = "/neighbor/"
+  status = 301
+
+[[redirects]]
+  from = "/family"
+  to = "/family/"
   status = 301
 
 [[headers]]

@@ -1,9 +1,10 @@
-// Registers every slash command (/case and /neighbor) on the one Beyond the Alibi Discord app.
+// Registers every slash command (/case, /neighbor and /family) on the one Beyond the Alibi Discord app.
 // Discord replaces an app's whole command list on each registration, so both games' commands
 // always go up together. Either game's admin "Register commands" button calls this.
 import { env } from './shared/util.mjs';
 import { COMMANDS as MURDER } from './murder/discord.mjs';
 import { COMMANDS as NEIGHBOR } from './neighbor/discord.mjs';
+import { COMMANDS as FAMILY } from './family/discord.mjs';
 
 const API = 'https://discord.com/api/v10';
 
@@ -17,7 +18,7 @@ export async function registerCommands() {
   const tj = await t.json();
   if (!t.ok) throw new Error('Could not get Discord app token: ' + (tj.error_description || tj.error || t.status));
   const r = await fetch(`${API}/applications/${id}/guilds/${env('DISCORD_GUILD_ID')}/commands`, {
-    method: 'PUT', headers: { authorization: `Bearer ${tj.access_token}`, 'content-type': 'application/json' }, body: JSON.stringify([...MURDER, ...NEIGHBOR]),
+    method: 'PUT', headers: { authorization: `Bearer ${tj.access_token}`, 'content-type': 'application/json' }, body: JSON.stringify([...MURDER, ...NEIGHBOR, ...FAMILY]),
   });
   const rj = await r.json();
   if (!r.ok) throw new Error(`Discord refused the commands (${r.status}): ${rj.message || ''}. Has the app been added to your server with the install link?`);

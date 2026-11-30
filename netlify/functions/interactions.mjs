@@ -2,15 +2,17 @@
 // (its "Interactions Endpoint URL" is https://beyondthealibi.com/api/interactions):
 //   /case ...      → Murder & Motive
 //   /neighbor ...  → Nice Quiet Neighbor
+//   /family ...    → Family Business
 // Each game's handler checks Discord's signature itself.
 import murder from '../lib/murder/interactions.mjs';
 import neighbor from '../lib/neighbor/interactions.mjs';
+import family from '../lib/family/interactions.mjs';
 
 export default async (req) => {
   const raw = await req.text();
   let name = '';
   try { name = JSON.parse(raw)?.data?.name || ''; } catch {}
-  const handler = name === 'neighbor' ? neighbor : murder;   // murder also answers Discord's PING check
+  const handler = name === 'neighbor' ? neighbor : name === 'family' ? family : murder;   // murder also answers Discord's PING check
   return handler(new Request(req.url, { method: 'POST', headers: req.headers, body: raw }));
 };
 
