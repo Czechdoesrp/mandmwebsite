@@ -4,6 +4,7 @@
 #   /murder/     Murder & Motive    (public/murder/index.html)
 #   /neighbor/   Nice Quiet Neighbor (public/neighbor/index.html)
 #   /family/     Family Business    (public/family/index.html)
+#   /custody/    Chain of Custody   (public/custody/index.html)
 [build]
   publish = "public"
   command = "echo 'no build step'"
@@ -25,6 +26,11 @@
 [[redirects]]
   from = "/family"
   to = "/family/"
+  status = 301
+
+[[redirects]]
+  from = "/custody"
+  to = "/custody/"
   status = 301
 
 [[headers]]

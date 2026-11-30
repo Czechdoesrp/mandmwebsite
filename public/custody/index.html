@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain of Custody</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: procedural, calm, precise — a slow puzzle, not a thriller
+   IDEA: the investigator's crime scene sketch on graph paper, with yellow numbered evidence tents
+   PICTURE: the top-down floor plan of a generated scene, in blue ink; tents drop in as you find things
+   COLOUR and TYPE: graph paper + blueprint ink, evidence-tent yellow, UV violet; Barlow Condensed + Barlow
+   LAYOUT: case bar with clock on top, plan beside the tool panel, case file tabs below; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0c2132);--paper:light-dark(#ffffff,#10293d);--grid:light-dark(#dbe5ee,#173651);--ink:light-dark(#11304a,#dbe7f1);--soft:light-dark(#4f6a82,#8fa9bf);--line:light-dark(#b9c9d8,#24476a);--tent:#f5c518;--uv:light-dark(#5b3fd9,#a493ff);--bad:light-dark(#b8322b,#ff7d72);--good:light-dark(#1d7a46,#5fd393)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px;margin-bottom:10px}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.sub{color:var(--soft);margin:4px 0 0}
+.stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.stat b{font:700 26px "Barlow Condensed",sans-serif;display:block;line-height:1;white-space:nowrap}.stat span{font-size:13px;color:var(--soft)}
+.msg{background:var(--tent);color:#1b1400;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-weight:600}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+button:hover:not(:disabled){border-color:var(--ink)}button:focus-visible{outline:3px solid var(--tent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.plan{padding:6px}.plan svg{display:block;width:100%;height:auto}
+.obj{cursor:pointer}.obj .hit{fill:transparent}.obj:hover .shape,.obj.sel .shape{stroke:var(--tent);stroke-width:3.5}
+.obj:focus{outline:none}.obj:focus-visible .shape{stroke:var(--tent);stroke-width:4}
+.shape{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.lbl{font:600 13px Barlow,sans-serif;fill:var(--soft);pointer-events:none}
+.room{font:700 18px "Barlow Condensed",sans-serif;fill:var(--soft);opacity:.7;pointer-events:none}
+.wall{stroke:var(--ink);stroke-width:7;stroke-linecap:square;fill:none}
+.tent polygon{fill:var(--tent);stroke:#5a4500;stroke-width:1.5}.tent text{font:700 13px "Barlow Condensed",sans-serif;fill:#1b1400;text-anchor:middle}
+.tent{animation:drop .35s ease-out}@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tent{animation:none}}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.tools small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.log{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto}
+.entry{border-left:4px solid var(--line);padding:4px 0 4px 10px;font-size:15px}
+.entry.clue{border-color:var(--tent)}.entry.uv{border-color:var(--uv)}.entry.ev{border-color:var(--good)}.entry.bad{border-color:var(--bad)}
+.entry small{display:block;color:var(--soft);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+.tabs button{border-radius:8px 8px 0 0;border-bottom:0}.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.file{border-radius:0 12px 12px 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sus{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sus ul{margin:0;padding-left:18px;font-size:14px;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}.acts button{min-height:40px;padding:6px 10px;font-size:14px}
+.qa{font-size:14px;border-top:1px solid var(--line);padding-top:6px}.qa b{display:block;color:var(--soft);font-weight:600}
+.evrow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.evrow>div{flex:1 1 260px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);color:var(--soft);margin-left:6px;white-space:nowrap}
+.tag.warn{color:var(--bad);border-color:var(--bad)}
+.res{margin-top:4px;font-size:15px}.res.hit{color:var(--good);font-weight:600}
+.tl{display:flex;flex-direction:column;gap:6px}
+.tlc{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px}
+.tlc span{flex:1}.tlc button{min-height:36px;padding:4px 10px}
+.num{font:700 20px "Barlow Condensed",sans-serif;width:26px;text-align:center;color:var(--soft)}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}
+legend{font:700 18px "Barlow Condensed",sans-serif;padding:0 6px}
+label.opt{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+label.opt input{width:20px;height:20px;flex:none}
+.big{font:700 clamp(44px,9vw,72px) "Barlow Condensed",sans-serif;line-height:1}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.row b{white-space:nowrap}
+.meter{height:14px;border-radius:7px;background:var(--grid);overflow:hidden;margin:6px 0 2px;position:relative}
+.meter i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.meter s{position:absolute;left:65%;top:0;bottom:0;border-left:2px dashed var(--bad)}
+.def{font-size:18px;border-left:4px solid var(--bad);padding:6px 12px;margin:10px 0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.empty{color:var(--soft);font-size:15px}.note{font-size:13px;color:var(--soft)}
+.tip{border:2px solid var(--tent);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:15px}
+.cue circle{fill:var(--paper);stroke:var(--tent);stroke-width:3}.cue text{font:700 15px Barlow,sans-serif;fill:var(--ink);text-anchor:middle}.cue{pointer-events:none;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){.cue{animation:none}}
+button.hot{border-color:var(--tent);border-width:2.5px}
+.env{display:flex;gap:10px;align-items:center;width:100%;margin-top:6px;background:linear-gradient(135deg,#efe3c4,#e2d2a8);color:#3a2e12;border:1px solid #b89c5c;font-weight:600}
+.env .seal{width:22px;height:22px;border-radius:50%;background:#a3261d;box-shadow:inset 0 0 0 3px #c9453a;flex:none}
+.reveal{animation:unfold .55s ease-out}@keyframes unfold{from{clip-path:inset(0 0 100% 0);opacity:.2}to{clip-path:inset(0);opacity:1}}
+.cork{background:light-dark(#e9dcc2,#2a2418);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.suspects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:760px){.suspects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pcol{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.polaroid{background:#fbfaf6;color:#1b1b1b;padding:8px 8px 10px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.25);text-align:center;transform:rotate(-1.5deg)}
+.pcol:nth-child(even) .polaroid{transform:rotate(1.5deg)}
+.polaroid .face{height:64px;border-radius:3px;background:#3b4a58;color:#fbfaf6;display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif;margin-bottom:6px}
+.polaroid small{display:block;color:#666}
+.ecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ecard{background:#fffdf5;color:#1b1b1b;border-radius:6px;padding:8px 10px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:6px;border-left:5px solid #c9b88f}
+.ecard span{color:#444}.ecard button{min-height:38px;font-size:14px;background:#fff;color:#1b1b1b;border-color:#bbb}
+.ecard.sel{outline:3px solid var(--tent)}.ecard.pinned{border-left-color:#d4a017;position:relative}
+.ecard.pinned::before{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;border-radius:50%;background:#c0392b;box-shadow:0 1px 2px #0006}
+.ecard.ok{animation:okf .9s}.ecard.no{animation:nof .5s}
+@keyframes okf{0%{box-shadow:0 0 0 0 #f5c518}40%{box-shadow:0 0 0 8px #f5c51888}100%{box-shadow:0 1px 4px rgba(0,0,0,.2)}}@keyframes nof{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:38px;border-radius:20px;font-size:14px;padding:4px 12px}.chip.on{background:var(--tent);color:#1b1400;border-color:#8a6c00}
+.deds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.ded{background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}.ded b{font:700 19px "Barlow Condensed",sans-serif}
+.ded.snap{animation:snap .7s cubic-bezier(.2,1.6,.4,1)}@keyframes snap{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.court{width:100%;max-width:640px;display:block;margin:6px 0}.juror circle,.juror path{transition:fill .5s}
+.paper{background:#f6f2e9;color:#151515;padding:clamp(14px,3vw,28px);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.25);font-family:Georgia,serif}
+.mast{font:900 clamp(28px,6vw,48px)/1 "Playfair Display",Georgia,serif;text-align:center;border-bottom:3px double #151515;padding-bottom:8px}
+.dateline{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #151515;padding:4px 0;margin-bottom:12px;text-transform:uppercase}
+.hl{font:900 clamp(28px,5.5vw,46px)/1.05 "Playfair Display",Georgia,serif;margin:0 0 8px;text-wrap:balance}.deck{font-style:italic;font-size:18px;margin:0 0 12px}
+.pcols{columns:2 240px;column-gap:24px;font-size:16px;line-height:1.5}.pcols p{margin:0 0 10px}
+.career{margin-top:10px;font-size:15px}.good{color:var(--good)}.bad{color:var(--bad)}
+#modal{position:fixed;inset:0;background:rgba(5,15,25,.62);display:grid;place-items:center;z-index:50;padding:12px}#modal[hidden]{display:none}
+.mbox{background:var(--paper);color:var(--ink);border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.cmprow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.cmpc{display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;flex:1 1 120px;font-size:14px}
+.cmprow.bal{flex-direction:column}.cmprow.bal .cmpc{flex-direction:row;flex-wrap:wrap;justify-content:space-between}
+.fp{width:120px;height:146px}.lane{width:44px;height:240px}.cmprow.bal .lane{width:min(320px,100%);height:58px}
+.confess p{opacity:0;animation:fadein .8s forwards;font-size:18px;line-height:1.5}@keyframes fadein{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.reveal,.ded.snap,.ecard.ok,.ecard.no{animation:none}.confess p{opacity:1;animation:none}}
+#gate{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:16px}#gate[hidden]{display:none}
+.gatebox{max-width:460px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.btn-discord{display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:46px;padding:8px 16px;border-radius:8px;background:#5865f2;color:#fff;font-weight:700;text-decoration:none}
+.btn-plain{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+#netbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}#netbar[hidden]{display:none}#netbar .who{display:flex;gap:8px;align-items:center;font-weight:600;margin-right:auto}#netbar img{border-radius:50%}
+#netmodal{position:fixed;inset:0;background:rgba(5,15,25,.62);display:grid;place-items:center;z-index:60;padding:12px}#netmodal[hidden]{display:none}
+.lb{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:6px}.lb li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.lb img{border-radius:50%}
+.lb .m{width:28px;text-align:center;font-weight:700}.lb .n{flex:1}.lb .n small{display:block;color:var(--soft);font-size:13px}.lb b{white-space:nowrap}button.mini{min-height:32px;padding:2px 8px;font-size:13px}
+.fld{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-weight:600;font-size:15px}.fld input,#ad-confirm{font:16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.mbox h3{margin-top:16px}
+.stains{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.stains div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div id="gate" hidden></div>
+<div class="wrap">
+  <div id="netbar" hidden></div>
+  <div class="bar">
+    <div><h1>Chain of Custody</h1><p class="sub" id="where"></p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div id="msg"></div>
+  <div class="main">
+    <div class="card plan"><svg id="plan" viewBox="0 0 1000 640" role="img" aria-label="Floor plan of the crime scene"></svg></div>
+    <div class="card" id="panel"></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="card file" id="file"></div>
+  <div id="modal" hidden></div>
+  <div id="netmodal" hidden></div>
+  <p class="note">Every case is randomly generated. All names, places and events are fictional. <button data-a="new" style="margin-left:8px;min-height:36px;padding:4px 10px">New case</button> <button data-a="reset-career" style="min-height:36px;padding:4px 10px">Reset career</button></p>
+</div>
+<script>
+{
+/* @@GEN-START */
+/* ---------- scene library ---------- */
+const SC={
+ apartment:{label:'Apartment',place:'2nd-floor apartment, 418 Harlow St',discover:'the landlord',hide:'under the couch',outsideKind:'shoe',timerLog:false,
+  w:{blunt:'brass bookend',knife:'kitchen knife',lig:'lamp cord',poison:'spiked wine',gun:'handgun'},cams:['Corner store camera','Doorbell camera across the alley'],
+  walls:'M40 40H380M480 40H900V200M900 260V600H320M240 600H40V40M560 40V170M560 240V600M560 330H640M710 330H900',
+  rooms:[['LIVING ROOM',60,575],['KITCHEN',580,310],['BATHROOM',580,375]],
+  t:{contact:'Two wine glasses: one drained, one half full. A bottle opened last night. The victim did not drink alone.',contactCareful:'Two wine glasses, rinsed and set upside down to dry. Strange thing to find at a crime scene.',cup:'half-full wine glass',
+   stageB:'Broken pane, but almost all the glass is outside on the fire escape. It was broken from inside. The desk drawers are dumped, yet the laptop and cash sit right there.',stageN:'Window intact and latched.',
+   other:'Chain still on from the inside. Whoever left used another door.',entry:'Unlocked. Deadbolt opened from the inside.',outside:'A clear shoeprint in the mud on the back step.',personal:'Long hair in a brush and a second toothbrush. Someone stays here, or used to.'},
+  objs:[{id:'shelf',role:'struggle',name:'Bookshelf',room:'Living room',r:[60,52,170,30]},{id:'clock',role:'timer',name:'Wall clock',room:'Living room',r:[250,58,36,36]},
+   {id:'table',role:'contact',name:'Coffee table',room:'Living room',r:[240,200,120,60]},{id:'couch',role:'weaponHide',name:'Couch',room:'Living room',r:[390,240,140,60]},
+   {id:'body',role:'body',name:'Victim',room:'Living room',r:[110,330,150,90]},{id:'phone',role:'phone',name:'Cell phone',room:'Living room',r:[300,410,26,40]},
+   {id:'window',role:'stage',name:'Window',room:'Living room',r:[380,34,100,14]},{id:'desk',role:'filler',name:'Desk',room:'Living room',r:[390,500,150,60],f:'Bills, a laptop, a coffee ring. Nothing else of note.'},
+   {id:'front',role:'otherExit',name:'Front door',room:'Living room',r:[240,594,80,14]},{id:'counter',role:'docs',name:'Kitchen counter',room:'Kitchen',r:[580,52,170,44]},
+   {id:'sink',role:'cleanup',name:'Kitchen sink',room:'Kitchen',r:[770,52,110,44]},{id:'back',role:'entry',name:'Back door',room:'Kitchen',r:[886,200,14,60]},
+   {id:'bsink',role:'personal',name:'Bathroom sink',room:'Bathroom',r:[780,540,100,44]},{id:'tub',role:'filler',name:'Bathtub',room:'Bathroom',r:[580,450,70,130],f:'Dry tub, shampoo bottles. Nothing here.'},
+   {id:'step',role:'outside',name:'Back step',room:'Outside',r:[915,190,70,80]}]},
+ motel:{label:'Motel room',place:'Room 14, Sunset Motor Inn, Hwy 3',discover:'a housekeeper',hide:'under the bed',outsideKind:'tire',timerLog:true,
+  w:{blunt:'table lamp',knife:'pocketknife',lig:'phone charger cable',poison:'spiked bourbon',gun:'handgun'},cams:['Motel office camera','Gas station camera next door'],
+  walls:'M40 40H300M420 40H900V600H470M370 600H40V40M640 40V200M640 270V300H900',
+  rooms:[['ROOM 14',60,470],['BATHROOM',660,290],['VANITY',660,330]],
+  t:{contact:'Two plastic cups and a half-empty bottle of bourbon. Both cups used.',contactCareful:'Two plastic cups, rinsed in the bathroom and slid back into their paper sleeves.',cup:'plastic cup',
+   stageB:'Suitcase dumped and pawed through. But the wallet with $300 is still in the jacket on the armchair.',stageN:'Suitcase zipped and undisturbed.',
+   other:'Painted shut years ago. Nobody used this.',entry:'Closed but not latched. The security bar was never set.',outside:'Fresh tire tracks in the wet gravel of the parking space beside the victim’s car.',personal:'A hair tie on the counter and a smudged handprint on the mirror.'},
+  objs:[{id:'dresser',role:'struggle',name:'Dresser & TV',room:'Room',r:[60,52,200,40]},{id:'bed',role:'weaponHide',name:'Bed',room:'Room',r:[330,140,230,150]},
+   {id:'night',role:'contact',name:'Nightstand',room:'Room',r:[570,150,60,60]},{id:'body',role:'body',name:'Victim',room:'Room',r:[90,300,150,90]},
+   {id:'phone',role:'phone',name:'Cell phone',room:'Room',r:[270,400,26,40]},{id:'suit',role:'stage',name:'Suitcase',room:'Room',r:[420,360,120,70]},
+   {id:'desk',role:'docs',name:'Desk',room:'Room',r:[60,500,170,60]},{id:'window',role:'otherExit',name:'Window',room:'Room',r:[300,34,120,14]},
+   {id:'door',role:'entry',name:'Room door',room:'Room',r:[370,594,100,14]},{id:'lock',role:'timer',name:'Keycard lock',room:'Room',r:[490,530,50,40]},
+   {id:'sink',role:'cleanup',name:'Bathroom sink',room:'Bathroom',r:[760,52,120,44]},{id:'shower',role:'filler',name:'Shower',room:'Bathroom',r:[790,150,90,110],f:'Towels still folded. The shower hasn’t been used.'},
+   {id:'vanity',role:'personal',name:'Vanity mirror',room:'Vanity',r:[680,530,200,50]},{id:'chair',role:'filler',name:'Armchair',room:'Vanity',r:[700,360,90,80],f:'A jacket over the arm, wallet still in the pocket.'},
+   {id:'lot',role:'outside',name:'Parking space',room:'Outside',r:[915,250,70,120]}]},
+ office:{label:'Office',place:'9th floor, Kessler & Vine, 200 Commerce St',discover:'the night cleaner',hide:'in the supply closet',outsideKind:'shoe',timerLog:true,
+  w:{blunt:'glass award',knife:'letter opener',lig:'computer cable',poison:'spiked coffee',gun:'handgun'},cams:['Lobby camera','Bank ATM camera across the street'],
+  walls:'M40 40H900V200M900 260V600H40V330M40 260V40M560 40V170M560 240V420M560 490V600M560 330H900',
+  rooms:[['OPEN OFFICE',70,75],['BREAK ROOM',580,310],['PRIVATE OFFICE',580,585]],
+  t:{contact:'Two coffee mugs on the table, one still half full. A late meeting.',contactCareful:'Two mugs, washed and put back in the rack. Nobody here ever does that.',cup:'half-full mug',
+   stageB:'The glass is shattered and sprayed outward into the open office: broken from inside. The petty cash box sits untouched on the desk.',stageN:'Glass door intact.',
+   other:'Locked out at 7 PM by building rules. Nobody rode it after hours.',entry:'Propped open with a folded flyer so it wouldn’t lock.',outside:'A shoeprint in the wet grit of the loading dock below the stairwell.',personal:'A labeled lunch container, fresh prints on the handle.'},
+  objs:[{id:'conf',role:'contact',name:'Conference table',room:'Open office',r:[180,100,220,100]},{id:'cubes',role:'filler',name:'Cubicles',room:'Open office',r:[200,330,240,140],f:'Monitors dark, chairs pushed in. Everyone left by six.'},
+   {id:'closet',role:'weaponHide',name:'Supply closet',room:'Open office',r:[60,500,140,80]},{id:'badge',role:'timer',name:'Badge reader',room:'Open office',r:[70,170,50,40]},
+   {id:'elev',role:'otherExit',name:'Elevator',room:'Open office',r:[44,262,16,66]},{id:'glass',role:'stage',name:'Glass door',room:'Private office',r:[552,420,16,70]},
+   {id:'desk',role:'docs',name:'Executive desk',room:'Private office',r:[600,350,190,50]},{id:'cab',role:'struggle',name:'Filing cabinet',room:'Private office',r:[830,410,55,120]},
+   {id:'body',role:'body',name:'Victim',room:'Private office',r:[620,430,150,90]},{id:'phone',role:'phone',name:'Cell phone',room:'Private office',r:[790,545,26,40]},
+   {id:'fridge',role:'personal',name:'Fridge',room:'Break room',r:[600,52,70,80]},{id:'bsink',role:'cleanup',name:'Break room sink',room:'Break room',r:[760,52,120,44]},
+   {id:'stair',role:'entry',name:'Stairwell door',room:'Break room',r:[886,200,14,60]},{id:'dock',role:'outside',name:'Loading dock',room:'Outside',r:[915,250,70,120]}]},
+ garage:{label:'Parking garage',place:'Level P2, Meridian Tower garage',discover:'a parking attendant',hide:'in the dumpster',outsideKind:'tire',timerLog:true,
+  w:{blunt:'tire iron',knife:'box cutter',lig:'tow strap',poison:'spiked coffee',gun:'handgun'},cams:['Entry gate camera','Street camera on 4th'],
+  walls:'M40 40H900V250M900 370V600H40V40M200 40V120M200 190V200H40',
+  rooms:[['STAIRS',60,80],['LEVEL P2',260,585]],
+  t:{contact:'Driver door open. Two takeout coffees in the cup holders, one barely touched.',contactCareful:'Driver door open. The cabin smells of cleaning wipes. Handles and dash wiped spotless.',cup:'barely touched coffee cup',
+   stageB:'Smashed, but the glass fell outward onto the concrete: broken from inside the car. The laptop bag is still on the seat.',stageN:'Window intact.',
+   other:'',entry:'Its closer is broken, so it never latches.',outside:'Fresh tire tracks through an oily puddle on the exit ramp.',personal:'Prints all over the call-button panel.'},
+  objs:[{id:'stair',role:'entry',name:'Stairwell door',room:'Level P2',r:[192,120,16,70]},{id:'pay',role:'timer',name:'Pay station',room:'Level P2',r:[260,60,60,50]},
+   {id:'pwin',role:'stage',name:'Passenger window',room:'Level P2',r:[410,196,120,14]},{id:'car',role:'contact',name:'Victim’s car',room:'Level P2',r:[380,222,220,96]},
+   {id:'pillar',role:'struggle',name:'Concrete pillar',room:'Level P2',r:[690,240,50,50]},{id:'body',role:'body',name:'Victim',room:'Level P2',r:[440,380,150,90]},
+   {id:'phone',role:'phone',name:'Cell phone',room:'Level P2',r:[620,420,26,40]},{id:'brief',role:'docs',name:'Briefcase',room:'Level P2',r:[300,420,70,40]},
+   {id:'dump',role:'weaponHide',name:'Dumpster',room:'Level P2',r:[740,520,140,60]},{id:'jsink',role:'cleanup',name:'Janitor sink',room:'Stairs',r:[60,240,90,44]},
+   {id:'elev',role:'personal',name:'Elevator',room:'Level P2',r:[60,510,90,70]},{id:'cam',role:'filler',name:'Security camera',room:'Level P2',r:[820,60,50,30],f:'Points at the exit lane only. Too far to read plates.'},
+   {id:'ramp',role:'outside',name:'Exit ramp',room:'Outside',r:[915,250,70,120]}]},
+ townhouse:{label:'Townhouse',place:'Two-story townhouse, 27 Linden Ct',discover:'a coworker who came to check',hide:'in the coat closet',outsideKind:'tire',timerLog:true,fall:' Lying at the foot of the stairs, as if they fell.',
+  w:{blunt:'cast-iron doorstop',knife:'chef’s knife',lig:'curtain tieback',poison:'spiked wine',gun:'handgun'},cams:['Neighbor’s doorbell camera','Subdivision gate camera'],
+  walls:'M40 40H250M340 40H900V120M900 180V600H220M120 600H40V40M520 40V220M520 290V400M520 470V600M520 300H600M680 300H900',
+  rooms:[['LIVING ROOM',60,560],['KITCHEN',540,280],['STAIR HALL',540,590]],
+  t:{contact:'Two wine glasses on the dining table, one still half full. Dinner for two that never got served.',contactCareful:'Two wine glasses, washed and back in the cabinet. The table wiped down.',cup:'half-full wine glass',
+   stageB:'Patio door glass shattered, but the shards are out on the patio: broken from inside. A jewelry box sits untouched on the shelf.',stageN:'Patio door closed and locked.',
+   other:'Deadbolted from inside. Nobody left this way.',entry:'Garage entry door unlocked. The garage door opener was used last night.',outside:'Fresh tire tracks across the wet lawn edge of the driveway.',personal:'A spare toothbrush and a hairbrush on the hall shelf.'},
+  objs:[{id:'alarm',role:'timer',name:'Alarm panel',room:'Living room',r:[60,60,50,40]},{id:'front',role:'otherExit',name:'Front door',room:'Living room',r:[250,34,90,14]},
+   {id:'sofa',role:'filler',name:'Sofa',room:'Living room',r:[150,200,200,70],f:'Cushions straight. Nobody sat here last night.'},{id:'phone',role:'phone',name:'Cell phone',room:'Living room',r:[300,380,26,40]},
+   {id:'desk',role:'docs',name:'Home office desk',room:'Living room',r:[60,470,170,60]},{id:'closet',role:'weaponHide',name:'Coat closet',room:'Living room',r:[400,510,110,60]},
+   {id:'patio',role:'stage',name:'Patio door',room:'Living room',r:[120,594,100,14]},{id:'table',role:'contact',name:'Dining table',room:'Kitchen',r:[560,140,160,90]},
+   {id:'sink',role:'cleanup',name:'Kitchen sink',room:'Kitchen',r:[760,52,120,44]},{id:'garage',role:'entry',name:'Garage door',room:'Kitchen',r:[886,120,14,60]},
+   {id:'landing',role:'struggle',name:'Stair landing',room:'Stair hall',r:[740,318,140,46]},{id:'stairs',role:'filler',name:'Staircase',room:'Stair hall',r:[770,380,110,200],f:'Carpeted stairs. A loose rail bracket near the top, old and painted over.'},
+   {id:'body',role:'body',name:'Victim',room:'Stair hall',r:[580,440,150,90]},{id:'mirror',role:'personal',name:'Hall shelf',room:'Stair hall',r:[540,320,150,40]},
+   {id:'drive',role:'outside',name:'Driveway',room:'Outside',r:[915,100,70,120]}]},
+ cabin:{label:'Lake cabin',place:'Lakeside cabin, 12 Heron Point Rd',discover:'a neighbor from across the lake',hide:'in the woodpile',outsideKind:'shoe',timerLog:true,
+  w:{blunt:'fireplace poker',knife:'fillet knife',lig:'boat rope',poison:'spiked whiskey',gun:'handgun'},cams:['Marina camera','Bait shop camera on the main road'],
+  walls:'M40 40H700M800 40H900V440M900 500V600H340M250 600H40V40M600 40V200M600 260V400M600 460V600M600 320H900',
+  rooms:[['MAIN ROOM',60,575],['BEDROOM',620,300],['MUDROOM',620,590]],
+  t:{contact:'Two glasses and a bottle of whiskey on the table. Both glasses used.',contactCareful:'Two glasses, washed and upside down on a dish towel.',cup:'second whiskey glass',
+   stageB:'Bedroom window broken, but the glass lies outside in the pine needles: broken from inside. The victim’s watch is still on the nightstand.',stageN:'Bedroom window latched.',
+   other:'Swollen in its frame. It hasn’t opened all season.',entry:'Porch door unlatched, wet boot marks on the threshold.',outside:'A muddy bootprint on the dock boards.',personal:'A woman’s rain jacket on the hooks and a hair clip on the bench.'},
+  objs:[{id:'table',role:'contact',name:'Kitchen table',room:'Main room',r:[80,80,160,90]},{id:'sink',role:'cleanup',name:'Kitchen sink',room:'Main room',r:[270,52,110,44]},
+   {id:'stove',role:'struggle',name:'Woodstove',room:'Main room',r:[420,60,80,70]},{id:'body',role:'body',name:'Victim',room:'Main room',r:[180,300,150,90]},
+   {id:'phone',role:'phone',name:'Cell phone',room:'Main room',r:[380,330,26,40]},{id:'wood',role:'weaponHide',name:'Woodpile',room:'Main room',r:[420,500,140,60]},
+   {id:'front',role:'otherExit',name:'Front door',room:'Main room',r:[250,594,90,14]},{id:'desk',role:'docs',name:'Writing desk',room:'Bedroom',r:[620,60,160,50]},
+   {id:'win',role:'stage',name:'Bedroom window',room:'Bedroom',r:[700,34,100,14]},{id:'bed',role:'filler',name:'Bed',room:'Bedroom',r:[660,140,200,130],f:'Made. Nobody slept in it.'},
+   {id:'hooks',role:'personal',name:'Mudroom hooks',room:'Mudroom',r:[620,520,120,50]},{id:'lock',role:'timer',name:'Smart lock',room:'Mudroom',r:[830,380,50,40]},
+   {id:'gear',role:'filler',name:'Fishing gear',room:'Mudroom',r:[680,340,120,40],f:'Rods, a tackle box, waders. Dry. Nobody went fishing.'},
+   {id:'porch',role:'entry',name:'Porch door',room:'Mudroom',r:[886,440,14,60]},{id:'dock',role:'outside',name:'Dock',room:'Outside',r:[915,400,70,140]}]}
+};
+const REL=[
+ {k:'partner',label:'business partner',doc:'Letter from the firm’s auditor: “$182,000 unaccounted for. Findings on {K}’s accounts go to the district attorney Monday.”',docShort:'the auditor’s letter about $182,000',short:'money missing from the business',kSays:'“We had disagreements about the books. Every business does.”',iSays:'“They wanted to buy me out. I said no. That’s it.”',text:'“We settle this tonight. I’m coming over.”',visit:'dropping off paperwork'},
+ {k:'ex',label:'ex-spouse',doc:'Court filing: “{V} v. {K}”, a motion to force the sale of the house. Hearing Friday.',docShort:'the court filing to force the sale of the house',short:'the divorce settlement',kSays:'“The divorce was ugly. But I didn’t hate them.”',iSays:'“We split up last year. It was mutual. Mostly.”',text:'“You don’t get to take everything. I’m on my way.”',visit:'picking up the last of my things'},
+ {k:'sibling',label:'sibling',doc:'Draft will on attorney letterhead leaving everything to charity. A sticky note: “Cut {K} out. Sign Monday.”',docShort:'the draft will cutting them out',short:'the will',kSays:'“Family stuff. We’d been fighting about Mom’s house.”',iSays:'“We weren’t close. Holidays, that’s about it.”',text:'“Is it true about the will? I’m coming over.”',visit:'dropping off food'},
+ {k:'coworker',label:'coworker',doc:'HR memo: termination meeting for {K} set for Friday, “based on the complaint filed by {V}.”',docShort:'the HR memo about their firing',short:'the HR complaint',kSays:'“There was a complaint. It was a misunderstanding.”',iSays:'“We were up for the same promotion. Professional rivalry.”',text:'“You’re ending my career over this? Meet me tonight.”',visit:'meeting about a project'},
+ {k:'friend',label:'old friend',doc:'Handwritten IOU: “{K} owes $22,000. Due the 1st.” In the margin: “or I go to the police.”',docShort:'the $22,000 IOU',short:'the unpaid loan',kSays:'“I owed some money. I was going to pay it back.”',iSays:'“We drifted apart. Our last real talk was months ago.”',text:'“I need more time on the money. Let me come talk.”',visit:'returning a drill I borrowed'},
+ {k:'neighbor',label:'neighbor',doc:'Lawsuit papers: “{V} v. {K}” over property damage, $40,000 claimed.',docShort:'the $40,000 lawsuit papers',short:'the lawsuit',kSays:'“The lawsuit was ridiculous. I wasn’t worried.”',iSays:'“We argued about my dog. Neighbor stuff.”',text:'“Drop the lawsuit. I’m coming to talk.”',visit:'borrowing a ladder'}
+];
+const FIRST=['Gavin','Lena','Marcus','Ruth','Dana','Elliot','Priya','Tomas','Celeste','Wade','Nora','Desmond','Ingrid','Rafael','Joelle','Curtis','Mae','Victor','Sloane','Arturo','Beatriz','Owen'];
+const LAST=['Price','Ortiz','Doyle','Kemp','Hartley','Vance','Okafor','Lindqvist','Barrera','Whitlock','Sato','Mercer','Quinn','Abernathy','Delacroix','Fenn','Galloway','Ruiz','Thorne','Bishop','Reyes','Navarro'];
+const ALI_K=[{c:'“I was home alone all night.”',f:A=>`Doesn’t hold up. Phone records put their phone on a tower two blocks from the scene at ${clk(A)}.`},
+ {c:'“I was at the Rusty Anchor until close.”',f:A=>`Doesn’t hold up. The bartender says they left around ${clk(A-35)} and never came back.`},
+ {c:'“Gym, then straight home to bed.”',f:A=>`Doesn’t hold up. A neighbor saw their car pull out at ${clk(A-20)}.`}];
+const ALI_S=[{c:'“I was working the night shift at St. Mary’s.”',f:()=>'Confirmed: badge log and two coworkers put them at the hospital all night.'},
+ {c:'“Family dinner across town. We stayed past midnight.”',f:()=>'Confirmed: four relatives and a restaurant receipt stamped 11:48 PM.'},
+ {c:'“I was in Austin for a conference.”',f:()=>'Confirmed: hotel check-in and badge scans in Austin all evening.'}];
+const ALI_W=[{c:'“Home, watching TV.”',f:t=>`Partly confirmed: their streaming account was active until ${clk(t-40)}, nothing after. Doesn’t clear them or implicate them.`},
+ {c:'“Driving around to clear my head.”',f:t=>`Partly confirmed: a toll camera caught their car 30 miles out at ${clk(t+15)}. Not airtight.`}];
+const COATS=['navy wool overcoat','gray fleece jacket','black leather jacket','tan canvas jacket','green parka'];
+const SHOES=['leather dress shoes','work boots','running sneakers','hiking boots','loafers'];
+const CARS=['silver midsize SUV','black pickup truck','white compact sedan','red hatchback','gray minivan'];
+const FILE=['a 2019 bar-fight arrest','a 2021 DUI','a security-guard license','a nursing license','a teaching certificate','a concealed-carry permit'];
+const TYPES={tox:{n:'Toxicology',c:1,h:48},ballistics:{n:'Ballistics',c:2,h:24},rx:{n:'Pharmacy trace',c:1,h:12},print:{n:'Fingerprint comparison',c:1,h:24},dna:{n:'DNA profile',c:2,h:48},trace:{n:'Trace and fiber',c:1,h:24},cast:{n:'Impression comparison',c:1,h:24},digital:{n:'Phone extraction',c:1,h:24},records:{n:'Records pull',c:1,h:12},blood:{n:'Blood typing',c:1,h:24}};
+const TOOLS=[['examine','Examine',5],['photo','Photograph',5],['prints','Dust for prints',10],['uv','UV light',10],['collect','Collect / swab',10]];
+const START=510,SCENE_END=840,DL=3*1440+18*60,BUDGET=8;
+const NONE={examine:'Nothing stands out.',prints:'No usable prints here.',uv:'Nothing reacts under UV.',collect:'Nothing worth bagging here.',bodyexam:'',spatter:'No spatter here to analyze.'};
+function clk(m){m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60,ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${String(mi).padStart(2,'0')} ${ap}`}
+const when=t=>`Day ${Math.floor(t/1440)+1}, ${clk(t)}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const C5=m=>Math.round(m/5)*5;
+function rng(seed){let a=Math.imul((seed>>>0)^0x9e3779b9,0x85ebca6b);a^=a>>>13;a=Math.imul(a,0xc2b2ae35);a^=a>>>16;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- case generator ---------- */
+function gen(seed,o={}){
+ const r=rng(seed),P=a=>a[Math.floor(r()*a.length)],I=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const scene=P(Object.keys(SC)),sc=SC[scene],wk=P(['blunt','knife','lig','poison','gun']);
+ const alt=wk==='blunt'?'accident':'suicide';
+ const pool=wk==='poison'?['none','careful','suicide','suicide']:['none','careful','burglary','burglary',alt,alt];
+ for(let q=2;q<=(o.rank||0);q++)pool.push('careful');
+ const nemCase=!!o.nem&&r()<.5;
+ const staging=nemCase||o.careful?'careful':P(pool);
+ const fn=SH(FIRST),ln=SH(LAST),rels=SH(REL).slice(0,4),coats=SH(COATS),shoes=SH(SHOES),sizes=SH([7,8,9,10,11,12,13]),cars=SH(CARS);
+ const k=I(0,3),inn=SH([0,1,2,3].filter(i=>i!==k)),ri=inn[0],sh=inn[1];
+ const tod=I(21*60,23*60+15),A=tod-I(40,75),E=tod+I(20,40);
+ const aK=P(ALI_K),aS=SH(ALI_S),aW=P(ALI_W);let si=0;
+ const victim=fn[4]+' '+ln[4];
+ const sus=[0,1,2,3].map(i=>{
+  const al=i===k?{claim:aK.c,res:aK.f(A),kind:'broken'}:i===sh?{claim:aW.c,res:aW.f(tod),kind:'partial'}:(x=>({claim:x.c,res:x.f(),kind:'confirmed'}))(aS[si++]);
+  return{name:fn[i]+' '+ln[i],first:fn[i],last:ln[i],age:I(26,64),rel:rels[i],shoe:`size ${sizes[i]} ${shoes[i]}`,coat:coats[i],car:cars[i],
+   plate:Array.from({length:3},()=>'ABCDEFGHJKLMNPRSTUVWXYZ0123456789'[I(0,32)]).join(''),onFile:i===ri?true:i===k?r()<.5:r()<.35,file:P(FILE),alibi:al,
+   gun:i===k?'registered 9mm handgun':i===sh?'registered .38 revolver':null,rx:(i===k||i===sh)&&wk==='poison'?'prescribed a sleep sedative':null}});
+ const pers=SH(['nervous','arrogant','charming','hostile']);
+ sus.forEach((s,i)=>{s.pers=pers[i];s.fp={type:I(0,2),pts:Array.from({length:6},()=>({x:I(-42,42),y:I(-52,52),k:I(0,2)}))};s.dna=Array.from({length:6},()=>r());s.rifl=Array.from({length:7},()=>r())});
+ if(nemCase){const N=o.nem,s=sus[k];
+  for(const[f,list]of[['coat',COATS],['car',CARS]]){const oth=sus.find((x,i)=>i!==k&&x[f]===N[f]);if(oth)oth[f]=list.find(v=>v!==N[f]&&!sus.some(y=>y[f]===v))||oth[f]}
+  sus.forEach((x,i)=>{if(i!==k&&x.shoe===N.shoe)x.shoe=x.shoe.replace(/^size (\d+)/,(m,n)=>'size '+((+n-6)%7+7))});
+  Object.assign(s,{name:N.name,first:N.first,last:N.last,age:N.age,plate:N.plate,shoe:N.shoe,coat:N.coat,car:N.car,pers:N.pers,fp:N.fp,dna:N.dna,rifl:N.rifl})}
+ const K=sus[k],nm=role=>{const o=sc.objs.find(x=>x.role===role);return o?(o.name.startsWith('Victim')?'victim’s car':o.name.toLowerCase()):''};
+ const w={kind:wk,name:sc.w[wk]};
+ const T=[staging==='careful'?'A visitor arrives, having called ahead from a prepaid phone':'A visitor texts ahead, then arrives',
+  `They sit together at the ${nm('contact')}`,`An argument breaks out over ${K.rel.short}`,
+  wk==='poison'?'The killer slips a sedative into the victim’s drink':wk==='gun'?`The victim is shot near the ${nm('struggle')}`:`The victim is attacked with the ${w.name} by the ${nm('struggle')}`];
+ const wHide=wk==='poison'?'pill bottle':w.name;
+ if(staging==='none')T.push(`The killer drops the ${wHide} ${sc.hide} and flees`);
+ else if(staging==='suicide'||(wk==='poison'&&staging==='careful'))T.push(`The killer washes up at the ${nm('cleanup')}`);
+ else T.push(`The killer washes up at the ${nm('cleanup')} and hides the ${wHide} ${sc.hide}`);
+ if(staging==='burglary')T.push(`The ${nm('stage')} is broken from inside to fake a break-in`);
+ if(staging==='suicide')T.push(wk==='knife'?`The ${w.name} is pressed into the victim’s hand and a typed note left`:wk==='poison'?'An empty pill bottle and a typed note are left beside the victim':wk==='gun'?'The handgun is placed by the victim’s hand and a typed note left':`The ${w.name} is arranged to look self-inflicted and a typed note left`);
+ if(staging==='accident')T.push('The body is moved to look like a fall');
+ if(staging==='careful')T.push('The killer wipes down every surface they touched');
+ if(staging!=='none')T.push(`The killer leaves through the ${nm('entry')}`);
+ const D=SH([`An intruder breaks in through the ${nm('otherExit')||nm('stage')}`,`${sus[ri].first} visits and argues with the victim`,'The victim is attacked where the body was found',
+  staging==='accident'?'The victim slips and hits their head':staging==='suicide'?'The victim takes their own life':`${sus[sh].first} waits outside for the victim`]).slice(0,3);
+ const tl=SH([...T.map((t,i)=>({id:'t'+i,t,ok:true,o:i})),...D.map((t,i)=>({id:'f'+i,t,ok:false}))]);
+ const wn=SH(['Next-door neighbor','Dog walker','Delivery driver','Night-shift nurse','Jogger','Man in the car across the street','Teenager on a bike']),careful=staging==='careful',S2=sus[sh];
+ const leads=[
+  {kind:'wit',who:wn[0],text:`“I heard ${wk==='gun'?'a sharp bang':wk==='poison'?'raised voices, then nothing':'a crash and raised voices'} around ${clk(Math.round(C5(tod)))}. Then it went quiet.”`,src:null,w:0},
+  {kind:'wit',who:wn[1],text:careful?`“Someone in a dark coat came out the ${nm('entry')} side around ${clk(E)}. Never saw a face.”`:`“Someone in a ${K.coat} came out the ${nm('entry')} side around ${clk(E)}, walking fast.”`,src:k,w:careful?0:1},
+  {kind:'wit',who:wn[2],text:`“I saw ${S2.name}’s ${S2.car} out there that night. I’m sure of it. Well, I’d had a few. But I’m sure.”`,src:sh,w:0,shaky:true},
+  {kind:'cam',who:sc.cams[0],text:`${clk(A)}: a figure in a ${K.coat} heads toward the ${nm('entry')}. Face hidden by a hood.`,src:k,w:1},
+  {kind:'cam',who:sc.cams[1],text:`${clk(E+3)}: a ${K.car} pulls away fast. Plate ${careful?'unreadable in the glare':'partly visible, ends '+K.plate}.`,src:k,w:careful?1:2}];
+ return{seed,scene,sc,weapon:w,staging,sus,k,ri,sh,victim,tod,A,E,rain:START+I(50,120),tl,nTrue:T.length,leads,nem:nemCase?o.nem:null,vdna:Array.from({length:6},()=>r()),
+  stageAns:(staging==='none'||staging==='careful')?'none':staging,spat:(()=>{const a=P([30,35,40,45,50,55]);return{a,d:+(5/Math.tan(a*Math.PI/180)).toFixed(1),s:[0,1,2].map(()=>+(Math.sin(a*Math.PI/180)+(r()-.5)*.04).toFixed(2))}})()};
+}
+
+
+/* ---------- career rules (shared with the server) ---------- */
+const RANKS=[['Rookie Tech',-1e9],['Field Tech',150],['Senior CSI',400],['Lead Investigator',800],['Lab Director',1400]];
+const NICKS=['The Housekeeper','The Ghost','The Guest','The Gentleman','The Tidy One'],CARDS=['single white chess pawn','folded paper crane','queen of spades playing card','pressed white lily'];
+function rankOf(rep){let r=0;RANKS.forEach(([n,m],i)=>{if(rep>=m)r=i});return r}
+const MUTS={storm:{name:'Early Storm',blurb:'Rain rolls in 40 minutes after you arrive.'},solo:{name:'Lone Wolf',blurb:'No partner. You read the scene yourself.'},
+ budget:{name:'Budget Cuts',blurb:'Half the usual lab budget.'},backlog:{name:'Lab Backlog',blurb:'Every lab test takes a day longer.'},
+ tough:{name:'Tough Jury',blurb:'The jury needs 75% to convict.'},clean:{name:'Clean Freak',blurb:'The killer wiped everything down.'},
+ short:{name:'Short Leash',blurb:'The chief pulls you off the scene at noon.'}};
+const SCORE_PARTS={sus:[0,25],ver:[0,20],st:[0,10],tl:[0,15],ded:[0,5,10,15],sp:[0,15]};
+/** Apply one finished case to a career. Same rules in the game and on the server. */
+function careerStep(car,tot,win,guilty,C){car={rep:0,streak:0,cases:0,wins:0,nem:null,...car};const before=car.rep,rb=rankOf(before);let d=tot-50;
+ if(win){car.streak++;car.wins++;d+=Math.min(30,(car.streak-1)*5)}else{car.streak=0;d=Math.min(d,guilty?-60:-30)}
+ let nemNote='';if(C.nem){if(win){d+=60;nemNote='caught';car.nem=null}else{car.nem={...car.nem,esc:(car.nem.esc||1)+1};nemNote='again'}}
+ else if(!win&&C.staging==='careful'){const K=C.sus[C.k];car.nem={name:K.name,first:K.first,last:K.last,age:K.age,plate:K.plate,shoe:K.shoe,coat:K.coat,car:K.car,pers:K.pers,fp:K.fp,dna:K.dna,rifl:K.rifl,nick:NICKS[C.seed%NICKS.length],card:CARDS[C.seed%CARDS.length],esc:1};nemNote='new'}
+ car.rep=Math.max(-100,before+d);car.cases++;return{car,d,rb,ra:rankOf(car.rep),nemNote,before}}
+/** Options a case is built with: a weekly case ignores career rank and nemesis. */
+const genOpts=(week,muts,car)=>week?{rank:0,nem:null,careful:(muts||[]).includes('clean')}:{rank:rankOf((car||{}).rep||0),nem:(car||{}).nem||null};
+/* @@GEN-END */
+
+/* ---------- state ---------- */
+let S;
+function reset(seed,wk){const muts=wk?(wk.mutators||[]):[],o=genOpts(!!wk,muts,CAR),rank=o.rank,pv=S;S={c:gen(seed,o),week:wk||null,muts,rid:Math.random().toString(36).slice(2,12),rank,dl:DL-(rank>=3?120:0),end:muts.includes('short')?720:SCENE_END,need:muts.includes('tough')?75:60+3*rank,phase:'scene',t:START,sel:null,used:{},photo:{},logs:{},tents:[],ev:[],suit:false,clues:new Set(),spatAns:null,budget:Math.floor((BUDGET+(rank>=2?2:0))/(muts.includes('budget')?2:1)),war:{},alibi:{},lie:{},conf:{},iv:{},tab:'notes',tl:[],stage:null,acc:null,trial:null,reveal:new Set(),msg:'',rained:false,chargeT:null,lead:{},slip:{},stress:[0,0,0,0],lawyer:{},partner:muts.includes('solo')?false:pv?pv.partner:true,sound:pv?pv.sound:true,shown:new Set(),tip:null,pin:{},strikes:0,opened:new Set(),ded:new Set(),pick:[],selCard:null,modal:null,confessed:false,persSeen:new Set(),foot:{},flash:null,done:false,net:null};if(muts.includes('storm'))S.c.rain=START+40;tipCheck();render()}
+const O=id=>S.c.sc.objs.find(o=>o.id===id);
+
+/* ---------- scene responses ---------- */
+function respond(o,tool,now){
+ const C=S.c,sc=C.sc,K=C.sus[C.k],w=C.weapon,st=C.staging,T=sc.t,nm=o.name.toLowerCase();
+ const careful=st==='careful',staged=st!=='none';
+ switch(o.role){
+ case 'body':{
+  if(tool==='examine'){let t=`${C.victim}. Found by ${sc.discover} at 8:00 AM. `+({blunt:'Blunt-force injury to the left side of the head.',knife:'A single stab wound to the chest.',lig:'Ligature marks around the neck.',poison:'No visible injuries. Bluish lips, and they were sick before they died.',gun:'A single gunshot wound to the chest.'})[w.kind];
+   if(st==='accident')t+=sc.fall||' Positioned as if they slipped and struck their head.';
+   if(st==='suicide')t+=({knife:` The ${w.name} is in the right hand.`,lig:` The ${w.name} is looped around the neck and tied off, as if self-inflicted.`,poison:' An empty pill bottle and a glass sit beside them.',gun:' A handgun lies beside the right hand.'})[w.kind];
+   if(!careful&&w.kind!=='poison')t+=' Scuffed knuckles: they fought back.';
+   if(C.nem)t+=` A ${C.nem.card} rests on the body. The same calling card as the case that got away.`;return{t}}
+  if(tool==='bodyexam'){const el=(1440-C.tod)+now,h=el/60,temp=(98.6-1.5*h).toFixed(1);
+   const rig=h<2?'not yet set in':h<8?'developing':h<30?'full':'fading',liv=h>8?'fixed':'not yet fixed';
+   const lo=Math.floor((C.tod-50)/15)*15,hi=Math.ceil((C.tod+50)/15)*15;
+   let t=`Liver temp ${temp}°F (cools about 1.5°F an hour from 98.6). Rigor ${rig}. Lividity ${liv}. Estimated time of death: ${clk(lo)} to ${clk(hi)} last night.`,stg=false;
+   if(st==='accident'){t+=' Lividity settled on the back, but the body was found face-down: moved after death. The wound edge is patterned, from a tool, not a floor.';stg=true}
+   if(st==='suicide'){t+=({knife:' Defensive cuts on both palms and no hesitation marks. Not self-inflicted.',lig:' The ligature mark runs level, not angled up as in a hanging. Scratches at the neck: they fought it.',
+    poison:' Fresh grip bruises on both upper arms. Someone was holding them at the end.',gun:' No gunshot residue on either hand and no muzzle burn on the wound. Fired from several feet away. Not self-inflicted.'})[w.kind];stg=true}
+   return{t,clue:stg?['tod','stage','bodyStage']:['tod']}}
+  if(tool==='prints')return st==='suicide'&&(w.kind==='knife'||w.kind==='gun')?{t:`Prints on the ${w.name} are too perfect, with no smearing or shifted grip. Someone pressed the hand onto it.`,clue:['stage','perfectGrip']}:null;
+  if(tool==='collect'){if(w.kind==='poison')return{t:'Drew blood for a toxicology screen.',ev:{type:'tox',name:'Victim blood draw',src:null}};
+   return careful?{t:'The fingernails look scrubbed. Nothing usable.'}:{t:'Took fingernail scrapings. Skin under two nails: the victim fought back.',ev:{type:'dna',name:'Fingernail scrapings',src:C.k,q:'full'}}}
+  return null}
+ case 'struggle':
+  if(w.kind==='poison')return tool==='examine'?{t:`No sign of a struggle at the ${nm}.`}:null;
+  if(w.kind==='gun'){if(tool==='examine')return{t:`A bullet hole in the wall beside the ${nm}.`,clue:['struggle']};
+   if(tool==='uv')return{t:`Blood spatter across the ${nm}. The shot was fired here.`,clue:['struggle']};
+   if(tool==='collect')return{t:'Dug the bullet out of the wall.',ev:{type:'ballistics',name:'Bullet from the wall',src:C.k}};return null}
+  if(tool==='examine')return{t:w.kind==='lig'?`Things knocked over around the ${nm}. Scuff marks on the floor. This is where the struggle happened.`:`Items knocked loose around the ${nm}.`,clue:['struggle']};
+  if(tool==='uv')return w.kind==='lig'?{t:'No blood. Only fresh scuff marks.',clue:['struggle']}:{t:`Blood spatter on the ${nm} and the wall at about head height. The attack started here.`,clue:['struggle']};
+  if(tool==='spatter')return w.kind!=='blunt'&&w.kind!=='knife'?null:{t:'Strung the spatter. Three stains measured. Work out the area of origin in the panel.',spat:true};
+  if(tool==='collect')return w.kind==='lig'?{t:`A torn coat button under the ${nm}.`,ev:{type:'trace',name:'Torn coat button',src:C.k}}:{t:`Swabbed the blood on the ${nm}.`,ev:{type:'blood',name:`Blood swab, ${nm}`,src:'v'}};
+  return null;
+ case 'timer':
+  if(!sc.timerLog){if(tool==='examine')return{t:`Knocked to the floor in the struggle. Glass cracked, hands stopped at ${clk(C.tod)}.`,clue:['timer']};return null}
+  if(tool==='examine')return{t:'It keeps an electronic event log. Collect the log for the lab.'};
+  if(tool==='collect')return{t:'Pulled the access log.',ev:{type:'records',name:`Access log, ${nm}`,src:C.k}};
+  return null;
+ case 'contact':
+  if(tool==='examine')return{t:(careful?T.contactCareful:T.contact)+(w.kind==='poison'&&!careful?' One glass has a chalky film at the bottom.':''),clue:careful?['contact','careful']:['contact']};
+  if(tool==='uv'&&w.kind==='poison'&&!careful)return{t:'The chalky film fluoresces. Bag the glass for toxicology.',clue:['contact']};
+  if(tool==='prints')return careful?{t:'Wiped. Not one print. Someone cleaned this on purpose.',clue:['careful']}:{t:`Lifted two clean prints from the ${T.cup}.`,ev:{type:'print',name:`Print card, ${T.cup}`,src:C.k}};
+  if(tool==='collect')return careful?{t:'Lifted dark fibers from the seat beside it.',ev:{type:'trace',name:'Fibers from the seat',src:C.k}}:{t:`Swabbed the rim of the ${T.cup} for saliva.`,ev:{type:'dna',name:'Saliva swab',src:C.k,q:'full'}};
+  return null;
+ case 'weaponHide':
+  if(st==='suicide'||(w.kind==='poison'&&careful))return tool==='examine'?{t:'Nothing hidden here.'}:null;
+  if(w.kind==='poison'){if(tool==='examine')return{t:`An empty prescription bottle ${sc.hide}, label half torn off.`,clue:['weapon']};
+   if(tool==='prints')return st==='none'?{t:'Clear prints on the pill bottle.',ev:{type:'print',name:'Print card, pill bottle',src:C.k}}:{t:'Wiped clean.'};
+   if(tool==='collect')return{t:'Bagged the pill bottle. Part of a pharmacy label survives.',ev:{type:'rx',name:'Pill bottle label',src:C.k}};return null}
+  if(tool==='examine')return{t:st==='none'?`The ${w.name} is ${sc.hide}, dropped in a hurry. Not even wiped.`:`Found the ${w.name} ${sc.hide}. It’s been wiped down.`,clue:['weapon']};
+  if(tool==='prints')return st==='none'?{t:`Clear prints on the ${w.name}.`,ev:{type:'print',name:`Print card, ${w.name}`,src:C.k}}:{t:'Wiped clean. No usable prints.',clue:['weapon']};
+  if(tool==='uv')return w.kind==='lig'?null:{t:`Blood glows in the seams of the ${w.name}. ${st==='none'?'':'The wipe missed it.'}`,clue:['weapon']};
+  if(tool==='collect')return{t:`Bagged the ${w.name}.${w.kind==='gun'?' Serial number filed off.':''}`,ev:{type:'dna',name:cap(w.name)+' (touch DNA)',src:C.k,q:'partial'}};
+  return null;
+ case 'docs':
+  if(tool==='examine'){let t=K.rel.doc.replace('{K}',K.name).replace('{V}',C.victim);if(st==='suicide')t+=' On top: a typed, unsigned note. “I’m sorry. I can’t keep doing this.”';return{t,clue:st==='suicide'?['motive','note']:['motive']}}
+  if(tool==='prints'&&st==='suicide')return{t:'Lifted a print from the corner of the typed note.',ev:{type:'print',name:'Print card, typed note',src:C.k}};
+  return null;
+ case 'phone':
+  if(tool==='examine')return{t:`${C.victim}’s phone. Cracked, locked, notifications waiting.`};
+  if(tool==='collect')return{t:'Bagged the phone for extraction.',ev:{type:'digital',name:'Victim’s phone',src:careful?null:C.k}};
+  return null;
+ case 'stage':
+  if(st==='burglary'){if(tool==='examine')return{t:T.stageB,clue:['stage','glassOut']};if(tool==='prints')return{t:'No prints, no tool marks on the outside. Nobody came in this way.',clue:['stage','noEntry']};return null}
+  return tool==='examine'?{t:T.stageN}:null;
+ case 'otherExit':return tool==='examine'?{t:T.other,clue:['exit']}:null;
+ case 'entry':return tool==='examine'?{t:T.entry+(st==='none'?' Left standing open.':''),clue:['entry']}:null;
+ case 'outside':
+  if(now>=C.rain)return tool==='examine'||tool==='collect'?{t:'Rain has washed it out. Whatever was here is gone.'}:null;
+  if(tool==='examine')return{t:T.outside,clue:['outside']};
+  if(tool==='collect')return{t:`Cast the ${sc.outsideKind==='tire'?'tire track':'shoeprint'}.`,ev:{type:'cast',name:sc.outsideKind==='tire'?'Tire track cast':'Shoeprint cast',src:C.k}};
+  return null;
+ case 'cleanup':
+  if(st==='none')return tool==='examine'?{t:'Dry and clean. Nobody washed up here.'}:null;
+  if(tool==='examine')return{t:'Still damp. A towel balled up on the floor.'+(careful?' It smells of bleach.':''),clue:['cleanup']};
+  if(tool==='uv')return{t:'Diluted blood glows around the drain. The killer washed up here.',clue:['cleanup']};
+  if(tool==='collect')return{t:'Swabbed the drain trap.',ev:{type:'blood',name:'Drain trap swab',src:'v'}};
+  return null;
+ case 'personal':
+  if(tool==='examine')return{t:T.personal};
+  if(tool==='prints')return{t:`Lifted prints from the ${nm}.`,ev:{type:'print',name:`Print card, ${nm}`,src:C.ri}};
+  return null;
+ case 'filler':return tool==='examine'?{t:o.f}:null;
+ }
+ return null;
+}
+function act(tool){
+ const o=O(S.sel);if(!o||S.phase!=='scene'||S.used[o.id+tool])return;
+ const cost=tool==='bodyexam'?20:tool==='spatter'?30:(TOOLS.find(t=>t[0]===tool)||[0,0,10])[2],now=S.t;S.t+=cost;S.used[o.id+tool]=1;
+ const L=S.logs[o.id]=S.logs[o.id]||[],tn=(TOOLS.find(t=>t[0]===tool)||[0,tool==='bodyexam'?'Body exam':'Spatter analysis'])[1];
+ snd(tool==='photo'?'shutter':tool==='uv'?'uv':'page');
+ if(tool==='photo'){S.photo[o.id]=1;L.push({tool:tn,t:'Photographed in place with a scale marker.',k:'photo'})}
+ else{const r=respond(o,tool,now);
+  if(!r)L.push({tool:tn,t:NONE[tool]||'Nothing useful.',k:'none'});
+  else{let k=r.ev?'ev':tool==='uv'?'uv':r.clue?'clue':'note';
+   if(r.ev){const contam=!S.suit&&Math.random()<.35;S.ev.push({...r.ev,obj:o.id,photo:!!S.photo[o.id],contam,sent:false,due:null})}
+   (r.clue||[]).forEach(c=>S.clues.add(c));
+   if(tool==='examine'||tool==='uv'){const tr=trail(o,tool);if(tr){r.t+=tr}}
+   L.push({tool:tn,t:r.t+(r.ev&&!S.photo[o.id]?' (Not photographed first.)':'')+(r.ev&&!S.suit?' (Not suited up.)':''),k});
+   if(r.ev||r.clue)if(!S.tents.includes(o.id)){S.tents.push(o.id);setTimeout(()=>snd('tent'),120)}}}
+ if(now<S.c.rain&&S.t>=S.c.rain){S.rained=true;S.msg='It’s raining. Anything outside that wasn’t collected is gone.'}
+ if(S.t>=S.end){leave();S.msg=`${clk(S.end)}: the chief released the scene. You’re off it.`}
+ after();
+}
+function leave(){S.phase='investigate';S.t=Math.max(S.t,S.end);S.tab='lab'}
+
+
+/* ---------- guidance: officer notes, cues, trails ---------- */
+function notes(){const C=S.c,sc=C.sc,st=C.staging,w=C.weapon.kind,nm=r=>{const o=sc.objs.find(x=>x.role===r);return o?o.name.toLowerCase():''};
+ const body=st==='suicide'?'an apparent suicide':st==='accident'?'an apparent fall':({blunt:'with a head wound',knife:'with a stab wound',lig:'with marks on the neck',poison:'with no visible wounds',gun:'with a gunshot wound'})[w];
+ let t=`${C.victim} was found by ${sc.discover} at 8:00 AM, ${body}. `;
+ if(st==='burglary')t+=`The ${nm('stage')} is broken. It looks like a break-in. `;
+ t+=st==='careful'?'The place is oddly tidy. ':`Two drinks were poured at the ${nm('contact')}. `;
+ if(w!=='poison')t+=`Things look disturbed near the ${nm('struggle')}. `;
+ t+=`The ${nm('entry')} was found unlocked. Ground outside is soft, and rain is forecast around ${clk(C.rain)}. `;
+ if(sc.timerLog)t+=`The ${nm('timer')} keeps a log. `;
+ t+=`${C.victim.split(' ')[0]}’s phone is near the body.`;if(C.nem)t+=` Something was left on the body on purpose.`;return t}
+function cued(o){const C=S.c,st=C.staging,w=C.weapon.kind;
+ switch(o.role){case 'body':case 'contact':case 'phone':case 'docs':case 'entry':case 'outside':case 'personal':return true;
+  case 'struggle':return w!=='poison';case 'timer':return true;case 'stage':return st==='burglary';
+  case 'weaponHide':case 'cleanup':return S.reveal.has(o.role)||S.rank>=4;default:return false}}
+function trail(o,tool){const C=S.c,st=C.staging,w=C.weapon.kind,nm=r=>C.sc.objs.find(x=>x.role===r).name.toLowerCase();let t='';
+ const hidden=!(st==='suicide'||(w==='poison'&&st==='careful'));
+ if((o.role==='body'||o.role==='struggle')&&tool==='examine'&&hidden&&!S.reveal.has('weaponHide')){S.reveal.add('weaponHide');t+=w==='poison'?` No pill bottle anywhere near the victim. Check the ${nm('weaponHide')}.`:` The ${C.weapon.name} isn’t here. Someone moved it, maybe toward the ${nm('weaponHide')}.`}
+ if((o.role==='struggle'&&tool==='uv'||o.role==='body'&&tool==='examine'&&w==='poison')&&st!=='none'&&!S.reveal.has('cleanup')){S.reveal.add('cleanup');t+=` ${w==='poison'?'One glass has water spots, like it was rinsed.':'Faint drips lead away'} toward the ${nm('cleanup')}.`}
+ if(o.role==='contact'&&tool==='examine'&&st!=='none'&&!S.reveal.has('cleanup')){S.reveal.add('cleanup');t+=` Wet ring marks lead toward the ${nm('cleanup')}.`}
+ return t}
+function worth(o,tool){if(tool==='photo')return !S.photo[o.id]&&['prints','collect'].some(k=>{const r=respond(o,k,S.t);return r&&r.ev});
+ const r=respond(o,tool,S.t);return !!(r&&(r.ev||r.clue||r.spat))}
+
+/* ---------- career ---------- */
+
+const PERKS=['','Rapid DNA: DNA results in 24 hours','Bigger lab budget: +2 points','Footage enhancer: plates always readable, faster pulls','Veteran instincts: hidden spots marked from the start'];
+
+let CAR=(()=>{try{return JSON.parse(localStorage.getItem('coc_career'))}catch(e){return null}})()||{rep:0,streak:0,cases:0,wins:0,nem:null};
+const saveCar=()=>{try{localStorage.setItem('coc_career',JSON.stringify(CAR))}catch(e){}};
+const NEED=()=>S.need;
+
+/* ---------- sound ---------- */
+const AU={ctx:null};
+function snd(n){if(!S||!S.sound)return;try{const W=window;if(!AU.ctx)AU.ctx=new(W.AudioContext||W.webkitAudioContext)();const c=AU.ctx,t0=c.currentTime;
+ const tone=(f,d,type,v,at,f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0+(at||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+(at||0)+d);g.gain.setValueAtTime(v||.15,t0+(at||0));g.gain.exponentialRampToValueAtTime(.001,t0+(at||0)+d);o.connect(g);g.connect(c.destination);o.start(t0+(at||0));o.stop(t0+(at||0)+d+.02)};
+ const noise=(d,v,ft,ff,at)=>{const b=c.createBuffer(1,Math.max(1,c.sampleRate*d|0),c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;fl.type=ft;fl.frequency.value=ff;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(t0+(at||0))};
+ const F={shutter:()=>{noise(.04,.35,'highpass',3000);noise(.05,.3,'highpass',2500,.07)},uv:()=>{tone(110,.6,'sawtooth',.04);tone(220,.6,'sine',.04)},
+  tent:()=>{tone(220,.18,'sine',.3,0,70);noise(.05,.15,'lowpass',500)},stamp:()=>{noise(.09,.6,'lowpass',700);tone(660,.25,'triangle',.12,.08);tone(990,.3,'triangle',.08,.14)},
+  tear:()=>noise(.4,.25,'bandpass',1800),eureka:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.12,i*.09)),
+  gavel:()=>{noise(.07,.6,'lowpass',500);tone(95,.25,'sine',.35);noise(.07,.6,'lowpass',500,.32);tone(95,.25,'sine',.35,.32)},
+  wrong:()=>tone(220,.3,'square',.06,0,130),page:()=>noise(.12,.12,'bandpass',3000),reel:()=>{for(let i=0;i<4;i++)noise(.02,.15,'highpass',4000,i*.05)}};
+ F[n]&&F[n]()}catch(e){}}
+
+/* ---------- lab, results, pins ---------- */
+const done=e=>e.due!=null&&S.t>=e.due;
+const granted=i=>S.war[i]!=null&&S.t>=S.war[i];
+const BASEW={print:3,trace:1,cast:1,digital:3,records:2,rx:2,ballistics:3};
+const COMPARE={print:1,dna:1,ballistics:1};
+const ini=s=>s.first[0]+'.'+s.last[0]+'.';
+function evW(e){if(e.type==='dna')return e.q==='full'?3:1;return BASEW[e.type]||0}
+function pinnable(e,i){return done(e)&&S.opened.has(i)&&!e.contam&&typeof e.src!=='string'&&!(e.type==='print'&&e.src==null)&&!(e.type==='digital'&&e.src==null)&&['print','dna','ballistics','trace','cast','digital','records','rx'].includes(e.type)}
+function weight(e,i){const ix=S.ev.indexOf(e);return S.pin['e-'+ix]===i&&e.src===i?evW(e):0}
+const leadSrc=j=>{const L=S.c.leads[j],g=S.lead[j];if(!g||g.gone)return undefined;if(L.kind==='cam')return g.mark==='target'?L.src:g.mark==='decoy'?null:undefined;return L.src};
+const leadW=(j,i)=>S.pin['l-'+j]===i&&leadSrc(j)===i?S.c.leads[j].w:0;
+function evS(i){let s=0;S.ev.forEach(e=>s+=weight(e,i)*(e.photo?1:.5));S.c.leads.forEach((L,j)=>s+=leadW(j,i));return s}
+function strength(i){let s=0;S.ev.forEach(e=>s+=weight(e,i)*(e.photo?1:.5));S.c.leads.forEach((L,j)=>s+=leadW(j,i));if(S.lie[i])s+=1;if(S.slip[i])s+=1;if(S.alibi[i]==='broken')s+=1;if(S.confessed&&i===S.c.k)s+=3;return s}
+function pc(i){return Object.entries(S.pin).some(([k,v])=>v===i)||S.lie[i]||S.alibi[i]==='broken'||(i===S.c.k&&S.clues.has('motive'))}
+function result(e){
+ const C=S.c,s=typeof e.src==='number'?C.sus[e.src]:null;
+ if(e.contam)return e.type==='print'?'Overlapping prints from a scene investigator. Inconclusive.':'Mixed profile that includes an investigator’s DNA. Unusable.';
+ switch(e.type){
+  case 'print':return s?'Clear latent print, 11 ridge points. Compare it against suspects with prints on file or taken under warrant.':'Smudged partial. Not enough detail to compare.';
+  case 'dna':if(e.src==='v')return `Blood belongs to ${C.victim}.`;
+   return e.q==='full'?'Full DNA profile. Compare it against reference samples (warrant).':'Victim’s blood, plus a partial touch-DNA profile: 3 of 6 markers. Compare it against reference samples (warrant).';
+  case 'blood':return `Blood belongs to ${C.victim}. Confirms this spot.`;
+  case 'trace':return e.name.includes('button')?`Button from a ${s.coat}.`:`Fibers from a ${s.coat}.`;
+  case 'cast':return C.sc.outsideKind==='tire'?`Tread from all-season tires sized for a ${s.car}.`:`${cap(s.shoe)}, recent wear.`;
+  case 'digital':return s?`${clk(C.A-25)}, text from a number saved as “${s.first[0]}.”: ${s.rel.text} ${clk(C.A-20)}, reply: “Fine. Come now.” No activity after ${clk(C.tod-5)}.`:`Two calls from a prepaid number at ${clk(C.A-40)} and ${clk(C.A-10)}. No texts. Untraceable.`;
+  case 'tox':return 'Lethal level of a prescription sleep sedative. Far more than anyone takes by accident.';
+  case 'rx':return `Partial pharmacy label: sleep sedative prescribed to a patient with initials ${ini(s)}, age ${s.age}.`;
+  case 'ballistics':return '9mm bullet with clear rifling marks. Compare it with test-fires from suspects’ guns (warrant).';
+  case 'records':if(C.scene==='townhouse')return `Alarm disarmed at ${clk(C.A)} with user code 3, labeled “${s.first[0]}.” Garage door opened at ${clk(C.E)}.`;
+   if(C.scene==='cabin')return `Smart lock opened at ${clk(C.A)} with a guest code created for “${ini(s)}”. Locked again at ${clk(C.E)}.`;
+   if(C.scene==='motel')return `Room opened with a second key at ${clk(C.A)}, then from inside at ${clk(C.E)}. The desk issued that key to a guest who signed “${ini(s)}”.`;
+   if(C.scene==='office')return `Floor entry logged at ${clk(C.A)} under “${ini(s)}”. Stairwell door opened at ${clk(C.E)}.`;
+   return `Plate ending ${s.plate} entered at ${clk(C.A)} and exited at ${clk(C.E)}.`}
+ return ''}
+function pinTo(key,i){if(S.pin[key]!=null)return;spend(15);const[kind,ix]=key.split('-'),src=kind==='e'?S.ev[+ix].src:leadSrc(+ix);
+ if(src===i){S.pin[key]=i;S.flash={key,ok:true};snd('stamp')}else{S.strikes++;S.flash={key,ok:false};snd('wrong');S.msg='That doesn’t fit. The defense will remember you tried.'}
+ S.selCard=null;after()}
+function candidates(e){return S.c.sus.map((s,i)=>i).filter(i=>e.type==='print'?(S.c.sus[i].onFile||granted(i)):e.type==='dna'?granted(i):granted(i)&&S.c.sus[i].gun)}
+
+/* ---------- clue connections ---------- */
+const CHIP={glassOut:'Glass broken outward',noEntry:'Nobody came in the window',bodyStage:'Body exam doesn’t fit the story',perfectGrip:'Grip on the weapon is too perfect',note:'Typed, unsigned note',weapon:'Weapon hidden or wiped',cleanup:'Someone washed up',contact:'Two drinks poured',entry:'No forced entry',tod:'Time-of-death window',timer:'Logged entry time',heard:'Neighbor heard it',careful:'Everything wiped down',spatter:'Victim was standing',motive:'Motive document'};
+const DEDS=[{id:'burglary',t:'Staged burglary',x:'Broken from inside, and nobody came in. The break-in was faked.',need:[['glassOut','noEntry']]},
+ {id:'suicide',t:'Not a suicide',x:'The body and the note tell two different stories. Someone else was there.',need:[['bodyStage','note'],['perfectGrip','note'],['bodyStage','perfectGrip']],ok:C=>C.staging==='suicide'},
+ {id:'accident',t:'Not an accident',x:'The body was moved, and the weapon was hidden. Falls don’t hide weapons.',need:[['bodyStage','weapon'],['bodyStage','spatter']],ok:C=>C.staging==='accident'},
+ {id:'knew',t:'The victim knew the killer',x:'Drinks for two and no forced entry. The victim let them in.',need:[['contact','entry']]},
+ {id:'stayed',t:'The killer stayed to clean up',x:'A stranger runs. This killer took their time.',need:[['cleanup','weapon'],['cleanup','careful']]},
+ {id:'time',t:'Time of death locked',x:'Two independent sources agree on when it happened.',need:[['tod','timer'],['tod','heard']]}];
+const chips=()=>Object.keys(CHIP).filter(k=>S.clues.has(k));
+function connect(){const[a,b]=S.pick;S.pick=[];spend(10);
+ const d=DEDS.find(d=>!S.ded.has(d.id)&&(!d.ok||d.ok(S.c))&&d.need.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)));
+ if(d){S.ded.add(d.id);S.flashDed=d.id;snd('eureka')}else{snd('wrong');S.msg='Those two don’t connect.'}after()}
+
+/* ---------- investigation actions ---------- */
+function spend(m){const before=S.t;S.t+=m;if(before<S.dl&&S.t>=S.dl)S.msg='The charging deadline has passed. The DA wants charges now or the case goes cold.'}
+const TELLS=['(Glances at the door.)','(Rubs their wrist.)','(Long pause before answering.)','(Swallows hard.)','(Won’t meet your eyes.)'];
+const MULT={nervous:1.5,arrogant:.7,charming:.8,hostile:1.2},LAWYER={hostile:80},TELLAT={nervous:25,charming:70};
+const PERS={nervous:'Nervous',arrogant:'Arrogant',charming:'Charming',hostile:'Hostile'};
+function say(i,q,a,dS){const C=S.c,s=C.sus[i],L=S.iv[i]=S.iv[i]||[];S.persSeen.add(i);
+ S.stress[i]=Math.max(0,Math.min(100,S.stress[i]+Math.round(dS*(dS>0?MULT[s.pers]:1))));
+ const tell=i===C.k&&S.stress[i]>=(TELLAT[s.pers]||40)?' '+TELLS[(L.length+i)%TELLS.length]:'';
+ L.push({q,a:a+tell,tell:!!tell});
+ if(S.stress[i]>=(LAWYER[s.pers]||100)&&!S.lawyer[i]){S.lawyer[i]=1;L.push({q:'—',a:'“I’m not saying anything else without my lawyer.”'})}}
+function tryConfess(i,q){const C=S.c;if(i!==C.k||S.confessed)return false;const s=C.sus[i],st=evS(i),x=S.stress[i];
+ const ok=(s.pers==='nervous'&&q==='silent'&&x>=55&&st>=3)||(s.pers==='arrogant'&&q==='press'&&S.slip[i]&&st>=3)||(s.pers==='charming'&&q==='press'&&S.lie[i]&&st>=4)||(s.pers==='hostile'&&q==='good'&&x>=50&&st>=3)||(q==='press'&&x>=60&&st>=6);
+ if(!ok)return false;S.confessed=true;S.lie[i]=1;S.lawyer[i]=1;(S.iv[i]=S.iv[i]||[]).push({q:'Confession',a:'Gave a full confession on the record.'});S.modal={kind:'conf'};snd('gavel');return true}
+function ask(i,q){
+ const C=S.c,s=C.sus[i],K=C.sus[C.k],isK=i===C.k,v1=C.victim.split(' ')[0],o=C.sus[C.sh];
+ if(q==='verify'){spend(90);S.alibi[i]=s.alibi.kind;(S.iv[i]=S.iv[i]||[]).push({q:'Alibi check',a:s.alibi.res});return after()}
+ if(q==='warrant'){spend(30);S.war[i]=S.t+360;(S.iv[i]=S.iv[i]||[]).push({q:'Warrant',a:`Judge signed. Reference DNA, prints, test-fires, shoes and coat collected by ${when(S.t+360)}.`});return after()}
+ spend(q==='silent'?30:45);
+ if(tryConfess(i,q))return after();
+ if(q==='alibi')say(i,'Where were you last night?',s.alibi.claim,isK?8:4);
+ if(q==='rel')say(i,`How did you know ${C.victim}?`,`${cap(s.rel.label)}. `+(isK?s.rel.kSays:s.rel.iSays),isK?6:3);
+ if(q==='last')say(i,`When did you last see ${v1}?`,isK?'“Two weeks ago, at least. Maybe more.”':i===C.ri?`“A few days ago. I was over there ${s.rel.visit}.”`:'“A month ago? We weren’t in touch much.”',isK?8:3);
+ if(q==='who')say(i,'Who would want to hurt them?',isK?`“Talk to ${o.first}. They had problems with ${v1}.”`:i===C.sh?`“I don’t know. ${K.first} was always at war with them about ${K.rel.short}.”`:`“Honestly? ${K.first}. Something about ${K.rel.short}. ${v1} was scared to deal with it.”`,isK?6:3);
+ if(q==='silent')say(i,'(You say nothing and wait.)',s.pers==='nervous'?(isK?'“Why are you looking at me like that? I told you everything. I told you—” (Stops.)':`“Okay, okay. Look, I shouldn’t say this, but ${K.first} and ${v1} were fighting about ${K.rel.short}. Bad.”`):'(They wait you out. Nothing.)',s.pers==='nervous'?18:4);
+ if(q==='flatter'){if(s.pers==='arrogant'){if(isK&&evS(i)>=2&&!S.slip[i]){S.slip[i]=1;say(i,'You strike me as someone who’d do things right.',`(Smirks.) “Whoever did this was smart about it. ${C.weapon.kind==='poison'?'Rinsing the glass':`Wiping down the ${C.weapon.name}`}. Leaving by the ${C.sc.objs.find(x=>x.role==='entry').name.toLowerCase()}. Hypothetically.” (They hear what they said.)`,15)}
+   else if(!isK){S.alibi[i]=s.alibi.kind;say(i,'You strike me as someone with nothing to hide.',`“Obviously. Here, I’ll make it easy for you.” (Hands over proof.) ${s.alibi.res}`,0)}
+   else say(i,'You strike me as someone who’d do things right.','(Preens.) “I usually do.”',2)}
+  else say(i,'You seem like a reasonable person.',s.pers==='charming'?'(Smiles back.) “I try to be.”':s.pers==='hostile'?'“Don’t butter me up.”':'“Uh. Thanks?”',s.pers==='hostile'?10:2)}
+ if(q==='good'){S.stress[i]=Math.max(0,S.stress[i]-(s.pers==='hostile'?30:20));say(i,'Hey. I’m on your side here. Help me understand.',s.pers==='hostile'?(isK?'(Jaw tight.) “You don’t know what it was like dealing with them.”':`(Shoulders drop.) “Fine. You want something useful? Ask ${K.first} about ${K.rel.short}.”`):'“I’m trying to help.”',0)}
+ if(q==='press')say(i,'You did it. We both know it.',isK?'“You’ve got nothing. Prove it.”':'“Are you serious? I want to talk to a lawyer if this is where this is going.”',isK?(s.pers==='arrogant'?15:30):40);
+ if(q==='contra'){S.lie[i]=1;say(i,'You said you hadn’t seen them in weeks. The evidence puts you there that night.',`(Long silence.) “Okay. I was there. We talked. ${v1} was alive when I left.”`,15)}
+ after()}
+function confront(i,key){
+ const C=S.c,[kind,ix]=key.split('-'),nameOf=kind==='e'?S.ev[+ix].name:C.leads[+ix].who+(C.leads[+ix].kind==='cam'?' footage':' statement');
+ spend(45);S.conf[i+':'+key]=1;let a;
+ if(i===C.k){if(!S.lie[i]){a=`(Long pause.) “Fine. I was there earlier that night. We talked. ${C.victim.split(' ')[0]} was alive when I left.”`;S.lie[i]=1}else a='“That doesn’t prove anything.”'}
+ else if(kind==='e'&&S.ev[+ix].type==='print')a=`“Sure, I was there a few days ago, ${C.sus[i].rel.visit}. That’s why my prints are there. Check where I was that night.”`;
+ else a='“That’s not true. Whoever told you that is wrong. Check my alibi.”';
+ say(i,`Confronted with: ${nameOf}`,a,15);after()}
+const contraOK=i=>i===S.c.k&&(S.iv[i]||[]).some(x=>x.q.startsWith('When did'))&&!S.lie[i]&&strength(i)>0;
+function canvass(j){const L=S.c.leads[j];
+ if(L.kind==='wit'){spend(60);S.lead[j]={};if(j===0)S.clues.add('heard');return after()}
+ spend(S.rank>=3?60:90);if(S.t>START+2880){S.lead[j]={gone:true};return after()}
+ openFoot(j)}
+
+/* ---------- footage scrubber ---------- */
+const COATC={navy:'#26385f',gray:'#8d939a',black:'#1d1d1f',tan:'#b38b55',green:'#46683f'},CARC={silver:'#c0c4c8',black:'#222',white:'#eee',red:'#b33',gray:'#777'};
+const colorOf=(str,M)=>M[Object.keys(M).find(k=>str.startsWith(k))]||'#888';
+function openFoot(j){const C=S.c,K=C.sus[C.k],cam0=C.leads.findIndex(L=>L.kind==='cam')===j;
+ if(!S.foot[j]){const center=cam0?C.A:C.E+3,t0=center-60-10*Math.floor(Math.random()*4),N=14,ti=Math.round((center-t0)/10);
+  const pool=(cam0?COATS.filter(c=>c!==K.coat):CARS.filter(c=>c!==K.car)),dec=new Set();while(dec.size<3){const x=Math.floor(Math.random()*N);if(x!==ti)dec.add(x)}
+  S.foot[j]={cam0,ti,frames:Array.from({length:N},(_,i)=>({t:t0+i*10,kind:i===ti?'target':dec.has(i)?'decoy':'empty',what:i===ti?(cam0?K.coat:K.car):dec.has(i)?pool[Math.floor(Math.random()*pool.length)]:null}))}}
+ S.modal={kind:'foot',j,idx:0};snd('reel');after()}
+function frameSVG(F,f){const ent=S.c.sc.objs.find(x=>x.role==='entry').name;let g='';
+ g+=`<rect width="320" height="180" fill="#1b2026"/><rect y="120" width="320" height="60" fill="#2b3138"/><rect x="0" y="118" width="320" height="3" fill="#3a424b"/>`;
+ if(F.cam0)g+=`<rect x="262" y="58" width="36" height="62" fill="#3d4650" stroke="#56616c"/><text x="280" y="52" font-size="9" fill="#9aa4ae" text-anchor="middle">${esc(ent)}</text>`;
+ else g+=`<rect x="0" y="134" width="320" height="2" fill="#6b5f2a" stroke-dasharray="12 10"/>`;
+ if(f.what){if(F.cam0){const col=colorOf(f.what,COATC),tgt=f.kind==='target',x=tgt?210:120,dir=tgt?1:-1;
+   g+=`<g transform="translate(${x},70) scale(${dir},1)"><circle cx="0" cy="0" r="9" fill="#c9b8a6"/><path d="M-12 12h24l4 40h-32z" fill="${col}"/><rect x="-10" y="52" width="7" height="22" fill="#222"/><rect x="3" y="52" width="7" height="22" fill="#222"/><path d="M-10 -8q10 -10 20 0" fill="${col}"/></g>`}
+  else{const col=colorOf(f.what,CARC),tgt=f.kind==='target',x=tgt?150:90,tall=/SUV|minivan/.test(f.what)?1:0,truck=/pickup/.test(f.what);
+   g+=`<g transform="translate(${x},112)"><path d="M0 22h${truck?120:110}v-18h-${truck?40:20}l-14-${tall?20:14}h-48l-16 ${tall?20:14}h-12z" fill="${col}" stroke="#111"/><circle cx="24" cy="24" r="9" fill="#111"/><circle cx="${truck?96:86}" cy="24" r="9" fill="#111"/>${tgt?'<path d="M-30 6h22M-36 14h26M-28 20h20" stroke="#ccc" stroke-width="2"/>':''}</g>`}}
+ g+=`<rect width="320" height="180" filter="url(#grain)" opacity=".35"/><text x="8" y="16" font-size="11" fill="#e8e8e8" font-family="monospace">CAM ${F.cam0?1:2}  ${clk(f.t)}</text><circle cx="306" cy="12" r="4" fill="#d33"/>`;
+ return `<svg viewBox="0 0 320 180" style="width:100%;border-radius:8px;display:block"><defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter></defs>${g}</svg>`}
+function markFrame(){const m=S.modal,F=S.foot[m.j],f=F.frames[m.idx],L=S.c.leads[m.j],C=S.c,K=C.sus[C.k],ent=C.sc.objs.find(x=>x.role==='entry').name.toLowerCase();
+ let text;if(f.kind==='target')text=F.cam0?L.text:`${clk(f.t)}: a ${K.car} pulls away fast. Plate ${C.staging==='careful'&&S.rank<3?'unreadable in the glare':'partly visible, ends '+K.plate}.`;
+ else if(f.kind==='decoy')text=F.cam0?`${clk(f.t)}: someone in a ${f.what} walks past, heading away from the ${ent}.`:`${clk(f.t)}: a ${f.what} rolls past slowly.`;
+ else text=`${clk(f.t)}: an empty street.`;
+ S.lead[m.j]={mark:f.kind,text};S.modal=null;snd('shutter');after()}
+
+/* ---------- partner detective ---------- */
+const PARTNER='Det. Rosa Delgado';
+const seenP=p=>S.c.sus.some((s,i)=>s.pers===p&&S.persSeen.has(i));
+const TIPS=[
+ ['nemesis',()=>!!S.c.nem&&S.used['bodyexamine'],()=>`That calling card. It’s ${S.c.nem.nick}. The one who got away. Not this time.`],
+ ['suit',()=>S.phase==='scene'&&!S.suit,'Suit up before you touch anything. Contaminated evidence gets tossed at trial.'],
+ ['rain',()=>S.phase==='scene'&&S.t>=S.c.rain-40&&S.t<S.c.rain&&!S.ev.some(e=>O(e.obj).role==='outside'),'Clouds rolling in. Whatever’s outside won’t survive the rain.'],
+ ['photo',()=>S.phase==='scene'&&S.ev.some(e=>!e.photo),'Get a photo before you bag things. The defense lives for a gap in the chain.'],
+ ['wiped',()=>S.phase==='scene'&&S.clues.has('weapon')&&['blunt','knife','gun'].includes(S.c.weapon.kind)&&!S.c.sc.objs.some(o=>o.role==='weaponHide'&&S.used[o.id+'uv']),'Wiped isn’t clean. Hit it with the UV light.'],
+ ['tod',()=>S.phase==='scene'&&S.used['bodyexamine']&&!S.used['bodybodyexam'],'Get a body temp. Every alibi hangs on the time of death.'],
+ ['staged',()=>S.clues.has('stage'),'This scene’s been dressed up. Somebody wanted us to see a story.'],
+ ['careful',()=>S.clues.has('careful'),'Too clean. We’re dealing with someone careful. Fibers and cameras might be all we get.'],
+ ['clock',()=>S.phase==='scene'&&S.t>=S.end-30,'Chief pulls us in half an hour. Grab what matters.'],
+ ['lab',()=>S.phase==='investigate'&&!S.ev.some(e=>e.sent)&&S.ev.length,'Phone dumps and records pulls are cheap and fast. Start there.'],
+ ['env',()=>S.ev.some((e,i)=>done(e)&&!S.opened.has(i)),'Results are in. Go tear open those envelopes.'],
+ ['pin',()=>S.opened.size>=2&&!Object.keys(S.pin).length,'Results don’t solve cases. People do. Pin them on the board and see what fits.'],
+ ['connect',()=>S.phase==='investigate'&&chips().length>=4&&!S.ded.size,'Look at the scene clues on the board. Two of them together tell a story.'],
+ ['canvass',()=>S.phase==='investigate'&&!Object.keys(S.lead).length,'Somebody on that street heard something. Let’s knock on doors.'],
+ ['footage',()=>S.phase==='investigate'&&S.t>START+1440&&S.c.leads.some((L,j)=>L.kind==='cam'&&!S.lead[j]),'Those cameras overwrite after 48 hours. Pull the footage before it’s gone.'],
+ ['scrub',()=>S.modal&&S.modal.kind==='foot','Look for whoever’s headed toward the scene, not away from it. Mind the timestamps.'],
+ ['shaky',()=>S.lead[2],'I wouldn’t hang a case on that witness. They’d been drinking.'],
+ ['p_nervous',()=>seenP('nervous'),'The nervous one fills silence. Sometimes the best question is no question.'],
+ ['p_arrogant',()=>seenP('arrogant'),'Big ego on that one. Flatter them and let them show off.'],
+ ['p_charming',()=>seenP('charming'),'Smooth talker. Catch them in a contradiction first, then push.'],
+ ['p_hostile',()=>seenP('hostile'),'Pushing makes the hostile one dig in. Try good cop.'],
+ ['tell',()=>S.c.sus.some((s,i)=>(S.iv[i]||[]).slice(-1)[0]?.tell),'Did you see that? They did not like that question.'],
+ ['contra',()=>contraOK(S.c.k),'Wait. They said they hadn’t been there in weeks. The evidence says otherwise. Call them on it.'],
+ ['hot',()=>S.stress.some((x,i)=>x>=70&&!S.lawyer[i]),'Ease up or they’ll lawyer up. Pressure works better with evidence in hand.'],
+ ['strike',()=>S.strikes>=2,'Careful. Every bad link is something the defense will throw back at us.'],
+ ['warrant',()=>S.phase==='investigate'&&S.c.sus.some((s,i)=>pc(i)&&S.war[i]==null),'We’ve got enough for a warrant on someone. Warrants unlock DNA and gun comparisons.'],
+ ['dl',()=>S.phase==='investigate'&&S.t>=S.dl-360&&S.t<S.dl,'The DA wants a name by tonight.']];
+function tipCheck(){if(!S)return;for(const[id,f,t]of TIPS){if(!S.shown.has(id)&&f()){S.shown.add(id);S.tip=typeof t==='function'?t():t;return}}}
+function nextDue(){const ts=[...S.ev.filter(e=>e.due&&e.due>S.t).map(e=>e.due),...Object.values(S.war).filter(t=>t>S.t)];return ts.length?Math.min(...ts):null}
+function after(){tipCheck();render()}
+
+/* ---------- trial ---------- */
+function buildTrial(c){
+ const C=S.c,s=C.sus[c],isK=c===C.k,R=[];
+ if(S.confessed&&isK)R.push({def:'My client’s confession was coerced by hours of pressure.',opts:[{t:'Play the recording: calm, on the record, rights read',av:true,d:10},{t:'Argue they wanted to get it off their chest',av:true,d:3}]});
+ R.push({def:`There’s no motive. ${s.name} had no reason to hurt ${C.victim}.`,opts:[{t:`Show the jury ${s.rel.docShort}`,av:isK&&S.clues.has('motive'),d:12},{t:`Point to the ${s.rel.label} relationship and leave it there`,av:true,d:isK?2:-2}]});
+ if(!isK)R.push({def:`The defense calls an alibi witness. ${s.alibi.res}`,opts:[{t:'Cross-examine the witness',av:true,d:s.alibi.kind==='confirmed'?-22:-6},{t:'No questions',av:true,d:s.alibi.kind==='confirmed'?-20:-5}]});
+ else R.push({def:`${s.first} told police: ${s.alibi.claim}`,opts:[{t:`Present the alibi check. ${s.alibi.res}`,av:S.alibi[c]==='broken',d:15},
+  {t:S.slip[c]?`${s.first} let slip details only the killer would know`:`${s.first} changed their story under questioning`,av:!!S.lie[c]||!!S.slip[c],d:S.slip[c]?11:8},{t:'Let the claim stand',av:true,d:-10}]});
+ if(isK)R.push({def:'A stranger did this. A robbery, a random attack. My client is a convenient name.',opts:[{t:'Drinks for two, no forced entry: the victim let the killer in',av:S.ded.has('knew'),d:8},{t:'Strangers run. This killer stayed to clean up',av:S.ded.has('stayed'),d:6},{t:'Say the evidence speaks for itself',av:true,d:-3}]});
+ const ex=S.ev.filter(e=>weight(e,c)>0).sort((a,b)=>weight(b,c)-weight(a,c)).slice(0,4);
+ ex.forEach(e=>{const other=ex.find(x=>x!==e&&weight(x,c)>=2);
+  if(!e.photo){R.push({def:`The ${e.name.toLowerCase()} was never photographed where it was found. How does the jury know where it came from?`,opts:[{t:'Walk the jury through the scene notes and sketch',av:true,d:2},{t:'Insist it was photographed',av:true,d:-12}]});return}
+  if(e.type==='print')R.push({def:`${s.first} has been there before. Those prints could be weeks old.`,opts:[
+   {t:e.obj===C.sc.objs.find(o=>o.role==='contact').id?`The ${C.sc.t.cup} was poured that night`:`The prints are on ${e.name.includes('note')?'the staged note':'the weapon itself'}`,av:e.obj!==C.sc.objs.find(o=>o.role==='contact').id||S.clues.has('contact'),d:10},
+   {t:`${s.first} admitted being there that night`,av:!!S.lie[c],d:10},{t:'Move on',av:true,d:-6}]});
+  else if(e.type==='dna'&&e.q==='full')R.push({def:'DNA transfers. A handshake, a hug, a shared door handle.',opts:[{t:e.name.startsWith('Fingernail')?'It’s skin from under the victim’s nails. That comes from a fight':'It’s saliva from a drink poured that night',av:e.name.startsWith('Fingernail')||S.clues.has('contact'),d:10},{t:'Move on',av:true,d:-6}]});
+  else if(e.type==='dna'||e.type==='trace'||e.type==='cast')R.push({def:e.type==='dna'?'One in 60 people would match that partial profile. That’s thousands in this city.':`Thousands of people own ${e.type==='cast'?(C.sc.outsideKind==='tire'?'that car':'those shoes'):'that coat'}.`,opts:[
+   {t:other?`Taken together with the ${other.name.toLowerCase()}, the odds collapse`:'Taken together with stronger evidence, the odds collapse',av:!!other,d:7},{t:'Concede it’s supporting evidence only',av:true,d:0}]});
+  else if(e.type==='ballistics')R.push({def:'Plenty of 9mm handguns in this county.',opts:[{t:'The rifling matches a test-fire from that exact gun',av:true,d:10},{t:'Move on',av:true,d:-4}]});
+  else R.push({def:e.type==='digital'?'A text message isn’t a confession.':e.type==='rx'?'Lots of people take sleeping pills.':'Logs glitch. Systems get the time wrong.',opts:[
+   {t:`It lines up with the time of death, ${clk(C.tod)}`,av:S.clues.has('tod')||S.clues.has('timer')||S.ded.has('time'),d:8},{t:'Concede the point',av:true,d:0}]})});
+ const seen=C.leads.map((L,j)=>({L,j})).filter(({L,j})=>leadW(j,c)>0);
+ if(seen.length){const wit=seen.find(x=>x.L.kind==='wit'),cam=seen.find(x=>x.L.kind==='cam');
+  R.push({def:wit?'Eyewitnesses are wrong all the time. It was dark and they never saw a face.':'Grainy footage. No face. That could be anyone.',opts:[
+   {t:wit&&cam?`The ${cam.L.who.toLowerCase()} shows the same thing the witness saw`:'It matches the physical evidence',av:!!(wit&&cam)||strength(c)>=5,d:9},{t:'Concede it’s circumstantial',av:true,d:0}]})}
+ if(S.strikes)R.push({def:`The detective pinned evidence on the wrong people ${S.strikes} time${S.strikes>1?'s':''}. Why should the jury trust any of it?`,opts:[{t:'Those were caught and corrected before charging',av:true,d:-3*S.strikes},{t:'Move on',av:true,d:-5*S.strikes}]});
+ if(C.stageAns!=='none')R.push({def:`This was ${({burglary:'a burglary gone wrong',suicide:'a suicide',accident:'an accident'})[C.stageAns]}, not murder by my client.`,opts:[
+  {t:'Walk the jury through how the scene was staged',av:S.ded.has(C.stageAns)&&S.stage===C.stageAns,d:14},{t:'Argue it doesn’t matter how it looked',av:true,d:-8}]});
+ R.push({def:`The state can’t even say when ${C.victim} died.`,opts:[{t:'Two sources lock the time of death',av:S.ded.has('time'),d:10},{t:'Present the body exam’s time-of-death window',av:S.clues.has('tod'),d:6},{t:'Say the timing doesn’t matter',av:true,d:-6}]});
+ return{rounds:R,idx:0,jury:Math.min(isK&&S.confessed?80:55,Math.round(12+strength(c)*5)+(isK&&S.confessed?20:0)),log:[],c}}
+function tlScore(){const C=S.c,tp=S.tl.map(id=>C.tl.find(x=>x.id===id)).filter(x=>x.ok),fp=S.tl.length-tp.length;let ok=0,tot=0;
+ for(let i=0;i<tp.length;i++)for(let j=i+1;j<tp.length;j++){tot++;if(tp[i].o<tp[j].o)ok++}
+ const f=tot?ok/tot:(tp.length?1:0);return{pts:Math.max(0,Math.round(15*f*tp.length/C.nTrue)-4*fp),tp:tp.length,fp}}
+function finishCase(){if(S.done)return;S.done=true;const C=S.c,T=S.trial,isK=T.c===C.k,guilty=T.jury>=NEED(),tl=tlScore();
+ const sc={sus:isK?25:0,ver:isK&&guilty?20:0,st:S.stage===C.stageAns?10:0,tl:tl.pts,ded:Math.min(15,S.ded.size*5),sp:Math.max(0,Math.min(15,Math.round(15*(S.dl-S.chargeT)/(S.dl-S.end)))),strk:-3*S.strikes};
+ sc.tot=Math.max(0,sc.sus+sc.ver+sc.st+sc.tl+sc.ded+sc.sp+sc.strk);sc.tl2=tl;S.score=sc;S.guilty=guilty;
+ if(S.week){S.car=null}else{const r=careerStep(CAR,sc.tot,isK&&guilty,guilty,C);CAR=r.car;saveCar();S.car=r}
+ snd('gavel');if(typeof submitResult==='function')submitResult()}
+
+/* ---------- drawing ---------- */
+const SIL='M22 28a17 17 0 1 1 0 .1M38 32l70 8 40-24M108 40l40 22M38 32l-12 30M38 32l30-26M108 40l-20 40';
+function drawPlan(){
+ const sc=S.c.sc,g=[];
+ g.push('<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs><rect width="1000" height="640" fill="url(#gp)"/>');
+ g.push(`<rect x="908" y="40" width="84" height="560" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 6"/><text class="room" x="950" y="580" text-anchor="middle">OUTSIDE</text>`);
+ g.push(`<path class="wall" d="${sc.walls}"/>`+sc.rooms.map(([t,x,y])=>`<text class="room" x="${x}" y="${y}">${t}</text>`).join(''));
+ for(const o of sc.objs){const[x,y,w,h]=o.r,ly=y+h+16>632?y-6:y+h+16;
+  const shape=o.role==='body'?`<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" style="fill:transparent;stroke:transparent"/><path transform="translate(${x},${y})" d="${SIL}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`:`<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
+  g.push(`<g class="obj${S.sel===o.id?' sel':''}" data-id="${o.id}" tabindex="0" role="button" aria-label="${esc(o.name)}"><rect class="hit" x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}"/>${shape}<text class="lbl" x="${x+w/2}" y="${ly}" text-anchor="middle">${esc(o.name)}</text></g>`)}
+ sc.objs.forEach(o=>{if(S.phase==='scene'&&cued(o)&&!S.used[o.id+'examine']){const[x,y]=o.r;g.push(`<g class="cue" transform="translate(${Math.max(x,22)},${Math.max(y,24)})"><circle r="12"/><text y="5">?</text></g>`)}});
+ S.tents.forEach((id,i)=>{const[x,y,w]=O(id).r;g.push(`<g class="tent" transform="translate(${Math.min(x+w,975)},${Math.max(y,28)})"><polygon points="0,-24 14,0 -14,0"/><text y="-4">${i+1}</text></g>`)});
+ document.getElementById('plan').innerHTML=g.join('')}
+function stats(){
+ const C=S.c,ra=rankOf(CAR.rep);document.getElementById('where').innerHTML=`Case #${C.seed} · ${esc(C.sc.place)} · Victim: ${esc(C.victim)}${S.week?` · <b>Case of the Week: ${esc(S.week.title||'')}</b>${S.muts.length?' · '+esc(mutNames(S.muts)):''}`:''}<br><b>${S.week?'Weekly case (Rookie rules)':RANKS[S.rank][0]}</b> · Rep ${CAR.rep} · Streak ${CAR.streak}${C.nem?` · <b style="color:var(--bad)">${esc(C.nem.nick)} is back</b>`:''}`;
+ let h=`<div class="stat"><b>${when(S.t)}</b><span>${S.phase==='scene'?'scene released at '+clk(S.end):S.t>=S.dl?'deadline passed':'charge by '+when(S.dl)}</span></div>`;
+ if(S.phase==='scene'){h+=`<div class="stat"><b>${S.t>=C.rain?'Raining':'~'+clk(C.rain)}</b><span>${S.t>=C.rain?'outside evidence lost':'rain forecast'}</span></div>`;
+  h+=S.suit?'<div class="stat"><b>Suited up</b><span>no contamination</span></div>':'<button data-a="suit">Suit up (10 min)</button>';
+  h+='<button class="primary" data-a="leave">Leave scene</button>'}
+ else if(S.phase==='investigate'){const nd=nextDue();h+=`<div class="stat"><b>${S.budget}</b><span>lab budget left</span></div><button data-a="waitnext" ${nd?'':'disabled'}>Wait for next result</button><button data-a="wait2">Wait 2 hours</button>`}
+ h+=`<button data-a="partner" aria-pressed="${S.partner}">Partner: ${S.partner?'on':'off'}</button><button data-a="sound" aria-pressed="${S.sound}">Sound: ${S.sound?'on':'off'}</button>`;
+ document.getElementById('stats').innerHTML=h;
+ document.getElementById('msg').innerHTML=S.msg?`<div class="msg">${esc(S.msg)}</div>`:''}
+function panel(){
+ const P=document.getElementById('panel'),C=S.c;
+ if(!S.sel){P.innerHTML=S.phase==='scene'?`<h2>Walk the scene</h2><div class="entry clue"><small>First officer’s notes</small>${esc(notes())}</div><p>Spots marked <b>?</b> on the plan look worth checking. Examine (5 min) shows which tools are <b>worth a look</b>. Following clues reveals more spots. The chief releases the scene at <b>${clk(S.end)}</b>.</p><p><b>Suit up</b> first or you may contaminate what you collect. Photograph things before you bag them.</p>`:
+  `<h2>Investigation</h2><p><b>Lab:</b> send evidence, then tear open the envelopes when results arrive.</p><p><b>Case board:</b> pin each result on the suspect it fits. Prints, DNA and bullets need a side-by-side comparison. Wrong pins come back to bite you at trial.</p><p><b>Canvass and suspects:</b> knock on doors, scrub camera footage, and read each suspect’s personality to break them.</p><p>Charge by <b>${when(S.dl)}</b>.</p>`;return}
+ const o=O(S.sel),log=S.logs[o.id]||[],tl=[...TOOLS];
+ if(o.role==='body')tl.push(['bodyexam','Body exam',20]);if(o.role==='struggle')tl.push(['spatter','Spatter analysis',30]);
+ let h=`<h2>${esc(o.name)}</h2><p class="sub">${o.room}${S.photo[o.id]?' · photographed':''}</p><div class="tools">${tl.map(([k,l,m])=>{const hot=S.phase==='scene'&&!S.used[o.id+k]&&S.used[o.id+'examine']&&worth(o,k);return `<button data-a="tool" data-v="${k}" class="${hot?'hot':''}" ${S.phase!=='scene'||S.used[o.id+k]?'disabled':''}>${l}<small>${m} min${hot?' · worth a look':''}</small></button>`}).join('')}</div>`;
+ if(o.role==='struggle'&&S.used[o.id+'spatter']&&(C.weapon.kind==='blunt'||C.weapon.kind==='knife')){const sp=C.spat;
+  h+=`<div class="entry clue"><b>Spatter analysis</b><div class="stains">${sp.s.map((v,i)=>`<div>Stain ${i+1}: width ÷ length = ${v}</div>`).join('')}</div>Strings converge ${sp.d} ft from the wall. Impact angle = arcsin(width ÷ length). Height ≈ distance × tan(angle). Where was the victim’s head when struck?`;
+  if(S.spatAns==null)h+=`<div class="opts" style="margin-top:8px">${['About 1 ft up: on the floor','About 3 ft up: sitting or kneeling','About 5 ft up: standing'].map((t,i)=>`<button data-a="spat" data-v="${i}">${t}</button>`).join('')}</div>`;
+  else h+=`<p><b>${S.spatAns===2?'Correct. About 5 ft: the victim was standing when struck.':'Off. The math puts the head about 5 ft up: standing.'}</b></p>`;h+='</div>'}
+ h+=`<div class="log">${log.length?log.slice().reverse().map(e=>`<div class="entry ${e.k}"><small>${e.tool}</small>${esc(e.t)}</div>`).join(''):'<p class="empty">Nothing done here yet.</p>'}</div>`;
+ P.innerHTML=h}
+const cardName=key=>{const[k,ix]=key.split('-');return k==='e'?S.ev[+ix].name:S.c.leads[+ix].who+(S.c.leads[+ix].kind==='cam'?' footage':'')};
+const cardText=key=>{const[k,ix]=key.split('-');return k==='e'?result(S.ev[+ix]):(S.lead[+ix].text||S.c.leads[+ix].text)};
+function boardCards(){const out=[];S.ev.forEach((e,i)=>{if(pinnable(e,i))out.push({key:'e-'+i,cmp:!!COMPARE[e.type],e})});
+ S.c.leads.forEach((L,j)=>{const g=S.lead[j];if(!g||g.gone)return;if(L.kind==='cam'&&g.mark==='empty')return;if(L.kind==='wit'&&L.src==null)return;out.push({key:'l-'+j})});return out}
+function tabs(){
+ const T=[['notes','Notebook'],['lab','Evidence & lab'],['canv','Canvass'],['sus','Suspects'],['board','Case board']];
+ if(S.trial)T.push(['trial',S.phase==='verdict'?'Verdict':'Trial']);
+ document.getElementById('tabs').innerHTML=T.map(([k,l])=>`<button role="tab" data-a="tab" data-v="${k}" aria-selected="${S.tab===k}">${l}${k==='lab'&&S.ev.some((e,i)=>done(e)&&!S.opened.has(i))?' ✉':''}</button>`).join('');
+ const f=document.getElementById('file'),C=S.c;
+ if(S.tab==='notes'){const rows=C.sc.objs.flatMap(o=>(S.logs[o.id]||[]).filter(e=>e.k!=='none'&&e.k!=='photo').map(e=>`<div class="entry ${e.k}"><small>${S.tents.indexOf(o.id)+1||'–'}. ${esc(o.name)} · ${e.tool}</small>${esc(e.t)}</div>`));
+  f.innerHTML=`<h2>Notebook</h2><div class="entry clue" style="margin-bottom:10px"><small>First officer’s notes</small>${esc(notes())}</div>${rows.length?`<div class="log" style="max-height:none">${rows.join('')}</div>`:'<p class="empty">No findings yet. Start working the scene.</p>'}`}
+ else if(S.tab==='lab'){
+  const rows=S.ev.map((e,i)=>{const ty=TYPES[e.type],d=done(e),op=S.opened.has(i);let right='',body='';
+   if(S.phase==='investigate'&&!e.sent)right=`<button data-a="send" data-v="${i}" ${S.budget>=ty.c?'':'disabled'}>Send: ${ty.n} (${ty.c} pt, ${e.type==='dna'&&S.rank>=1?24:ty.h} h)</button>`;
+   else if(e.sent&&!d)right=`<span class="tag">results ${when(e.due)}</span>`;
+   if(d&&!op)body=`<button class="env" data-a="open" data-v="${i}"><span class="seal"></span>Sealed lab envelope. Tap to open.</button>`;
+   if(d&&op){const pk='e-'+i,pinned=S.pin[pk];body=`<div class="res ${S.justOpened===i?'reveal':''}">${esc(result(e))}</div>${pinned!=null?`<span class="tag" style="border-color:var(--tent)">Pinned to ${esc(C.sus[pinned].name)}</span>`:pinnable(e,i)?'<span class="tag">Place it on the case board</span>':''}`}
+   return `<div class="evrow"><div><b>${esc(e.name)}</b>${e.photo?'<span class="tag">photographed</span>':'<span class="tag warn">not photographed</span>'}${d&&op&&e.contam?'<span class="tag warn">contaminated</span>':''}${body}</div>${right}</div>`}).join('');
+  f.innerHTML=`<h2>Evidence &amp; lab</h2><p>${S.phase==='scene'?'Bag items at the scene. After you leave, you’ll have a lab budget to spend.':`Lab budget: <b>${S.budget}</b> points left. DNA costs 2. Most tests cost 1. Results come back as sealed envelopes.`}</p>${rows||'<p class="empty">Nothing bagged yet.</p>'}`;S.justOpened=null}
+ else if(S.tab==='canv'){const inv=S.phase==='investigate',gone=S.t>START+2880;
+  f.innerHTML=`<h2>Canvass</h2><p>${inv?`Knock on doors (60 min) and pull camera footage (${S.rank>=3?60:90} min), then scrub for the right frame. Cameras overwrite after 48 hours${gone?': <b>the footage is gone now</b>':`, at ${when(START+2880)}`}.`:'You can canvass after you leave the scene.'}</p>
+  ${C.leads.map((L,j)=>{const g=S.lead[j];return `<div class="evrow"><div><b>${esc(L.who)}</b><span class="tag">${L.kind==='cam'?'camera':'witness'}</span>${g?`<div class="res">${g.gone?'Overwritten. The footage from that night is gone.':esc(g.text||L.text)}</div>`:''}</div>${!g&&inv?`<button data-a="canv" data-v="${j}">${L.kind==='cam'?'Pull footage':'Knock on door (60 min)'}</button>`:g&&L.kind==='cam'&&!g.gone&&inv&&S.pin['l-'+j]==null&&!gone?`<button data-a="rescrub" data-v="${j}">Scrub again (20 min)</button>`:''}</div>`}).join('')}`}
+ else if(S.tab==='sus'){const inv=S.phase==='investigate';
+  f.innerHTML=`<h2>Persons of interest</h2>${inv?'':'<p class="empty">You can interview suspects after you leave the scene.</p>'}<div class="grid2">${C.sus.map((s,i)=>{const L=S.iv[i]||[],asked=q=>L.some(x=>x.q.startsWith(q)),st=S.stress[i];
+   const links=Object.keys(S.pin).filter(k=>S.pin[k]===i&&!S.conf[i+':'+k]);
+   const w=S.war[i]!=null?(granted(i)?'Warrant served':'Warrant pending'):null,lw=S.lawyer[i];
+   const Q=[['alibi','Where were you?','Where'],['rel','How did you know them?','How'],['last','When did you last see them?','When'],['who','Who would want to hurt them?','Who']];
+   return `<div class="sus"><h3>${esc(s.name)}</h3><p class="sub" style="margin:0">${s.age}, ${s.rel.label}${S.persSeen.has(i)?` · <b>${PERS[s.pers]}</b>`:''}</p><ul><li>Wears ${s.shoe}</li><li>Owns a ${s.coat}</li><li>Drives a ${s.car}, plate ends ${s.plate}</li><li>${s.onFile?`Prints on file (${s.file})`:'No prints on file'}</li>${s.gun?`<li>Owns a ${s.gun}</li>`:''}${s.rx?`<li>Is ${s.rx}</li>`:''}</ul>
+   ${inv?`<div><span class="note">${lw?'Lawyered up':st>=70?'Rattled':st>=40?'Uneasy':'Calm'}</span><div class="meter" style="height:8px;margin:2px 0 0"><i style="width:${st}%;background:${st>=70?'var(--bad)':'var(--ink)'}"></i></div></div>
+   <div class="acts">${lw?'':Q.filter(q=>!asked(q[2])).map(q=>`<button data-a="ask" data-v="${i}:${q[0]}">${q[1]}</button>`).join('')}
+   ${!lw&&contraOK(i)?`<button data-a="ask" data-v="${i}:contra" class="primary">Point out the contradiction</button>`:''}
+   ${lw?'':links.map(k=>`<button data-a="conf" data-v="${i}:${k}">Confront: ${esc(cardName(k))}</button>`).join('')}
+   ${lw?'':`<button data-a="ask" data-v="${i}:silent">Stay silent</button><button data-a="ask" data-v="${i}:flatter">Flatter</button><button data-a="ask" data-v="${i}:good">Good cop</button><button data-a="ask" data-v="${i}:press">Press hard</button>`}
+   ${asked('Where')&&!asked('Alibi')?`<button data-a="ask" data-v="${i}:verify">Check alibi (90 min)</button>`:''}
+   ${w?`<span class="tag">${w}</span>`:`<button data-a="ask" data-v="${i}:warrant" ${pc(i)?'':'disabled'}>${pc(i)?'Request warrant':'Warrant: no probable cause yet'}</button>`}</div>`:''}
+   ${L.map(x=>`<div class="qa"><b>${esc(x.q)}</b>${esc(x.a)}</div>`).join('')}</div>`}).join('')}</div>${inv?'<p class="note">Each approach takes time and moves stress. Read the personality: the nervous crack under silence, the arrogant get sloppy when flattered, the charming fall to contradictions, the hostile soften to good cop. Corner the killer with evidence on the board and they may confess.</p>':''}`}
+ else if(S.tab==='board')f.innerHTML=boardView();
+ else if(S.tab==='trial')f.innerHTML=S.phase==='verdict'?verdict():trialView()}
+function boardView(){const C=S.c;if(S.phase==='scene')return '<h2>Case board</h2><p class="empty">Finish at the scene first.</p>';
+ const lock=S.phase!=='investigate',cards=boardCards(),loose=cards.filter(c=>S.pin[c.key]==null),sel=S.selCard,fl=S.flash;S.flash=null;
+ const card=(c,pinned)=>`<div class="ecard ${pinned?'pinned':''} ${sel===c.key?'sel':''} ${fl&&fl.key===c.key?(fl.ok?'ok':'no'):''}"><b>${esc(cardName(c.key))}</b><span>${esc(cardText(c.key))}</span>${!pinned&&!lock?(c.cmp?`<button data-a="cmp" data-v="${c.key}">Compare side by side</button>`:`<button data-a="selc" data-v="${c.key}">${sel===c.key?'Selected: pick a suspect':'Select to pin'}</button>`):''}</div>`;
+ const ch=chips(),fd=S.flashDed;S.flashDed=null;const pool=C.tl.filter(c=>!S.tl.includes(c.id));
+ return `<h2>Case board</h2><div class="cork"><div class="suspects">${C.sus.map((s,i)=>{const mine=cards.filter(c=>S.pin[c.key]===i);
+   return `<div class="pcol"><div class="polaroid"><div class="face">${s.first[0]}${s.last[0]}</div><b>${esc(s.name)}</b><small>${s.rel.label}</small></div>${sel&&!lock?`<button class="primary" data-a="pin" data-v="${sel}|${i}">Pin here (15 min)</button>`:''}${mine.map(c=>card(c,true)).join('')}</div>`}).join('')}</div>
+  <h3 style="margin-top:14px">Evidence to place</h3>${loose.length?`<div class="ecards">${loose.map(c=>card(c,false)).join('')}</div>`:'<p class="empty">Open lab envelopes and canvass to get evidence cards.</p>'}
+  <p class="note">Strikes: ${S.strikes}. Each wrong pin is ammunition for the defense.</p>
+  <h3 style="margin-top:14px">Connect the clues</h3><p class="note">Pick two scene clues that tell a story together (10 min).</p>
+  <div class="chips">${ch.map(k=>`<button class="chip ${S.pick.includes(k)?'on':''}" data-a="chip" data-v="${k}" ${lock?'disabled':''}>${CHIP[k]}</button>`).join('')||'<span class="empty">No clues yet.</span>'}</div>
+  ${S.pick.length===2&&!lock?'<button class="primary" data-a="connect" style="margin-top:8px">Connect these two</button>':''}
+  <div class="deds">${[...S.ded].map(id=>{const d=DEDS.find(x=>x.id===id);return `<div class="ded ${fd===id?'snap':''}"><b>${d.t}</b><span>${d.x}</span></div>`}).join('')}</div></div>
+  <div class="grid2" style="margin-top:16px"><div><h3>Timeline</h3><p class="note">Add only what the evidence supports, in order.</p><div class="tl">${S.tl.map((id,i)=>`<div class="tlc"><div class="num">${i+1}</div><span>${esc(C.tl.find(c=>c.id===id).t)}</span>${lock?'':`<button data-a="up" data-v="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-a="dn" data-v="${i}" aria-label="Move down" ${i<S.tl.length-1?'':'disabled'}>↓</button><button data-a="rm" data-v="${i}" aria-label="Remove">✕</button>`}</div>`).join('')||'<p class="empty">Empty. Add events from the list.</p>'}</div></div>
+  <div><h3>Possible events</h3><div class="tl">${pool.map(c=>`<div class="tlc"><span>${esc(c.t)}</span>${lock?'':`<button data-a="add" data-v="${c.id}">Add</button>`}</div>`).join('')}</div></div></div>
+  <fieldset ${lock?'disabled':''}><legend>How was the scene made to look?</legend>${[['none','As it is: no staging'],['burglary','Staged as a burglary'],['suicide','Staged as a suicide or overdose'],['accident','Staged as an accident']].map(([v,l])=>`<label class="opt"><input type="radio" name="st" value="${v}" ${S.stage===v?'checked':''}>${l}</label>`).join('')}</fieldset>
+  <fieldset ${lock?'disabled':''}><legend>Who killed ${esc(C.victim)}?</legend>${C.sus.map((s,i)=>`<label class="opt"><input type="radio" name="acc" value="${i}" ${S.acc===i?'checked':''}>${esc(s.name)} <span class="note">(case strength ${strength(i).toFixed(1)})</span></label>`).join('')}</fieldset>
+  ${lock?'':`<button class="primary" data-a="charge" ${S.acc!=null&&S.stage?'':'disabled'}>File charges and go to trial</button>`}`}
+function court(j){const n=Math.round(Math.max(0,Math.min(100,j))/100*12),need=NEED();
+ return `<svg viewBox="0 0 600 230" class="court" role="img" aria-label="${n} of 12 jurors leaning guilty"><rect x="210" y="14" width="180" height="46" rx="6" fill="var(--ink)"/><text x="300" y="43" text-anchor="middle" fill="var(--paper)" font-size="15" font-weight="700">JUDGE</text>
+ <rect x="410" y="80" width="176" height="112" rx="10" fill="none" stroke="var(--line)" stroke-width="3"/><text x="498" y="210" text-anchor="middle" class="lbl">Jury (needs ${Math.ceil(need/100*12)} of 12)</text>
+ ${Array.from({length:12},(_,i)=>{const x=432+(i%6)*27,y=i<6?108:162,g=i<n;return `<g class="juror"><circle cx="${x}" cy="${y-12}" r="7" fill="${g?'var(--bad)':'var(--line)'}"/><path d="M${x-10} ${y+12}q10-22 20 0z" fill="${g?'var(--bad)':'var(--line)'}"/></g>`}).join('')}
+ <rect x="40" y="150" width="140" height="36" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="110" y="173" text-anchor="middle" class="lbl">Prosecution (you)</text>
+ <rect x="220" y="150" width="140" height="36" rx="4" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="290" y="173" text-anchor="middle" class="lbl">Defense</text></svg>`}
+function trialView(){const T=S.trial,R=T.rounds[T.idx];
+ return `<h2>Trial: State v. ${esc(S.c.sus[T.c].name)}</h2>${court(T.jury)}<p class="sub">Jury leaning guilty: ${T.jury}% (needs ${NEED()}%)</p>
+ <p class="note">Round ${T.idx+1} of ${T.rounds.length}</p><div class="def"><small class="note">Defense</small><br>${esc(R.def)}</div>
+ <div class="opts">${R.opts.map((o,i)=>`<button data-a="tr" data-v="${i}" ${o.av?'':'disabled'}>${esc(o.t)}${o.av?'':' <span class="note">(you didn’t establish this)</span>'}</button>`).join('')}</div>
+ ${T.log.length?`<div class="log" style="margin-top:14px">${T.log.slice().reverse().map(x=>`<div class="entry ${x.d>0?'ev':x.d<0?'bad':''}"><small>${x.d>0?'+':''}${x.d} jury</small>${esc(x.t)}</div>`).join('')}</div>`:''}`}
+function story(){const C=S.c,K=C.sus[C.k],w=C.weapon,v1=C.victim.split(' ')[0],nm=r=>C.sc.objs.find(x=>x.role===r)?.name.toLowerCase();
+ const open={nervous:'(Hands shaking.) “I didn’t plan it. I swear I didn’t plan it.',arrogant:'(Leans back.) “Fine. You want the truth? You’d never have worked out the rest.',charming:'(A tired smile.) “You’re good. Better than I thought.',hostile:'(Slams the table.) “You want to know what happened? Fine.'}[K.pers];
+ const deed={blunt:`I grabbed the ${w.name}. I only wanted it to stop.`,knife:`The ${w.name} was right there. I don’t even remember picking it up.`,lig:`I grabbed the ${w.name}. It went too far, too fast.`,poison:`I’d already crushed my pills into the glass. I sat there and watched ${v1} drink it.`,gun:`I’d brought my gun. I told myself it was only to scare them.`}[w.kind];
+ const aft={none:`Then I panicked. I dropped the ${w.kind==='poison'?'pill bottle':w.name} and ran.`,careful:'I wiped everything I touched. Every glass, every handle. I thought I’d been careful.',burglary:`I broke the ${nm('stage')} from the inside so it would look like a break-in.`,suicide:'I set it up so it would look like they did it themselves. I typed the note.',accident:'I moved them so it would look like a fall.'}[C.staging];
+ return [open,`I got there around ${clk(C.A)}. We had a drink at the ${nm('contact')}.`,`${v1} brought up ${K.rel.short} again and wouldn’t let it go.`,deed,aft,`I left by the ${nm('entry')} around ${clk(C.E)}. That’s all of it.”`]}
+function paper(){const C=S.c,T=S.trial,K=C.sus[C.k],ch=C.sus[T.c],isK=T.c===C.k,g=T.jury>=NEED(),place=C.sc.label.toUpperCase();
+ let hl,deck;
+ if(isK&&g&&C.nem){hl=`${C.nem.nick.toUpperCase()} CAUGHT AT LAST`;deck=`${K.name} convicted. The calling-card killer who slipped away before is finally behind bars.`}
+ else if(isK&&g&&S.confessed){hl=`“I DIDN’T PLAN IT”: ${K.last.toUpperCase()} CONFESSES, CONVICTED`;deck=`A confession in the interview room sealed the ${C.sc.label.toLowerCase()} murder of ${C.victim}.`}
+ else if(isK&&g){hl=`${K.last.toUpperCase()} GUILTY IN ${place} KILLING`;deck=`Jury convicts the victim’s ${K.rel.label} in the death of ${C.victim}.`}
+ else if(isK){hl=`POLICE BOTCH CASE: ${K.last.toUpperCase()} WALKS FREE`;deck='Jurors cite thin evidence. The DA declined to comment.'}
+ else if(g){hl=`${ch.last.toUpperCase()} CONVICTED. BUT DID THEY DO IT?`;deck='Questions mount over the investigation as new details surface.'}
+ else{hl=`WRONG SUSPECT: CASE AGAINST ${ch.last.toUpperCase()} COLLAPSES`;deck=`${C.victim}’s killer remains at large.`}
+ const body=isK&&g?`Investigators tied ${K.name} to the scene through ${S.ev.filter(e=>weight(e,T.c)>0).length+C.leads.filter((L,j)=>leadW(j,T.c)>0).length} pieces of evidence${S.ded.size?`, and showed jurors that ${[...S.ded].map(d=>DEDS.find(x=>x.id===d).t.toLowerCase()).join(', ')}`:''}.`:`The defense hammered gaps in the case${S.strikes?`, including ${S.strikes} piece${S.strikes>1?'s':''} of evidence first pinned on the wrong person`:''}.`;
+ return `<article class="paper"><div class="mast">The Harbor City Ledger</div><div class="dateline"><span>Final edition</span><span>Case #${C.seed}</span><span>25¢</span></div><h2 class="hl">${esc(hl)}</h2><p class="deck">${esc(deck)}</p>
+ <div class="pcols"><p>${esc(C.victim)} was found by ${esc(C.sc.discover)} at ${esc(C.sc.place)}. ${esc(body)}</p><p>${isK&&g?`Prosecutors said the motive was ${esc(K.rel.short)}.`:'Residents say they want answers.'} ${C.nem&&!g?`Police privately connect the case to an earlier unsolved killing marked by a ${esc(C.nem.card)}.`:''}</p></div></article>`}
+function verdict(){const C=S.c,T=S.trial,K=C.sus[C.k],sc=S.score,car=S.car;
+ const promo=!car?'':car.ra>car.rb?`<p class="good"><b>Promoted to ${RANKS[car.ra][0]}.</b> ${PERKS[car.ra]}</p>`:car.ra<car.rb?`<p class="bad"><b>Busted down to ${RANKS[car.ra][0]}.</b></p>`:'';
+ const nem=!car?'':car.nemNote==='new'?`<p class="bad"><b>${esc(CAR.nem.nick)}</b> got away. Careful killers come back.</p>`:car.nemNote==='again'?`<p class="bad"><b>${esc(CAR.nem.nick)}</b> slipped away again.</p>`:car.nemNote==='caught'?'<p class="good"><b>Nemesis caught. +60 rep.</b></p>':'';
+ return `${paper()}<div class="grid2" style="margin-top:16px"><div><div class="big">${sc.tot}</div><p class="sub">out of 100 · jury finished at ${T.jury}%</p>
+ ${car?`<div class="career"><b>${RANKS[car.ra][0]}</b> · Rep ${CAR.rep} (${car.d>=0?'+':''}${car.d}) · Streak ${CAR.streak}${promo}${nem}</div>`:`<div class="career"><b>Case of the week:</b> ${esc(S.week.title||'')}. Weekly cases don’t change your career.</div>`}<div id="netstatus" class="career">${typeof netStatus==='function'?netStatus():''}</div></div><div>
+ <div class="row"><span>Correct suspect</span><b>${sc.sus} / 25</b></div><div class="row"><span>Conviction</span><b>${sc.ver} / 20</b></div><div class="row"><span>Read the staging</span><b>${sc.st} / 10</b></div>
+ <div class="row"><span>Timeline (${sc.tl2.tp}/${C.nTrue} true, ${sc.tl2.fp} false)</span><b>${sc.tl} / 15</b></div><div class="row"><span>Connections made (${S.ded.size})</span><b>${sc.ded} / 15</b></div><div class="row"><span>Speed to charge</span><b>${sc.sp} / 15</b></div>${S.strikes?`<div class="row"><span>Wrong pins (${S.strikes})</span><b>${sc.strk}</b></div>`:''}</div></div>
+ <h3 style="margin-top:18px">${S.confessed?'In their own words':'What really happened'}</h3><p>${S.confessed?esc(story().join(' ')):`${esc(K.name)}, the victim’s ${K.rel.label}, was the killer. The motive was ${esc(K.rel.short)}. They arrived around ${clk(C.A)}, and ${esc(C.victim)} ${({poison:'was poisoned with a sedative in their drink',gun:'was shot',blunt:'was struck with the '+C.weapon.name,knife:'was stabbed with the '+C.weapon.name,lig:'was strangled with the '+C.weapon.name})[C.weapon.kind]} at about ${clk(C.tod)}. The killer ${({none:'panicked and ran',careful:'wiped down everything they touched',burglary:'faked a burglary on the way out',suicide:'staged it to look like a suicide',accident:'moved the body to look like a fall'})[C.staging]}, then left around ${clk(C.E)}.`}</p>
+ <p class="note">Correct order: ${C.tl.filter(x=>x.ok).sort((a,b)=>a.o-b.o).map(x=>esc(x.t)).join(' → ')}.</p><button class="primary" data-a="new">Next case</button>`}
+
+/* ---------- modals ---------- */
+function fpSVG(fp,part,jit){const R=[];const t=fp.type;for(let k=1;k<=9;k++){const s=k*7;
+  R.push(t===1?`<ellipse cx="0" cy="0" rx="${s}" ry="${s*1.25}"/>`:t===0?`<path d="M${-s} ${70} V${-s*.2} a${s} ${s*1.1} 0 0 1 ${2*s} 0 V70"/>`:`<path d="M-70 ${40-k*9} Q0 ${-10-k*12} 70 ${40-k*9}"/>`)}
+ const pts=(part?fp.pts.slice(0,4):fp.pts).map(p=>{const x=p.x+(jit?2:0),y=p.y+(jit?-2:0);return p.k===0?`<circle cx="${x}" cy="${y}" r="5"/>`:p.k===1?`<path d="M${x} ${y-6}l6 10h-12z"/>`:`<rect x="${x-4}" y="${y-4}" width="8" height="8"/>`}).join('');
+ return `<svg viewBox="-70 -85 140 170" class="fp"><defs><clipPath id="c${part?'p':'f'}${Math.random().toString(36).slice(2,7)}"><ellipse cx="0" cy="0" rx="62" ry="80"/></clipPath></defs><ellipse cx="0" cy="0" rx="62" ry="80" fill="var(--paper)" stroke="var(--line)"/><g fill="none" stroke="var(--soft)" stroke-width="2.2" clip-path="inset(0 round 60px)">${R.join('')}</g>${part?'<rect x="-70" y="10" width="140" height="80" fill="var(--paper)" opacity=".85"/>':''}<g fill="var(--bad)">${pts}</g></svg>`}
+function bands(vals,show,kind){return kind==='bal'?`<svg viewBox="0 0 220 40" class="lane"><rect width="220" height="40" fill="#8f8a80" rx="4"/>${vals.map((v,i)=>show.includes(i)?`<rect x="${10+v*190}" y="0" width="3" height="40" fill="#2b2620"/>`:'').join('')}</svg>`:
+ `<svg viewBox="0 0 40 220" class="lane"><rect width="40" height="220" fill="#1c2430" rx="4"/>${vals.map((v,i)=>show.includes(i)?`<rect x="6" y="${10+v*195}" width="28" height="6" rx="2" fill="#7fd3ff"/>`:'').join('')}</svg>`}
+function renderModal(){const M=document.getElementById('modal'),m=S.modal;if(!m){M.hidden=true;M.innerHTML='';return}M.hidden=false;const C=S.c;let h='';
+ if(m.kind==='cmp'){const e=S.ev[+m.key.split('-')[1]],cs=candidates(e),src=typeof e.src==='number'?C.sus[e.src]:null;
+  if(e.type==='print'){h=`<h2>Fingerprint comparison</h2><p>Find the suspect whose marked ridge points (endings ●, forks ▲, dots ■) match the lifted print. Only the top of the lifted print is usable.</p><div class="cmprow"><div class="cmpc"><b>Lifted print</b>${fpSVG(src.fp,true,true)}</div>${cs.map(i=>`<div class="cmpc"><b>${esc(C.sus[i].name)}</b>${fpSVG(C.sus[i].fp,false)}<button data-a="mpick" data-v="${i}">Match</button></div>`).join('')}</div>`}
+  else{const bal=e.type==='ballistics',show=e.q==='partial'?[0,2,4]:bal?[0,1,2,3,4,5,6]:[0,1,2,3,4,5],vals=bal?src.rifl:src.dna;
+   h=`<h2>${bal?'Ballistics comparison':'DNA comparison'}</h2><p>${bal?'Line up the striation marks on the evidence bullet with each test-fire.':'Every band in the evidence lane has to line up with the reference lane.'}${e.q==='partial'?' This is a partial profile: only 3 markers.':''}</p>
+   <div class="cmprow ${bal?'bal':''}"><div class="cmpc"><b>Evidence</b>${bands(vals,show,bal?'bal':'dna')}</div>${!bal?`<div class="cmpc"><b>Victim</b>${bands(C.vdna,[0,1,2,3,4,5],'dna')}</div>`:''}${cs.map(i=>`<div class="cmpc"><b>${esc(C.sus[i].name)}</b>${bands(bal?C.sus[i].rifl:C.sus[i].dna,bal?[0,1,2,3,4,5,6]:[0,1,2,3,4,5],bal?'bal':'dna')}<button data-a="mpick" data-v="${i}">Match</button></div>`).join('')}</div>`}
+  if(!cs.length)h+=`<p class="bad"><b>No comparison samples yet.</b> ${e.type==='print'?'None of the suspects have prints on file. Get a warrant.':'Get a warrant to collect reference samples.'}</p>`;
+  h+='<button data-a="mclose">No match here</button>'}
+ else if(m.kind==='foot'){const F=S.foot[m.j],f=F.frames[m.idx];
+  h=`<h2>${esc(C.leads[m.j].who)}</h2><p class="note">Scrub through the night. Mark the frame that matters.</p><div id="fsvg">${frameSVG(F,f)}</div><input type="range" id="frange" min="0" max="${F.frames.length-1}" value="${m.idx}" aria-label="Scrub footage" style="width:100%;margin:10px 0">
+  <div class="acts"><button data-a="fstep" data-v="-1">← Back</button><button data-a="fstep" data-v="1">Forward →</button><button class="primary" data-a="fmark">Mark this frame</button><button data-a="mclose">Close</button></div>`}
+ else if(m.kind==='conf'){const K=C.sus[C.k];h=`<h2>${esc(K.name)} talks</h2><div class="confess">${story().map((t,i)=>`<p style="animation-delay:${i*1.1}s">${esc(t)}</p>`).join('')}</div><button class="primary" data-a="mclose">Get it on the record</button>`}
+ M.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${h}</div>`}
+function mpick(i){const m=S.modal,e=S.ev[+m.key.split('-')[1]];S.modal=null;spend(20);
+ if(e.src===i){S.pin[m.key]=i;S.flash={key:m.key,ok:true};snd('stamp');S.msg=`Match. Pinned to ${S.c.sus[i].name}.`}else{S.strikes++;snd('wrong');S.msg='The lab says no. That’s not a match, and it’s on the record now.'}
+ after()}
+
+function render(){if(typeof netBar==='function')netBar();stats();drawPlan();panel();if(S.partner&&S.tip&&S.phase!=='verdict')document.getElementById('panel').insertAdjacentHTML('afterbegin',`<div class="tip"><b>${PARTNER}:</b> “${esc(S.tip)}”</div>`);tabs();renderModal()}
+
+/* ---------- events ---------- */
+if(typeof document!=='undefined'&&document.getElementById('plan')){
+document.addEventListener('click',e=>{const ob=e.target.closest('.obj');if(ob){S.sel=ob.dataset.id;S.msg='';render();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a!=='tab')S.msg='';
+ switch(a){
+ case 'tool':act(v);return;
+ case 'tab':S.tab=v;tabs();return;
+ case 'suit':S.suit=true;S.t+=10;break;
+ case 'leave':leave();break;
+ case 'new':reset(Math.floor(Math.random()*9e6)+1e6);window.scrollTo({top:0});return;
+ case 'spat':S.spatAns=+v;if(+v===2){S.clues.add('spatter');S.clues.add('struggle')}break;
+ case 'send':{const ev=S.ev[+v],ty=TYPES[ev.type];if(ev.sent||S.budget<ty.c)return;S.budget-=ty.c;ev.sent=true;ev.due=S.t+((ev.type==='dna'&&S.rank>=1?24:ty.h)+(S.muts.includes('backlog')?24:0))*60;break}
+ case 'open':{const i=+v;S.opened.add(i);S.justOpened=i;snd('tear');if(S.ev[i].type==='records')S.clues.add('timer');break}
+ case 'waitnext':{const n=nextDue();if(n)spend(n-S.t);break}
+ case 'wait2':spend(120);break;
+ case 'ask':{const[i,q]=v.split(':');ask(+i,q);return}
+ case 'conf':{const[i,key]=v.split(':');confront(+i,key);return}
+ case 'canv':if(!S.lead[+v])canvass(+v);return;
+ case 'rescrub':spend(20);openFoot(+v);return;
+ case 'fstep':{const m=S.modal,F=S.foot[m.j];m.idx=Math.max(0,Math.min(F.frames.length-1,m.idx+ +v));snd('reel');renderModal();return}
+ case 'fmark':markFrame();return;
+ case 'cmp':S.modal={kind:'cmp',key:v};renderModal();return;
+ case 'mpick':mpick(+v);return;
+ case 'mclose':S.modal=null;break;
+ case 'selc':S.selCard=S.selCard===v?null:v;tabs();return;
+ case 'pin':{const[key,i]=v.split('|');pinTo(key,+i);return}
+ case 'chip':{const k=v,p=S.pick;if(p.includes(k))S.pick=p.filter(x=>x!==k);else S.pick=[...p.slice(-1),k];tabs();return}
+ case 'connect':if(S.pick.length===2)connect();return;
+ case 'partner':if(!S.muts.includes('solo'))S.partner=!S.partner;break;
+ case 'sound':S.sound=!S.sound;break;
+ case 'reset-career':CAR={rep:0,streak:0,cases:0,wins:0,nem:null};saveCar();reset(Math.floor(Math.random()*9e6)+1e6);return;
+ case 'add':S.tl.push(v);tabs();return;
+ case 'rm':S.tl.splice(+v,1);tabs();return;
+ case 'up':{const i=+v;[S.tl[i-1],S.tl[i]]=[S.tl[i],S.tl[i-1]];tabs();return}
+ case 'dn':{const i=+v;[S.tl[i+1],S.tl[i]]=[S.tl[i],S.tl[i+1]];tabs();return}
+ case 'charge':if(S.acc==null||!S.stage)return;S.chargeT=S.t;S.trial=buildTrial(S.acc);S.phase='trial';S.tab='trial';snd('gavel');break;
+ case 'tr':{const T=S.trial,o=T.rounds[T.idx].opts[+v];if(!o||!o.av)return;T.jury=Math.max(0,Math.min(100,T.jury+o.d));T.log.push({t:o.t,d:o.d});T.idx++;snd(o.d>0?'stamp':o.d<0?'wrong':'page');
+  if(T.idx>=T.rounds.length){S.phase='verdict';finishCase()}break}
+ }
+ tipCheck();render()});
+document.addEventListener('input',e=>{if(e.target.id==='frange'&&S.modal&&S.modal.kind==='foot'){S.modal.idx=+e.target.value;const F=S.foot[S.modal.j];document.getElementById('fsvg').innerHTML=frameSVG(F,F.frames[S.modal.idx])}});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='st'){S.stage=t.value;tabs()}if(t.name==='acc'){S.acc=+t.value;tabs()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal&&S.modal.kind!=='conf'){S.modal=null;renderModal()}});
+document.getElementById('plan').addEventListener('keydown',e=>{const o=e.target.closest('.obj');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S.sel=o.dataset.id;render();const n=document.querySelector(`#plan [data-id="${S.sel}"]`);n&&n.focus()}});
+}
+
+/* ---------- Discord login, leaderboards and the Case of the Week ---------- */
+/* Login and server membership are required to play (set either to false to relax it). */
+const REQUIRE_LOGIN=true,REQUIRE_MEMBER=true;
+const NET={online:typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname),
+ user:null,invite:null,checked:false,meErr:false,loginMsg:'',board:null,boardErr:null,week:null,modal:null,tab:'week',sending:false,res:null,err:null};
+const AD={type:'publish',muts:new Set(),seed:'',title:'',blurb:'',attempts:'unlimited',announce:true,ping:false,status:null,msg:'',busy:false,spoil:false,resetWhat:new Set()};
+const DISCORD_SVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
+async function api(path,opt={}){const r=await fetch(path,{credentials:'same-origin',...opt,headers:{'content-type':'application/json',...(opt.headers||{})}});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.error)||('Error '+r.status));return j}
+const gated=()=>REQUIRE_LOGIN&&NET.online&&(!NET.user||(REQUIRE_MEMBER&&!NET.user.member&&!NET.user.admin));
+const mutNames=m=>(m||[]).filter(x=>MUTS[x]).map(x=>MUTS[x].name).join(' + ');
+
+function gateHTML(){const u=NET.user;
+ if(!NET.checked)return '<div class="gatebox"><h2>Chain of Custody</h2><p class="sub">Checking your login…</p></div>';
+ if(!u)return `<div class="gatebox"><h2>Investigators only</h2>${NET.loginMsg?`<p class="bad">${esc(NET.loginMsg)}</p>`:''}<p>Log in with Discord to work cases. Every case you close counts toward the leaderboards and the Case of the Week.</p>
+  <a class="btn-discord" href="/api/auth/login?next=/custody/">${DISCORD_SVG} Log in with Discord</a>${NET.meErr?'<p class="bad">Couldn’t reach the login server. Refresh the page to try again.</p>':''}
+  <p class="note">The game only sees your Discord name, your avatar and which servers you’re in.</p>${NET.invite?`<p class="note">Not in the server yet? <a href="${esc(NET.invite)}" target="_blank" rel="noopener">Join it here</a>.</p>`:''}</div>`;
+ return `<div class="gatebox"><h2>Join the server to play</h2><p>You’re logged in as <b>${esc(u.name)}</b>, but Chain of Custody is for members of our Discord server.</p>
+  <div class="acts">${NET.invite?`<a class="btn-discord" href="${esc(NET.invite)}" target="_blank" rel="noopener">${DISCORD_SVG} Join the server</a>`:''}<a class="btn-plain" href="/api/auth/login?next=/custody/">I’ve joined, let me in</a></div>
+  <p class="note">After you join, press “I’ve joined” so Discord can confirm it. <a href="/api/auth/logout?next=/custody/">Log out</a></p></div>`}
+function showGate(){const g=document.getElementById('gate');g.hidden=false;g.innerHTML=gateHTML()}
+function hideGate(){const g=document.getElementById('gate');g.hidden=true;g.innerHTML=''}
+
+async function netInit(){
+ if(!NET.online)return;
+ showGate();
+ const qs=new URLSearchParams(location.search);
+ if(qs.get('login')==='failed')NET.loginMsg='Login didn’t work. Try again.';
+ try{const m=await api('/api/auth/me');NET.user=m.user;NET.invite=m.invite}catch(e){NET.meErr=true}
+ NET.checked=true;
+ if(qs.has('login'))history.replaceState(null,'',location.pathname+(qs.get('week')?'?week=1':''));
+ if(gated()){showGate();return}
+ hideGate();
+ if(NET.user){try{const c=await api('/custody/api/career');if(c&&c.career){CAR={rep:0,streak:0,cases:0,wins:0,nem:null,...c.career};saveCar()}}catch(e){}}
+ await loadBoard();
+ if(qs.get('week')&&NET.week)playWeek();else reset(S.c.seed);
+}
+async function loadBoard(){if(!NET.online)return;try{NET.board=await api('/custody/api/board');NET.week=NET.board.week||null;NET.boardErr=null}catch(e){NET.boardErr=e.message}netBar();if(NET.modal)renderNet()}
+function netBar(){const el=document.getElementById('netbar');if(!el)return;if(!NET.online||!NET.user){el.hidden=true;return}el.hidden=false;const u=NET.user,w=NET.week;
+ el.innerHTML=`<span class="who"><img src="${esc(u.avatar)}" alt="" width="28" height="28">${esc(u.name)}</span>
+ ${w?`<button data-n="week" class="${S&&S.week&&S.week.id===w.id?'':'primary'}">Case of the Week: ${esc(w.title)}</button>`:''}
+ <button data-n="lb">Leaderboards</button>${u.admin?'<button data-n="admin">Admin</button>':''}<a class="note" href="/">Beyond the Alibi</a><a class="note" href="/api/auth/logout?next=/custody/">Log out</a>`}
+function playWeek(){const w=NET.week;if(!w)return;const mine=NET.board&&NET.board.myWeek;
+ if(w.attempts==='one'&&mine){S.msg='You already played this week’s case. It’s one attempt only, so this run won’t count.'}
+ reset(w.seed,{id:w.id,title:w.title,blurb:w.blurb,mutators:w.mutators||[],attempts:w.attempts});if(w.attempts==='one'&&mine)S.msg='You already played this week’s case. It’s one attempt only, so this run won’t count.';render();window.scrollTo&&window.scrollTo({top:0})}
+
+/* ---------- sending a finished case ---------- */
+function netStatus(){if(!NET.online)return '';if(!NET.user)return 'Log in with Discord to save results.';
+ if(S.week&&S.week.trial)return 'Test run: nothing was posted.';
+ if(NET.sending)return 'Saving to the leaderboard…';if(NET.err)return `<span class="bad">${esc(NET.err)}</span>`;const r=NET.res;if(!r)return '';
+ if(r.duplicate)return 'Already saved.';
+ const bits=['Saved to the leaderboard.'];if(r.newBest)bits.push('<b>New personal best case.</b>');
+ if(r.weekly)bits.push(r.weekly.blocked?'Already played this week (one attempt only), so it didn’t count for the week.':r.weekly.newBest?'<b>New best this week.</b>':'Counted for the week.');
+ if(r.weekNote)bits.push(esc(r.weekNote));bits.push(r.posted?'Front page posted to Discord.':r.postError?`<span class="bad">${esc(r.postError)}</span>`:'');return bits.join(' ')}
+function headlineParts(){const d=document.createElement('div');d.innerHTML=paper();return{hl:d.querySelector('.hl').textContent,deck:d.querySelector('.deck').textContent}}
+async function submitResult(){
+ if(!NET.online||!NET.user||(S.week&&S.week.trial))return;const C=S.c,T=S.trial,sc=S.score,h=headlineParts();
+ const entry={rid:S.rid,seed:C.seed,week:S.week?{id:S.week.id}:null,muts:S.muts,rank:S.rank,nem:!!C.nem,accused:T.c,stage:S.stage,
+  parts:{sus:sc.sus,ver:sc.ver,st:sc.st,tl:sc.tl,ded:sc.ded,sp:sc.sp,strk:sc.strk},total:sc.tot,guilty:!!S.guilty,confessed:!!S.confessed,jury:T.jury,deds:S.ded.size,headline:h.hl.slice(0,120),deck:h.deck.slice(0,200)};
+ NET.sending=true;NET.err=null;NET.res=null;upd();
+ try{const r=await api('/custody/api/score',{method:'POST',body:JSON.stringify({entry})});NET.res=r;if(r.career){CAR={...CAR,...r.career};saveCar()}}catch(e){NET.err=e.message}
+ NET.sending=false;upd();loadBoard();
+ function upd(){const el=document.getElementById('netstatus');if(el)el.innerHTML=netStatus()}}
+
+/* ---------- leaderboards and admin panel ---------- */
+const medal=i=>['🥇','🥈','🥉'][i]||`${i+1}.`;
+const lbRows=(rows,board)=>rows&&rows.length?`<ol class="lb">${rows.map((r,i)=>`<li><span class="m">${medal(i)}</span>${r.avatar?`<img src="${esc(r.avatar)}" alt="" width="26" height="26">`:''}<span class="n">${esc(r.name)}<small>${esc(r.detail||'')}</small></span><b>${Number(r.score).toLocaleString()}</b>${board&&NET.user&&NET.user.admin?`<button data-n="rm" data-v="${board}|${r.uid}" class="mini">Remove</button>`:''}</li>`).join('')}</ol>`:'<p class="empty">No scores yet. Be the first.</p>';
+function lbHTML(){const B=NET.board;if(NET.boardErr)return `<h2>Leaderboards</h2><p class="bad">${esc(NET.boardErr)}</p>`;if(!B)return '<h2>Leaderboards</h2><p>Loading…</p>';
+ const tabs=[['week','This week'],['cases','Best cases'],['careers','Careers']];const w=B.week;
+ let body='';
+ if(NET.tab==='week')body=w?`<p><b>${esc(w.title)}</b>${w.blurb?`<br>${esc(w.blurb)}`:''}<br><span class="note">${esc(mutNames(w.mutators)||'No mutators')} · ${w.attempts==='one'?'one attempt only':'best run counts'}</span></p>${lbRows(B.weekTop)}${B.myWeek?`<p class="note">Your best this week: ${B.myWeek.score}</p>`:''}<button class="primary" data-n="week">Play this week’s case</button>`:'<p class="empty">No Case of the Week is running right now.</p>';
+ if(NET.tab==='cases')body=lbRows(B.cases);
+ if(NET.tab==='careers')body=lbRows(B.careers);
+ return `<h2>Leaderboards</h2><div class="acts">${tabs.map(([k,l])=>`<button data-n="tab" data-v="${k}" class="${NET.tab===k?'primary':''}">${l}</button>`).join('')}</div>${body}
+ ${B.me?`<p class="note">Your best case: ${B.me.bestCase||0} · ${RANKS[rankOf(B.me.rep||0)][0]}, rep ${B.me.rep||0} · cases played: ${B.me.cases||0}</p>`:''}<button data-n="close">Close</button>`}
+function spoilers(seed,muts){try{const C=gen(+seed,genOpts(true,muts)),K=C.sus[C.k];return `${C.sc.label}. Killer: <b>${esc(K.name)}</b> (${K.rel.label}, ${PERS[K.pers].toLowerCase()}). ${cap(C.weapon.kind==='poison'?'poison':C.weapon.name)}, staged: ${C.staging}.`}catch(e){return 'Enter a case number.'}}
+function adminHTML(){const st=AD.status,cw=st&&st.challenge;
+ return `<h2>Admin</h2>${AD.msg?`<p class="msg">${esc(AD.msg)}</p>`:''}
+ <h3>Running now</h3>${cw?`<p><b>${esc(cw.title)}</b> · case #${cw.seed} · ${esc(mutNames(cw.mutators)||'no mutators')} · ${cw.attempts==='one'?'one attempt':'unlimited'}</p>
+  <div class="acts"><button data-n="ad-results">Post top 3 to Discord</button><button data-n="ad-end">End this week</button><button data-n="ad-spoil">${AD.spoil?'Hide':'Show'} spoilers</button></div>${AD.spoil?`<p class="note">${spoilers(cw.seed,cw.mutators)}</p>`:''}
+  ${lbRows(st.week,'week')}`:'<p class="empty">No Case of the Week is running.</p>'}
+ <h3>Publish a Case of the Week</h3><p class="note">Publishing replaces the running week. Everyone plays it at Rookie difficulty with no rank perks and no nemesis, so it’s fair.</p>
+ <label class="fld">Case number <span class="acts"><input id="ad-seed" inputmode="numeric" value="${esc(AD.seed)}" placeholder="e.g. 48213"><button data-n="ad-roll">Roll</button></span></label>
+ <label class="fld">Title <input id="ad-title" maxlength="60" value="${esc(AD.title)}" placeholder="Defaults to the mutator names"></label>
+ <label class="fld">Description <input id="ad-blurb" maxlength="300" value="${esc(AD.blurb)}" placeholder="Optional. Shown with the case and the announcement."></label>
+ <fieldset><legend>Mutators (up to 3)</legend>${Object.entries(MUTS).map(([k,m])=>`<label class="opt"><input type="checkbox" data-n="ad-mut" value="${k}" ${AD.muts.has(k)?'checked':''}><span><b>${m.name}</b>: ${m.blurb}</span></label>`).join('')}</fieldset>
+ <label class="opt"><input type="radio" name="ad-att" value="unlimited" ${AD.attempts!=='one'?'checked':''}>Unlimited attempts, best run counts</label><label class="opt"><input type="radio" name="ad-att" value="one" ${AD.attempts==='one'?'checked':''}>One attempt only</label>
+ <label class="opt"><input type="checkbox" id="ad-ann" ${AD.announce?'checked':''}>Announce it in Discord</label><label class="opt"><input type="checkbox" id="ad-ping" ${AD.ping?'checked':''}>Ping @here</label>
+ ${AD.seed?`<p class="note">Spoilers for #${esc(AD.seed)}: ${spoilers(AD.seed,[...AD.muts])}</p>`:''}
+ <div class="acts"><button class="primary" data-n="ad-publish" ${AD.busy?'disabled':''}>Publish</button><button data-n="ad-try">Try it first (posts nothing)</button></div>
+ <h3>All-time boards</h3><p class="note">Best cases</p>${st?lbRows(st.cases,'cases'):''}<p class="note">Careers</p>${st?lbRows(st.careers,'careers'):''}
+ <h3>Reset high scores</h3><p class="note">Players keep their careers and history. Anyone who plays again goes straight back on the board.</p>
+ ${[['cases','All-time best cases'],['careers','All-time careers'],['week','This week’s board']].map(([k,l])=>`<label class="opt"><input type="checkbox" data-n="ad-rw" value="${k}" ${AD.resetWhat.has(k)?'checked':''}>${l}</label>`).join('')}
+ <div class="acts"><input id="ad-confirm" placeholder="Type RESET"><button data-n="ad-reset">Reset</button></div>
+ <h3>Discord</h3><div class="acts"><button data-n="ad-register">Register /custody commands</button><button data-n="ad-test">Send a test message</button></div><button data-n="close">Close</button>`}
+function renderNet(){const M=document.getElementById('netmodal');if(!NET.modal){M.hidden=true;M.innerHTML='';return}M.hidden=false;
+ M.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${NET.modal==='lb'?lbHTML():adminHTML()}</div>`}
+function readAdminForm(){const g=id=>document.getElementById(id);if(!g('ad-seed'))return;AD.seed=g('ad-seed').value.replace(/\D/g,'');AD.title=g('ad-title').value;AD.blurb=g('ad-blurb').value;
+ AD.attempts=(document.querySelector('input[name=ad-att]:checked')||{}).value||'unlimited';AD.announce=g('ad-ann').checked;AD.ping=g('ad-ping').checked}
+async function adminCall(body,okMsg){AD.busy=true;AD.msg='Working…';renderNet();
+ try{const r=await api('/custody/api/admin',{method:'POST',body:JSON.stringify(body)});AD.msg=typeof okMsg==='function'?okMsg(r):okMsg;
+  AD.status=await api('/custody/api/admin',{method:'POST',body:JSON.stringify({action:'status'})});await loadBoard()}catch(e){AD.msg=e.message}
+ AD.busy=false;renderNet()}
+if(typeof document!=='undefined'&&document.getElementById('plan')){
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,v=b.dataset.v;
+ if(b.tagName==='INPUT'){if(n==='ad-mut'){b.checked?AD.muts.add(v):AD.muts.delete(v);if(AD.muts.size>3){AD.muts.delete(v);b.checked=false}readAdminForm();renderNet()}if(n==='ad-rw'){b.checked?AD.resetWhat.add(v):AD.resetWhat.delete(v)}return}
+ e.preventDefault();readAdminForm();
+ switch(n){
+ case 'lb':NET.modal='lb';NET.tab=NET.week?'week':'cases';loadBoard();break;
+ case 'admin':NET.modal='admin';AD.msg='';api('/custody/api/admin',{method:'POST',body:JSON.stringify({action:'status'})}).then(r=>{AD.status=r;renderNet()}).catch(err=>{AD.msg=err.message;renderNet()});break;
+ case 'close':NET.modal=null;break;
+ case 'tab':NET.tab=v;break;
+ case 'week':NET.modal=null;renderNet();playWeek();return;
+ case 'rm':{const[board,uid]=v.split('|');adminCall({action:'remove',board,uid},'Removed.');return}
+ case 'ad-roll':AD.seed=String(Math.floor(Math.random()*90000)+10000);break;
+ case 'ad-spoil':AD.spoil=!AD.spoil;break;
+ case 'ad-publish':if(!AD.seed){AD.msg='Enter or roll a case number first.';break}adminCall({action:'publish',seed:+AD.seed,title:AD.title,blurb:AD.blurb,mutators:[...AD.muts],attempts:AD.attempts,announce:AD.announce,ping:AD.ping},'Published.');return;
+ case 'ad-try':if(!AD.seed){AD.msg='Enter or roll a case number first.';break}NET.modal=null;renderNet();reset(+AD.seed,{id:null,trial:true,title:(AD.title||mutNames([...AD.muts])||'Test run')+' (test)',mutators:[...AD.muts]});return;
+ case 'ad-end':adminCall({action:'end'},'Week ended.');return;
+ case 'ad-results':adminCall({action:'results'},r=>`Posted the top ${r.posted||0}.`);return;
+ case 'ad-register':adminCall({action:'register'},r=>`Registered ${(r.registered||[]).join(', ')} in your server.`);return;
+ case 'ad-test':adminCall({action:'test'},'Sent. Check your front page channel.');return;
+ case 'ad-reset':adminCall({action:'reset',what:[...AD.resetWhat],confirm:(document.getElementById('ad-confirm')||{}).value},r=>'Reset done.');return;
+ }
+ renderNet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NET.modal){NET.modal=null;renderNet()}});
+reset(Math.floor(Math.random()*9e6)+1e6);
+netInit();
+}
+
+if(typeof window!=='undefined')window.__coc={NET,AD,submitResult,careerStep,genOpts,MUTS,evS,gen,reset,act,get S(){return S},set S(v){S=v},get CAR(){return CAR},set CAR(v){CAR=v},respond,result,weight,strength,pc,buildTrial,ask,confront,leave,tlScore,verdict,trialView,render,pinTo,mpick,markFrame,openFoot,connect,finishCase,candidates,boardCards,DEDS,chips,leadSrc,rankOf};
+}
+</script>
+</body></html>
