@@ -117,8 +117,17 @@
   <div id="panel" hidden>
 
     <nav class="jump" aria-label="Sections">
-      <a href="#videoForm">Video</a><a href="#caseForm">Case of the Month</a><a href="#eventsCard">Events</a><a href="#hofForm">Hall of Fame</a><a href="#aboutForm">Who we are</a><a href="#socialForm">Social links</a><a href="#feedCard">Discord feed</a>
+      <a href="#pagesForm">Pages</a><a href="#videoForm">Video</a><a href="#caseForm">Case of the Month</a><a href="#eventsCard">Events</a><a href="#hofForm">Hall of Fame</a><a href="#aboutForm">Who we are</a><a href="#socialForm">Social links</a><a href="#feedCard">Discord feed</a>
     </nav>
+    <form class="card" id="pagesForm">
+      <p class="kicker">On / off</p>
+      <h2>Pages</h2>
+      <p class="hint">Untick a page to close it. Closed games disappear from the home page (and the Hall of Fame), and anyone who opens the page directly sees a "closed for now" note with a link to the Discord. Tick it again to bring it back. While you're signed in here, you can still open closed pages to check them.</p>
+      <div id="pageList" style="display:flex;flex-direction:column;gap:12px"></div>
+      <button class="btn red" type="submit">Save pages</button>
+      <div class="msg" id="pgMsg" hidden></div>
+    </form>
+
     <section class="card">
       <p class="kicker"><span class="dot"></span>Live on the home page</p>
       <div class="live">
@@ -306,12 +315,22 @@
   function show(el, text, kind){ el.hidden = false; el.className = 'msg ' + (kind || ''); el.textContent = text; }
 
   /* ---------- login ---------- */
+  // Lets you open pages switched off under Pages while you're signed in here.
+  function setPreview(on){
+    var clear = function(){ document.cookie = 'bta_preview=; path=/; max-age=0; secure; samesite=lax'; };
+    if (!on || !pw || !window.crypto || !crypto.subtle) { clear(); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode('bta-preview:' + pw)).then(function(buf){
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+      document.cookie = 'bta_preview=' + hex + '; path=/; max-age=43200; secure; samesite=lax';
+    }).catch(clear);
+  }
   function unlock(){
+    setPreview(true);
     $('login').hidden = true; $('panel').hidden = false; $('topActions').hidden = false;
     loadLive(); loadFeed(); loadContent();
   }
   function lock(){
-    pw = ''; try { sessionStorage.removeItem(KEY); } catch(e){}
+    pw = ''; try { sessionStorage.removeItem(KEY); } catch(e){} setPreview(false);
     $('panel').hidden = true; $('topActions').hidden = true; $('login').hidden = false; $('pw').value = '';
   }
   $('login').addEventListener('submit', function(e){
@@ -435,6 +454,7 @@
       cwImageId = cw.imageId || ''; cwImageUrl = cw.imageUrl || ''; showCwImg();
       drawEvents();
       drawBoards(c.leaderboards);
+      drawPages(c.pages || {});
       $('abTitle').value = c.about.title; $('abBody').value = c.about.body; $('abRules').value = (c.about.rules || []).join('\n');
       $('soDiscord').value = c.socials.discord || ''; $('soTiktok').value = c.socials.tiktok; $('soYoutube').value = c.socials.youtube; $('soInstagram').value = c.socials.instagram; $('soX').value = c.socials.x; $('soTwitch').value = c.socials.twitch;
     }).catch(function(){});
@@ -513,6 +533,21 @@
   $('evClear').addEventListener('click', function(){
     var now = Date.now(), evs = (content.events || []).filter(function(x){ return Date.parse(x.when) >= now - 7200000; });
     postContent('events', evs, $('evMsg'), 'Past events cleared.').then(drawEvents).catch(function(){});
+  });
+
+  /* pages on/off */
+  var PAGES = [['home','Home page','/'],['murder','Murder & Motive','/murder/'],['neighbor','Nice Quiet Neighbor','/neighbor/'],['custody','Chain of Custody','/custody/'],['family','Family Business','/family/']];
+  function drawPages(p){
+    $('pageList').innerHTML = PAGES.map(function(x){
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><label class="check"><input type="checkbox" data-pg="' + x[0] + '"' + (p[x[0]] === false ? '' : ' checked') + '> ' + x[1] + '</label>' +
+        '<a class="hint" href="' + x[2] + '" target="_blank" rel="noopener">Open ' + x[2] + '</a></div>';
+    }).join('');
+  }
+  $('pagesForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = {}; Array.prototype.forEach.call($('pageList').querySelectorAll('input[data-pg]'), function(i){ d[i.dataset.pg] = i.checked; });
+    if (!d.home && !confirm('Close the home page? Visitors to beyondthealibi.com will only see the "closed for now" note.')) return;
+    postContent('pages', d, $('pgMsg'), 'Saved. Takes effect within about 15 seconds.').catch(function(){});
   });
 
   /* leaderboards */

@@ -235,11 +235,11 @@
 <header class="wrap hero">
   <h1><img src="/assets/logo.webp" width="1400" height="467" alt="Beyond The Alibi .com"></h1>
   <p class="line">A true crime community for people who look <b>beyond the alibi.</b> Real cases, theories and discussion every day, plus free detective games when you want to work a case yourself.</p>
-  <nav class="quick" aria-label="Play the games">
-    <a href="/murder/">🔍 Murder &amp; Motive <span>· play free</span></a>
-    <a class="k" href="/neighbor/">🏡 Nice Quiet Neighbor <span>· play free</span></a>
-    <a class="f" href="/family/">🎩 Family Business <span>· play free</span></a>
-    <a class="c" href="/custody/">🧪 Chain of Custody <span>· play free</span></a>
+  <nav class="quick" data-page="games" aria-label="Play the games">
+    <a data-page="murder" href="/murder/">🔍 Murder &amp; Motive <span>· play free</span></a>
+    <a class="k" data-page="neighbor" href="/neighbor/">🏡 Nice Quiet Neighbor <span>· play free</span></a>
+    <a class="f" data-page="family" href="/family/">🎩 Family Business <span>· play free</span></a>
+    <a class="c" data-page="custody" href="/custody/">🧪 Chain of Custody <span>· play free</span></a>
   </nav>
 </header>
 
@@ -306,13 +306,13 @@
     <div class="rules" id="rulesBox"><h3>Our code</h3><ul id="rules"></ul></div>
   </section>
 
-  <section id="games" aria-label="Games">
+  <section id="games" data-page="games" aria-label="Games">
     <div class="games-head">
       <p class="kicker">Bonus · Free to play</p>
       <h2 class="h2">The <em>Games</em></h2>
     </div>
     <div class="games">
-      <a class="bag a" href="/murder/">
+      <a class="bag a" data-page="murder" href="/murder/">
         <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>A</span></div>
         <dl class="fields">
           <div><dt>Item</dt><dd>Exhibit A</dd></div>
@@ -326,7 +326,7 @@
           <span class="btn">Open the case →</span>
         </div>
       </a>
-      <a class="bag b" href="/neighbor/">
+      <a class="bag b" data-page="neighbor" href="/neighbor/">
         <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>B</span></div>
         <dl class="fields">
           <div><dt>Item</dt><dd>Exhibit B</dd></div>
@@ -340,7 +340,7 @@
           <span class="btn red">Become the neighbor →</span>
         </div>
       </a>
-      <a class="bag c" href="/family/">
+      <a class="bag c" data-page="family" href="/family/">
         <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>C</span></div>
         <dl class="fields">
           <div><dt>Item</dt><dd>Exhibit C</dd></div>
@@ -354,7 +354,7 @@
           <span class="btn">Take the chair →</span>
         </div>
       </a>
-      <a class="bag d" href="/custody/">
+      <a class="bag d" data-page="custody" href="/custody/">
         <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>D</span></div>
         <dl class="fields">
           <div><dt>Item</dt><dd>Exhibit D</dd></div>

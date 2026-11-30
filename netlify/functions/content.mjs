@@ -1,7 +1,7 @@
-import { store, json, isAdmin, readContent, str, httpUrl } from "../lib/site/common.mjs";
+import { store, json, isAdmin, readContent, str, httpUrl, PAGES } from "../lib/site/common.mjs";
 
 // GET  /api/content  -> public site content
-// POST /api/content  -> admin: { section: 'caseOfWeek'|'events'|'about'|'socials'|'leaderboards', data }
+// POST /api/content  -> admin: { section: 'caseOfWeek'|'events'|'about'|'socials'|'leaderboards'|'pages', data }
 export default async (req) => {
   if (req.method === "GET") {
     const c = await readContent();
@@ -71,6 +71,11 @@ export default async (req) => {
           apiKey: str(x.apiKey, 80),
         };
       });
+      break;
+    }
+    case "pages": {
+      if (!d || typeof d !== "object") return json({ error: "Bad page settings." }, 400);
+      c.pages = Object.fromEntries(PAGES.map((p) => [p.key, d[p.key] !== false]));
       break;
     }
     default:

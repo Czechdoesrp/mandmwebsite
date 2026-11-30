@@ -1,4 +1,4 @@
-import { json, isAdmin, readContent } from "../lib/site/common.mjs";
+import { json, isAdmin, readContent, BOARD_PAGES } from "../lib/site/common.mjs";
 
 // GET  /api/leaderboard -> top 3 for each configured board (read from Firebase Firestore)
 // POST /api/leaderboard (admin) body = one board's settings -> test result without saving
@@ -84,8 +84,10 @@ export default async (req) => {
     try { return json(await topFive({ nameField: "name", scoreField: "score", ...b })); }
     catch (e) { return json({ error: e.message }, 400); }
   }
-  const { leaderboards } = await readContent();
-  const boards = await Promise.all(leaderboards.filter((b) => b.projectId && b.collection).map(async (b) => {
+  const { leaderboards, pages } = await readContent();
+  // Skip games whose page is switched off in /admin → Pages.
+  const live = leaderboards.filter((b, i) => b.projectId && b.collection && pages[BOARD_PAGES[i]] !== false);
+  const boards = await Promise.all(live.map(async (b) => {
     try { return { label: b.label, entries: (await topFive(b)).entries }; }
     catch (e) { return { label: b.label, entries: [], error: !e.noActive }; } // no weekly challenge running = empty board, not "offline"
   }));

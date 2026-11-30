@@ -26,6 +26,7 @@ Redeploy after changing these (Deploys → Trigger deploy → Deploy site).
 Posts show up on the site within about a minute.
 
 ## Admin page sections (beyondthealibi.com/admin)
+- **Pages**: an on/off tick box for the home page and each game (Murder & Motive, Nice Quiet Neighbor, Chain of Custody, Family Business). Untick one and press "Save pages": within about 15 seconds that game's links and Hall of Fame tab disappear from the home page, and anyone who opens it directly sees a "closed for now" note with a Join the Discord button. Tick it again to bring it back. While you're signed in to /admin in the same browser you can still open closed pages (a yellow bar at the bottom reminds you); press Lock to see what visitors see. Closing a page doesn't stop its Discord slash commands or its weekly challenge. Handled by `netlify/edge-functions/page-switch.js`, which reads `/api/pages`; if the settings can't be read, pages stay open.
 - **Video**: YouTube link, upload, or the original trailer.
 - **Case of the Month**: name, stamp, location, years, summary, photo, Discord thread link. Tick "Show on the home page" to publish.
 - **On the Docket**: add, edit and delete events. Times are entered in your time zone and shown in each visitor's.

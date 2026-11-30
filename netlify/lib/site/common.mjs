@@ -60,6 +60,20 @@ export async function deleteUpload(id) {
   await Promise.all(blobs.map((b) => s.delete(b.key)));
 }
 
+// ---------- page switches ----------
+// Each public page can be switched off from /admin. A switched-off page is hidden from the
+// home page and shows a "closed for now" page instead (netlify/edge-functions/page-switch.js).
+// Keep these keys in sync with GAMES in that edge function.
+export const PAGES = [
+  { key: "home", label: "Home page", path: "/" },
+  { key: "murder", label: "Murder & Motive", path: "/murder/" },
+  { key: "neighbor", label: "Nice Quiet Neighbor", path: "/neighbor/" },
+  { key: "custody", label: "Chain of Custody", path: "/custody/" },
+  { key: "family", label: "Family Business", path: "/family/" },
+];
+// Hall of Fame slot i belongs to this page (same order as DEFAULT_CONTENT.leaderboards).
+export const BOARD_PAGES = ["murder", "neighbor", "custody", "family"];
+
 // ---------- site content (case of the week, events, about, socials, leaderboards) ----------
 export const DEFAULT_CONTENT = {
   caseOfWeek: { enabled: false, name: "", location: "", years: "", status: "Unsolved", summary: "", imageId: "", imageUrl: "", threadUrl: "" },
@@ -83,6 +97,7 @@ export const DEFAULT_CONTENT = {
     { label: "Chain of Custody", projectId: "neighbors-6bd38", collection: "coc_challenges/{active}/entries", nameField: "name", scoreField: "score", apiKey: "" },
     { label: "Family Business", projectId: "neighbors-6bd38", collection: "fb_challenges/{active}/entries", nameField: "name", scoreField: "score", apiKey: "" },
   ],
+  pages: Object.fromEntries(PAGES.map((p) => [p.key, true])),
   updatedAt: null,
 };
 
@@ -95,6 +110,7 @@ export async function readContent() {
     about: { ...d.about, ...(c.about || {}) },
     socials: { ...d.socials, ...(c.socials || {}) },
     leaderboards: d.leaderboards.map((b, i) => ({ ...b, ...((c.leaderboards || [])[i] || {}) })),
+    pages: Object.fromEntries(PAGES.map((p) => [p.key, (c.pages || {})[p.key] !== false])), // missing = on
     updatedAt: c.updatedAt || null,
   };
 }
