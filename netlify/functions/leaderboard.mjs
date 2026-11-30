@@ -30,7 +30,8 @@ const num = (v) => typeof v === "number" ? v : (v != null && v !== "" && !isNaN(
 
 async function topFive(b) {
   const parts = String(b.collection || "").split("/").map((s) => s.trim()).filter(Boolean);
-  if (!b.projectId || !parts.length || parts.length % 2 === 0) throw new Error("Collection path should look like  lives  or  challenges/{active}/entries.");
+  if (!b.projectId) throw new Error("Add the Firebase project ID first.");
+  if (!parts.length || parts.length % 2 === 0) throw new Error("Collection path should look like  lives  or  challenges/{active}/entries.");
   const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(b.projectId)}/databases/(default)/documents`;
   const key = b.apiKey ? `?key=${encodeURIComponent(b.apiKey)}` : "";
   const pathOf = (segs) => segs.length ? "/" + segs.map(encodeURIComponent).join("/") : "";
@@ -43,7 +44,7 @@ async function topFive(b) {
       where: { fieldFilter: { field: { fieldPath: "active" }, op: "EQUAL", value: { booleanValue: true } } },
       limit: 20,
     });
-    if (!docs.length) throw new Error(`No ${parts[i - 1]} document has active: true right now.`);
+    if (!docs.length) throw Object.assign(new Error(`No ${parts[i - 1]} document has active: true right now.`), { noActive: true });
     const ids = docs.map((d) => d.name.split("/").pop()).sort().reverse();
     parts[i] = ids[0];
   }
@@ -86,7 +87,7 @@ export default async (req) => {
   const { leaderboards } = await readContent();
   const boards = await Promise.all(leaderboards.filter((b) => b.projectId && b.collection).map(async (b) => {
     try { return { label: b.label, entries: (await topFive(b)).entries }; }
-    catch { return { label: b.label, entries: [], error: true }; }
+    catch (e) { return { label: b.label, entries: [], error: !e.noActive }; } // no weekly challenge running = empty board, not "offline"
   }));
   return json({ boards }, 200, {
     "cache-control": "public, max-age=0, must-revalidate",
