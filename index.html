@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Business</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Family Business · Beyond the Alibi">
+<meta property="og:description" content="Run the rackets in one American city from 1950 on, and hand the chair down for as long as the family lasts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: smoky back-room card table, terse and wry, 1950s newsprint asides
+   IDEA: the boss's map of the city spread on green baize, with a ledger beside it
+   PICTURE: the city's eight neighborhoods as blocks, coloured by who runs them
+   COLOUR and TYPE: baize green ground, bone paper, cherry red for heat; Alfa Slab One + Work Sans, Plex Mono for money
+   LAYOUT: map + ledger on top, tabbed operations below, journal at the foot */
+:root{color-scheme:dark;--bg:#0e3a2c;--bg2:#0a2b21;--felt:#124a38;--paper:#efe8d8;--ink:#efe8d8;--dim:#a9bfb3;--line:#2a6450;--red:#e2405a;--you:#efe8d8;--r1:#d98b5f;--r2:#8fb4e3;--free:#1d5a46;--gold:#e9cf86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#155642 0,var(--bg) 55%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:26px}h3{font-size:18px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+button{font:500 15px "Work Sans",sans-serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--felt);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--paper);color:#0e3a2c;border-color:var(--paper);font-weight:700}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+input{font:16px "Work Sans",sans-serif;min-height:44px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);width:100%}
+.dim{color:var(--dim)}.small{font-size:14px}.bad{color:#ff9aab}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.date{font-size:15px;color:var(--dim)}.date b{color:#ff9aab}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:rgba(6,30,22,.55);border:1px solid var(--line);border-radius:10px;padding:16px}
+.map{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0b3326;border:1px solid var(--line)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ledger{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:16px;margin:0}
+.ledger dt{color:var(--dim)}.ledger dd{margin:0;text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.meter{height:10px;border-radius:5px;background:var(--bg2);overflow:hidden;margin:4px 0 2px}
+.meter b{display:block;height:100%;background:var(--paper);transition:width .4s}
+.meter.hot b{background:var(--red)}
+.mlabel{font-size:14px;color:var(--dim);margin-top:10px}.mnote{font-size:13px;color:var(--dim);margin-bottom:4px}
+.ap{display:flex;gap:6px;align-items:center}
+.ap i{width:16px;height:16px;border-radius:50%;border:2px solid var(--paper)}.ap i.on{background:var(--paper)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 12px}
+.tabs button[aria-selected=true]{background:var(--paper);color:#0e3a2c}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.item{background:rgba(6,30,22,.55);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.item.own{border-color:var(--paper)}.item.warn{border-color:var(--red)}
+.item .row{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.item .btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:6px}
+.tag{font-size:13px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.tag.hot{border-color:var(--red);color:#ffb3c0}.tag.gold{border-color:var(--gold);color:var(--gold)}
+.journal{max-height:320px;overflow:auto;font-size:15px}
+.journal p{margin:0 0 8px;padding-left:10px;border-left:3px solid var(--line)}
+.journal p.bad{border-color:var(--red)}.journal p.good{border-color:var(--paper)}
+.journal b.yr{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--dim);margin-right:6px}
+.endturn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.modal{position:fixed;inset:0;background:rgba(3,14,10,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.art{display:block;width:100%;height:170px;border-radius:8px;margin-bottom:16px;background:#061a13}
+.scene p{margin:0 0 10px}
+.scene .kicker{font-family:"IBM Plex Mono",monospace;color:var(--gold);font-size:14px;margin-bottom:6px}
+.clip{background:var(--paper);color:#1b1b17;border-radius:4px;padding:22px;font-family:Georgia,serif;transform:rotate(-.6deg);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.clip .mast{text-align:center;border-bottom:3px double #1b1b17;padding-bottom:6px;margin-bottom:10px;font:400 24px "Alfa Slab One",serif}
+.clip h2{font-size:28px;margin:8px 0;color:#1b1b17}
+.clip p{margin:0 0 8px;font-size:16px}
+.setup{display:grid;gap:16px;max-width:900px}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.choice{text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px;height:100%}
+.choice[aria-pressed=true]{background:var(--paper);color:#0e3a2c}
+.choice[aria-pressed=true] .dim{color:#355a4c}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-weight:500;color:var(--dim);font-size:14px}td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.scroll{overflow-x:auto}
+.loy{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--bg2);overflow:hidden;vertical-align:middle;margin-right:6px}.loy b{display:block;height:100%;background:var(--paper)}.loy.low b{background:var(--red)}
+.tactics{display:grid;gap:8px;margin:12px 0}
+.tactics button{text-align:left;display:flex;justify-content:space-between;gap:10px}
+.odds{font:400 40px "Alfa Slab One",serif}
+.hidden{display:none!important}
+.who{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-end}.who img{width:32px;height:32px;border-radius:50%}
+.discord{background:#5865f2;border-color:#5865f2;color:#fff;font-weight:700}.discord:hover:not(:disabled){border-color:#fff}
+.lb{display:grid;gap:4px;margin-top:8px}.lb-row{display:grid;grid-template-columns:28px 28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;background:rgba(6,30,22,.55)}
+.lb-row.me{outline:1px solid var(--gold)}.lb-row img{width:28px;height:28px;border-radius:50%}.lb-row .rk{font-family:"IBM Plex Mono",monospace;color:var(--dim);text-align:right}
+.lb-row .sc{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}.lb-row .sub{grid-column:3/5;font-size:13px;color:var(--dim);margin-top:-4px}
+.wk{border-color:var(--gold)}.wk .kick{font-family:"IBM Plex Mono",monospace;color:var(--gold);font-size:13px}
+.muts{display:grid;gap:6px;margin:10px 0}.muts div{font-size:14px}.muts b{display:block}
+.mp{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:6px 0}.mp input{width:auto;min-height:0;margin-top:3px}
+textarea,select{font:16px "Work Sans",sans-serif;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mutpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="setup" class="setup">
+  <div id="netbar"></div>
+  <div id="gate" class="hidden"></div>
+  <section id="adminView" class="hidden" style="display:grid;gap:16px"></section>
+  <div id="setupMain" class="setup">
+  <div>
+    <h1>Family Business</h1>
+    <p class="dim">It's 1950. You have a little cash, a few loyal guys and one corner of the city. Pick your town, build the rackets, wash the money through legit fronts, keep the cops paid and the feds bored, and hand the chair to someone you trust. Two turns a year, for as many bosses as the family lasts.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <label>Your name <input id="bossName" value="Sal Benedetto" maxlength="28"></label>
+    <label>The outfit's name <input id="famName" value="The Benedetto Outfit" maxlength="32"></label>
+  </div>
+  <div><h2 style="margin-bottom:10px">Where do you run?</h2><div class="choices" id="cityChoices"></div></div>
+  <div><h2 style="margin-bottom:10px">How'd you come up?</h2><div class="choices" id="bgChoices"></div></div>
+  <div id="startRow"><button class="primary" id="startBtn">Open for business</button></div>
+  <div id="netcards" style="display:grid;gap:16px"></div>
+  <div class="card"><h3 style="margin-bottom:8px">Hall of fame <span class="small dim" style="font-family:'Work Sans'">(this device)</span></h3><div id="hofSetup" class="small"></div></div>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="top">
+    <div><h1 id="hFam"></h1><div class="date" id="hDate"></div></div>
+    <div class="ap" id="ap" aria-label="Moves left"></div>
+  </div>
+  <div class="grid">
+    <div><div class="map" id="map"></div><div class="legend" id="legend"></div></div>
+    <div class="card">
+      <dl class="ledger" id="ledger"></dl>
+      <div class="mlabel" id="lHeat">Heat</div><div class="meter hot"><b id="mHeat"></b></div><div class="mnote" id="nHeat"></div>
+      <div class="mlabel" id="lFed">Federal file</div><div class="meter hot"><b id="mFed"></b></div><div class="mnote" id="nFed"></div>
+      <div class="mlabel">Respect</div><div class="meter"><b id="mResp"></b></div>
+      <div class="endturn"><button class="primary" id="endBtn">End half-year</button><button id="retireBtn">Retire</button></div>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panel"></div>
+  <div class="card" style="margin-top:20px"><h3 style="margin-bottom:10px">The word on the street</h3><div class="journal" id="journal"></div></div>
+</section>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script src="/cloud-save.js" data-game="family"></script>
+<script type="text/x-bta-game">
+{
+const $=id=>document.getElementById(id);
+/* Seeded randomness for weekly challenges: each part of a turn draws from its own stream, so players
+   who make different choices still face the same city, rivals, events and dice. */
+const h32=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let STREAM=null;
+function rs(name){STREAM=(G&&G.seed!=null)?mulberry(h32(G.seed+'|'+name+'|'+G.turns+'|'+G.gen+'|'+G.city)):null}
+const R=()=>STREAM?STREAM():Math.random(),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const money=n=>(n<0?'-$':'$')+Math.round(Math.abs(n)).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=x=>Math.round(x*100)+'%';
+
+const FIRST=['Vinnie','Tommy','Frankie','Joey','Carmine','Mickey','Paulie','Benny','Nicky','Eddie','Jimmy','Sonny','Rocco','Lou','Artie','Dom','Ray','Gus','Danny','Charlie','Augie','Jackie','Bobby','Sal','Pete','Leo','Marty','Hank','Teddy','Phil'];
+const LAST=['Russo','Conti','Gallo','DeLuca','Ferrara','Moretti','Romano','Esposito','Bianchi','Marino','Rizzo','Greco','Lombardi','Caruso','Donnelly','Kelly','Sullivan','Kowalski','Novak','Brennan','Costa','Amato','Sorrentino','Vitale','Pagano','Riordan','Szabo','Mancini'];
+const NICK=['the Nose','Bones','Two Times','the Ox','Shoes','Sparky','the Priest','Books','Cheeks','the Hat','Lefty','Knuckles','Pockets','the Weasel','Smiles','Tic-Tac','the Barber','Moon'];
+const TRAITS={
+ earner:{n:'Earner',d:'+4% to every racket'},muscle:{n:'Muscle',d:'Counts double in fights and jobs'},
+ hothead:{n:'Hothead',d:'Good in a fight, brings heat'},quiet:{n:'Quiet',d:'Trims the federal file'},
+ drinker:{n:'Drinker',d:'Loose lips, loyalty slips'},driver:{n:'Wheelman',d:'Better job odds, guards you from hits'},
+ fixer:{n:'Fixer',d:'Payoffs 5% cheaper'},brains:{n:'Brains',d:'Best pick for underboss or consigliere'}
+};
+const PERKS={
+ docks:{n:'Docks',d:'+25% smuggling & untaxed smokes',rk:['smug','boot'],m:1.25},
+ market:{n:'Market district',d:'+20% protection',rk:['prot'],m:1.2},
+ night:{n:'Nightlife',d:'+20% card rooms & bookmaking',rk:['cards','book'],m:1.2},
+ yards:{n:'Plants & rail yards',d:'+20% hijacking, chop shop, union skim',rk:['hijack','chop','union'],m:1.2},
+ working:{n:'Working class',d:'+15% numbers & loan sharking',rk:['numbers','loan'],m:1.15},
+ old:{n:'Old neighborhood',d:'Crew loyalty +2 a half-year'},
+ downtown:{n:'Downtown',d:'Payoffs 15% cheaper'},
+ hall:{n:'City Hall',d:'Heat -2 a half-year'}
+};
+const PERS={
+ greedy:{n:'Greedy',d:'Grabs open blocks fast. Cheap to make peace with.',grab:.45,aggr:1,peace:.7,ally:.5,betray:.15,cost:.7},
+ paranoid:{n:'Paranoid',d:'Attacks when you grow. Rarely trusts anyone.',grab:.25,aggr:1.3,peace:.3,ally:.2,betray:.1,cost:1.2},
+ reckless:{n:'Reckless',d:'Sends shooters. Burns through men.',grab:.3,aggr:1.3,hit:2,peace:.5,ally:.4,betray:.25,cost:1},
+ old:{n:'Old school',d:'Keeps its word. Hates narcotics.',grab:.25,aggr:.7,peace:.8,ally:.6,betray:.02,cost:1}
+};
+const CITIES=[
+ {id:'chi',name:'Chicago',paper:'Chicago Daily Courier',blurb:'Machine politics and stockyards. Cops come cheap.',corr:1.3,police:1.0,port:.6,tour:.8,ind:1.3,
+  hoods:[['Near West Side','working'],['Bridgeport','hall'],['Cicero','night'],['The Loop','downtown'],['Little Italy','old'],['Back of the Yards','yards'],['South Shore','market'],['Calumet Harbor','docks']],
+  rivals:[['the Kowalczyk Crew','Stan Kowalczyk','paranoid'],['the Mancuso Combination','Aldo Mancuso','old']]},
+ {id:'nyc',name:'New York',paper:'New York Evening Ledger',blurb:'The biggest docks, the biggest payday, the most cops.',corr:1.0,police:1.25,port:1.5,tour:1.2,ind:1.2,
+  hoods:[['Red Hook','docks'],['Mulberry Street','old'],["Hell's Kitchen",'working'],['East Harlem','market'],['Fulton Fish Market','docks'],['Lower Manhattan','downtown'],['Garment District','yards'],['Times Square','night']],
+  rivals:[['the Vescari Family','Gino Vescari','old'],['the Tenth Avenue Irish','Mickey Fallon','reckless']]},
+ {id:'phl',name:'Philadelphia',paper:'Philadelphia Evening Courier',blurb:'Rowhouses, a busy river port and a city hall that likes envelopes.',corr:1.3,police:1.0,port:1.2,tour:1.0,ind:1.2,
+  hoods:[['South Philly','old'],['East Passyunk','market'],['Fishtown','working'],['Kensington','yards'],['Center City','hall'],['Delaware Waterfront','docks'],['Germantown','working'],['Locust Street','night']],
+  rivals:[['the Ferrante Family','Nicky Ferrante','paranoid'],['the Port Richmond Irish','Dennis Gallagher','greedy']]},
+ {id:'lv',name:'Las Vegas',paper:'Las Vegas Desert Sun',blurb:"Gambling is legal. Skimming it isn't. No port, all tourists.",corr:1.2,police:.85,port:0,tour:1.9,ind:.5,
+  hoods:[['Fremont Street','night'],['The Strip North','night'],['The Strip South','downtown'],['Westside','working'],['Paradise','market'],['Henderson','yards'],['North Las Vegas','old'],['City Center','hall']],
+  rivals:[['the Mesa Syndicate','Harold Pike','greedy'],['the Ohio Boys','Lou Brandt','reckless']]},
+ {id:'nola',name:'New Orleans',paper:'Crescent City Picayune',blurb:'River port, slot machines in every bar, judges who like a gift.',corr:1.4,police:.9,port:1.3,tour:1.2,ind:.7,
+  hoods:[['French Quarter','night'],['Tremé','old'],['Marigny','market'],['Irish Channel','working'],['Algiers','docks'],['Gentilly','old'],['Industrial Canal','yards'],['Lafayette Square','hall']],
+  rivals:[['the Delacroix Family','Etienne Delacroix','old'],['the Ninth Ward Boys','Jules Batiste','reckless']]},
+ {id:'det',name:'Detroit',paper:'Detroit Evening Press',blurb:'Car plants, union halls and a river to Canada.',corr:1.0,police:1.0,port:.8,tour:.6,ind:1.7,
+  hoods:[['Eastern Market','market'],['Corktown','old'],['Hamtramck','working'],['Greektown','night'],['Delray','yards'],['Rouge Plant','yards'],['Rivertown','docks'],['Downtown','downtown']],
+  rivals:[['the Riverside Gang','Hank Sobczak','greedy'],['the Benvenuto Brothers','Carlo Benvenuto','paranoid']]}
+];
+const BGS=[
+ {id:'boxer',name:'Ex-prizefighter',blurb:'+3 crew to start. People listen.',fx:g=>{addMen(3);g.respect+=5}},
+ {id:'acct',name:'Bookkeeper',blurb:'Laundering costs you 8% instead of 15%.',fx:g=>{g.washFee=.08}},
+ {id:'heir',name:"Bootlegger's son",blurb:'Start with $6,000 more dirty cash.',fx:g=>{g.dirty+=6000}},
+ {id:'cop',name:'Crooked ex-cop',blurb:'Heat builds 25% slower. Buying the detective is easier.',fx:g=>{g.heatMul=.75;g.exCop=true}}
+];
+const RK=[
+ {id:'numbers',name:'Numbers game',d:"Penny bets on tomorrow's number. Steady and quiet.",cost:1500,inc:1100,heat:2,crew:2},
+ {id:'book',name:'Bookmaking',d:'Horses, fights, ball games. Phones in a back room.',cost:3000,inc:1900,heat:3,crew:2,tag:'tour'},
+ {id:'prot',name:'Protection',d:'Shopkeepers pay so nothing happens. Grows with turf.',cost:2000,inc:900,heat:4,crew:4,turf:.3},
+ {id:'loan',name:'Loan sharking',d:'Five-for-six on Friday.',cost:4000,inc:2300,heat:3,crew:3},
+ {id:'boot',name:'Untaxed smokes & liquor',d:'Trucks from out of state, no tax stamps.',cost:3500,inc:2100,heat:3,crew:3},
+ {id:'hijack',name:'Hijacking & fencing',d:'Trucks go missing. The goods turn up cheap.',cost:5000,inc:3000,heat:5,crew:4,tag:'ind'},
+ {id:'cards',name:'Card rooms & dice',d:'Back-room casinos with a doorman.',cost:8000,inc:4500,heat:4,crew:3,tag:'tour'},
+ {id:'chop',name:'Chop shop',d:'Cars come in whole, leave in pieces.',cost:6000,inc:3300,heat:4,crew:3,year:1955,tag:'ind'},
+ {id:'union',name:'Union skim',d:'Pension funds and no-show jobs. Needs respect.',cost:15000,inc:8000,heat:3,crew:3,tag:'ind',resp:40,fed:2},
+ {id:'smug',name:'Waterfront smuggling',d:'What comes off the boats before customs does.',cost:12000,inc:7200,heat:6,crew:4,tag:'port',fed:2},
+ {id:'counter',name:'Counterfeiting',d:"Funny money. Treasury agents don't laugh.",cost:10000,inc:6200,heat:3,crew:2,fed:5},
+ {id:'narc',name:'Narcotics',d:'The money is enormous. The old-timers hate it. So do the feds.',cost:20000,inc:15000,heat:8,crew:5,year:1960,fed:7}
+];
+const FR=[
+ {id:'laund',name:'Laundromat',cost:3000,cap:2500,inc:400},
+ {id:'diner',name:'Diner',cost:5000,cap:3500,inc:650},
+ {id:'bar',name:'Neighborhood bar',cost:7000,cap:5000,inc:900},
+ {id:'vend',name:'Vending & jukeboxes',cost:10000,cap:7000,inc:1300},
+ {id:'club',name:'Nightclub',cost:16000,cap:10000,inc:2000},
+ {id:'truck',name:'Trucking company',cost:22000,cap:13000,inc:2600,note:'+20% smuggling & bootleg income'},
+ {id:'build',name:'Construction firm',cost:32000,cap:22000,inc:3800,year:1960,note:'+25% union skim income'}
+];
+// Your first front can be bought with dirty cash, so modes that start with little or no clean money aren't stuck.
+const DIRTY_FRONT={id:'laund',cost:5000,heat:6};
+// Ending an alliance quietly: costs cash, leaves the two families at an uneasy peace.
+const splitCost=()=>Math.round(3000*infl());
+const PAY=[
+ {id:'beat',name:'Beat cops',cost:500,d:'-2 heat a turn, fewer raids'},
+ {id:'capt',name:'Precinct captain',cost:2000,d:'-4 heat a turn, raids rare'},
+ {id:'judge',name:'A judge',cost:4000,d:'Conviction odds -25%'},
+ {id:'pol',name:'City councilman',cost:6000,d:'-3 heat, +10% to every racket'},
+ {id:'lawyer',name:'Lawyer on retainer',cost:1500,d:'Conviction odds -20%, can move for mistrial (paid clean)',clean:true}
+];
+const JOBS=[
+ {id:'armored',name:'Armored car on payday',d:'The truck stops at the plant every other Friday. Same guard, same coffee.',need:4,pay:18000,odds:.55,heat:12,fed:4},
+ {id:'jewel',name:'Jewelry exchange after hours',d:'An inside man leaves the freight door unlocked.',need:3,pay:12000,odds:.6,heat:8,fed:2},
+ {id:'fight',name:'Fix a prizefight',d:'The kid takes a dive in the sixth. You bet the other way.',need:2,pay:9000,odds:.7,heat:3,fed:3},
+ {id:'cigs',name:'Hijack a cigarette truck',d:'A driver who owes you money takes a long lunch.',need:3,pay:6000,odds:.75,heat:5,fed:1},
+ {id:'airport',name:'Airport cargo terminal',d:'Furs, cash and watches in a locked cage.',need:4,pay:25000,odds:.5,heat:10,fed:6,year:1960},
+ {id:'rivalgame',name:"Knock over a rival's card game",d:'They keep the bank in a cigar box. Bold, and they will know.',need:3,pay:8000,odds:.65,heat:4,fed:0,war:true},
+ {id:'contractor',name:'Lean on a crooked contractor',d:"He's been padding city bills. He can share.",need:2,pay:5000,odds:.8,heat:3,fed:1},
+ {id:'warehouse',name:'Torch a warehouse for the insurance',d:'The owner wants out. Nobody inside, nobody hurt.',need:2,pay:10000,odds:.65,heat:7,fed:2},
+ {id:'vault',name:'Bank vault, holiday weekend',d:'Three days to drill through a wall. Needs a real crew.',need:5,pay:40000,odds:.4,heat:15,fed:10,year:1955},
+ {id:'bonds',name:'Stolen bonds to a Swiss buyer',d:'Paper from a brokerage mailroom, sold overseas.',need:2,pay:15000,odds:.55,heat:2,fed:8,year:1965}
+];
+const POLS=['Thomas Keane','Edward Fahey','Walter Pruitt','Joseph Scanlon','Frank Rizzuto','Harold Bates','Arthur Lindell','John Moran','Richard Howe','Leon Abrams','Mary Costello','George Dunleavy'];
+const DETS=['Det. Frank Malloy','Det. Walt Brodsky','Det. Eddie Quinlan','Det. Ray Hoskins','Det. Marty Cole'];
+const AGENTS=['Special Agent Ruth Halloran','Special Agent Tom Briggs','Special Agent Dale Whitcomb','Special Agent Joan Mercer','Special Agent Pete Lindqvist'];
+const EVENTS=[
+ {y:1950,t:'Kefauver Committee hearings go on television. Every outfit in America feels it.',f:g=>{g.heat+=12;g.fed+=8}},
+ {y:1957,t:"Police stumble on a big mob meeting in upstate New York. The FBI can no longer say there's no Mafia.",f:g=>{g.fed+=15}},
+ {y:1963,t:'A made man testifies before the Senate and names names.',f:g=>{g.fed+=10}},
+ {y:1964,t:'New Hampshire starts a state lottery. Others follow. The numbers game shrinks.',f:g=>{g.lottery=true}},
+ {y:1967,h:1,city:'lv',t:'Nevada lets corporations own casinos. Billionaires buy out the old operators. Your skim gets harder.',f:g=>{g.fed+=6}},
+ {y:1970,t:'Congress passes RICO. Now they can charge the whole outfit at once.',f:g=>{g.rico=true;g.fed+=8}},
+ {y:1976,h:1,city:'phl',t:'New Jersey votes to legalize casinos in Atlantic City, an hour down the expressway. The unions and the trucks are about to get very busy.',f:g=>{g.ac=true}},
+ {y:1980,city:'phl',t:"The city's old don is killed in his car outside his own house. Every crew in Philadelphia smells opportunity.",f:g=>{g.rivals.forEach(r=>{if(r.alive&&!r.ally){r.war=true;r.str+=3}})}},
+ {y:1985,t:'The Commission trial in Manhattan. Bosses getting 100 years.',f:g=>{g.fed+=15}}
+];
+
+const MUTS={
+ hardline:['Hardline Feds','The federal file grows 50% faster.'],
+ cheapcops:['Cops for Sale','Every payoff, the detective and the FBI agent cost half.'],
+ honest:['Honest Department','The detective and the precinct captain can\u2019t be bought.'],
+ feud:['Blood Feud','Both rival families start at war with you, with half again as many men.'],
+ boom:['Boomtown','Rackets earn 30% more, but rival families grow twice as fast.'],
+ late:['Late Start','You take over in 1965 at age 40, with more money, and the state lottery already eating the numbers game.'],
+ young:['Young Blood','You start at 20 with six hungry guys and barely any money.'],
+ broke:['Shoestring','You start with $500 and no clean money at all.'],
+ judge:['Hanging Judge','Every prison sentence is doubled.'],
+ reform:['Reform Town','A reform mayor is already in office, and machine candidates are 20% less likely to win.'],
+ rats:['Rat Problem','Men turn informant twice as often.'],
+ oath:['Blood Oath','Your crew starts fiercely loyal and rarely talks, but recruits cost double.'],
+ nofronts:['No Fronts','You can\u2019t buy legit businesses. Every dollar stays dirty.'],
+ onegen:['One Boss','No succession. The family ends with you.'],
+ empire:['Empire Run','Each extra city you hold is worth 10,000 points instead of 5,000.'],
+ double:['Double or Nothing','Retire, die of old age or take the country and that boss scores double. Any other ending scores zero.']
+};
+const MGROUP={late:'start',young:'start',broke:'money'};
+const hasM=k=>!!(G&&G.mut&&G.mut.includes(k));
+const recCost=()=>1200*(hasM('oath')?2:1),cc=()=>hasM('cheapcops')?.5:1;
+let G=null,sel={city:'chi',bg:'boxer'},tab='rackets',Q=[];
+const SAVE='fb_save2';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){return null}}
+function hof(){try{return JSON.parse(localStorage.getItem('fb_hof')||'[]')}catch(e){return[]}}
+function addHof(e){try{const h=hof();h.push(e);h.sort((a,b)=>b.score-a.score);localStorage.setItem('fb_hof',JSON.stringify(h.slice(0,10)))}catch(x){}}
+
+/* ---------- crew ---------- */
+function mkMan(a=45,b=80){return{id:G.nid++,name:pick(FIRST)+(R()<.35?' "'+pick(NICK)+'" ':' ')+pick(LAST),age:ri(19,38),loyal:ri(a,b),trait:pick(Object.keys(TRAITS)),rat:false}}
+function addMen(n,a,b){const out=[];for(let i=0;i<n;i++){const m=mkMan(a,b);G.men.push(m);out.push(m.name)}return out}
+function removeMan(id){G.men=G.men.filter(m=>m.id!==id);if(G.ub===id)G.ub=null;if(G.cons===id)G.cons=null;for(const h in G.caps)if(G.caps[h]===id)delete G.caps[h]}
+function jailMen(n){const out=[];for(let i=0;i<n;i++){let pool=G.men.filter(m=>m.id!==G.ub&&m.id!==G.cons);if(!pool.length)break;const m=pick(pool);jail(m);out.push(m.name)}return out}
+function jail(m){removeMan(m.id);G.jailed.push(Object.assign({},m,{out:ri(4,10)}))}
+const madeN=()=>G.men.filter(m=>m.made).length,madeCap=()=>2+Math.floor(G.respect/15);
+function newPol(){let y=G.year;while((y-1951)%4!==0||(y===G.year&&G.half===1))y++;const a=pick(POLS);return{next:y,machine:a,reform:pick(POLS.filter(x=>x!==a)),backing:0,dirt:false}}
+const polOdds=()=>cl((hasM('reform')?-.2:0)+.45+(C().corr-1)*.5+G.pol.backing*.1+(G.pol.dirt?.15:0)+G.respect/400,.1,.9);
+function loseMen(n){const out=[];for(let i=0;i<n;i++){let pool=G.men.filter(m=>m.id!==G.ub&&m.id!==G.cons);if(!pool.length)pool=G.men;if(!pool.length)break;const m=pick(pool);out.push(m.name);removeMan(m.id)}return out}
+const nm=a=>a.length?a.join(a.length>2?', ':' and '):'';
+const ubM=()=>G.men.find(m=>m.id===G.ub)||null,consM=()=>G.men.find(m=>m.id===G.cons)||null;
+const tcount=t=>G.men.filter(m=>m.trait===t).length;
+const power=()=>G.men.reduce((s,m)=>s+(m.trait==='muscle'?2:m.trait==='hothead'?1.5:1)+(m.made?.25:0),0);
+const crewN=()=>G.men.length;
+function maxAP(){if(G.prison)return (ubM()?2:1)+(G.guards?1:0);const u=ubM();return 3+(u&&u.loyal>=40?1:0)}
+
+/* ---------- economy ---------- */
+const C=()=>CITIES.find(c=>c.id===G.city);
+const turf=()=>G.owner.filter(o=>o===0).length;
+const hoodsOf=o=>C().hoods.filter((h,i)=>G.owner[i]===o).map(h=>h[0]);
+const perkCount=p=>G.owner.reduce((s,o,i)=>s+(o===0&&C().hoods[i][1]===p?1:0),0);
+const infl=()=>1+(G.year-1950)*.02;
+function log(t,k=''){G.log.unshift({t,k,y:`${G.year}${G.half?' H2':' H1'}`});G.log=G.log.slice(0,100)}
+function crewCap(){return 6+turf()*3}
+function crewUsed(){return Object.keys(G.rk).reduce((s,id)=>s+RK.find(r=>r.id===id).crew,0)}
+function perkMul(rid){let m=1;G.owner.forEach((o,i)=>{const p=PERKS[C().hoods[i][1]];if(o===0&&p.rk&&p.rk.includes(rid))m*=p.m});return m}
+function rkIncome(r,l){
+ const c=C();let v=r.inc*l*(r.tag?c[r.tag]:1)*(1+.06*turf()+(r.turf||0)*turf());
+ if(r.id==='numbers'&&G.lottery)v*=.6;
+ if((r.id==='smug'||r.id==='boot')&&G.fr.truck)v*=1.2;
+ if(r.id==='union'&&G.fr.build)v*=1.25;
+ if(G.ac&&(r.id==='union'||r.id==='hijack'))v*=1.2;
+ if(G.pay.pol)v*=1.1;
+ if(r.id==='narc')v*=1+(G.year-1960)*.03;
+ v*=perkMul(r.id)*(1+Math.min(.4,.04*tcount('earner')))*(1+Math.min(.4,.05*Object.keys(G.caps).length))*(1+.05*G.conn);
+ const u=ubM();if(u&&u.trait==='brains')v*=1.05;
+ return v*(1+(G.year-1950)*.025)*(hasM('boom')?1.3:1);
+}
+function washCap(){return Object.keys(G.fr).reduce((s,id)=>s+FR.find(f=>f.id===id).cap,0)}
+function payCost(p){let c=p.cost*(p.clean?1:(2-C().corr*.6))*infl();if(!p.clean)c*=(G.admin&&G.admin.kind==='machine'?.8:1)*Math.max(.6,Math.pow(.85,perkCount('downtown')))*Math.max(.75,1-.05*tcount('fixer'));return Math.round(c*(p.clean?1:cc()))}
+const detCost=()=>Math.round(1500*infl()*cc()),agentCost=()=>Math.round(5000*infl()*cc());
+function upkeep(){return crewN()*350+PAY.filter(p=>G.pay[p.id]&&!p.clean).reduce((s,p)=>s+payCost(p),0)+(G.det.bought?detCost():0)+(G.agent.bought?agentCost():0)+(G.prison&&G.guards?Math.round(2000*infl()):0)}
+function worth(){return G.clean+G.dirty*.6+Object.keys(G.fr).reduce((s,id)=>s+FR.find(f=>f.id===id).cost,0)+Object.entries(G.rk).reduce((s,[id,l])=>s+RK.find(r=>r.id===id).cost*l*.5,0)}
+function score(){return Math.round(worth()/100+G.respect*20+turf()*400+G.turns*25+G.empire.length*(hasM('empire')?10000:5000))}
+const cash=()=>G.dirty+G.clean;
+function payOut(n){const d=Math.min(G.dirty,n);G.dirty-=d;G.clean-=n-d}
+function spend(n){if(G.ap<n){toast('No moves left this half-year.');return false}G.ap-=n;return true}
+function fedStep(){return['keeps a thin folder on you','has surveillance photos of your crew','has a wiretap in your social club','is working on flipping someone close to you','is presenting your case to a grand jury'][Math.min(4,Math.floor(G.fed/20))]}
+function norm(){G.heat=cl(Math.round(G.heat),0,100);G.fed=cl(Math.round(G.fed),0,100);G.respect=cl(Math.round(G.respect),0,100);G.men.forEach(m=>m.loyal=cl(Math.round(m.loyal),0,100))}
+
+/* ---------- jobs ---------- */
+function rollJobs(){rs('jobs');const ok=JOBS.filter(j=>!j.year||G.year>=j.year);G.jobs=[];while(G.jobs.length<3&&G.jobs.length<ok.length){const j=pick(ok);if(!G.jobs.includes(j.id))G.jobs.push(j.id)}}
+function jobTeam(j){const rank=m=>(m.trait==='driver'||m.trait==='muscle'?100:0)+m.loyal;return G.men.filter(m=>m.id!==G.ub&&m.id!==G.cons).sort((a,b)=>rank(b)-rank(a)).slice(0,j.need)}
+function jobOdds(j,t){return cl(j.odds+.04*G.conn+.06*t.filter(m=>m.trait==='driver'||m.trait==='muscle').length-(G.prison?.05:0),.1,.92)}
+
+/* ---------- art for cutscenes ---------- */
+function art(k){
+ const sky=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03130d"/><stop offset="1" stop-color="#124a38"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#e9cf86" stop-opacity=".55"/><stop offset="1" stop-color="#e9cf86" stop-opacity="0"/></radialGradient><radialGradient id="rd"><stop offset="0" stop-color="#e2405a" stop-opacity=".8"/><stop offset="1" stop-color="#e2405a" stop-opacity="0"/></radialGradient><radialGradient id="bl"><stop offset="0" stop-color="#8fb4e3" stop-opacity=".8"/><stop offset="1" stop-color="#8fb4e3" stop-opacity="0"/></radialGradient></defs><rect width="600" height="170" fill="url(#sk)"/>`;
+ let s='';
+ const skyline=()=>{let b='';for(let i=0;i<14;i++){const x=i*44-6,h=40+((i*37)%70),w=40;b+=`<rect x="${x}" y="${170-h}" width="${w}" height="${h}" fill="#061a13"/>`;for(let wy=170-h+8;wy<160;wy+=14)for(let wx=x+6;wx<x+w-6;wx+=10)if((wx*wy+i)%7<2)b+=`<rect x="${wx}" y="${wy}" width="4" height="6" fill="#e9cf86" opacity=".7"/>`}return b};
+ if(k==='city')s=`<circle cx="500" cy="38" r="18" fill="#efe8d8" opacity=".85"/>${skyline()}<rect x="90" y="70" width="4" height="100" fill="#0a2b21"/><circle cx="92" cy="70" r="40" fill="url(#gl)"/><circle cx="92" cy="70" r="5" fill="#e9cf86"/>`;
+ if(k==='cash')s=`<circle cx="300" cy="85" r="110" fill="url(#gl)"/><rect x="215" y="55" width="170" height="90" rx="4" fill="#efe8d8" transform="rotate(-6 300 100)"/><polygon points="215,55 300,105 385,55" fill="#d8cfba" transform="rotate(-6 300 100)"/><rect x="250" y="40" width="110" height="34" fill="#7fa98c" transform="rotate(8 300 60)"/><rect x="0" y="150" width="600" height="20" fill="#061a13"/>`;
+ if(k==='raid')s=`${skyline()}<circle cx="250" cy="120" r="70" fill="url(#rd)"/><circle cx="340" cy="120" r="70" fill="url(#bl)"/><path d="M200 150 L215 125 L265 118 L285 100 L340 100 L360 118 L400 125 L405 150 Z" fill="#020906"/><circle cx="235" cy="152" r="12" fill="#020906"/><circle cx="370" cy="152" r="12" fill="#020906"/><rect x="300" y="94" width="14" height="6" fill="#e2405a"/><rect x="316" y="94" width="14" height="6" fill="#8fb4e3"/>`;
+ if(k==='court'){s=`<polygon points="150,60 300,18 450,60" fill="#d8cfba"/><rect x="150" y="60" width="300" height="10" fill="#efe8d8"/>`;for(let i=0;i<6;i++)s+=`<rect x="${165+i*52}" y="72" width="18" height="70" fill="#efe8d8"/><rect x="${177+i*52}" y="72" width="6" height="70" fill="#c9bfa8"/>`;s+=`<rect x="130" y="142" width="340" height="10" fill="#d8cfba"/><rect x="110" y="152" width="380" height="18" fill="#c9bfa8"/>`}
+ if(k==='bars'){s=`<rect x="0" y="0" width="600" height="170" fill="#04110c"/><rect x="230" y="30" width="140" height="90" fill="#8fb4e3" opacity=".35"/><circle cx="300" cy="75" r="90" fill="url(#gl)" opacity=".5"/>`;for(let i=0;i<9;i++)s+=`<rect x="${238+i*16}" y="24" width="6" height="102" fill="#020906"/>`;s+=`<rect x="226" y="24" width="148" height="8" fill="#020906"/><rect x="226" y="118" width="148" height="8" fill="#020906"/><rect x="0" y="150" width="600" height="20" fill="#0a2b21"/>`}
+ if(k==='chair')s=`<circle cx="300" cy="80" r="120" fill="url(#gl)"/><path d="M240 160 L240 70 Q240 30 300 30 Q360 30 360 70 L360 160 Z" fill="#5a1a24"/><path d="M220 110 Q220 95 240 95 L240 160 L220 160 Z M380 110 Q380 95 360 95 L360 160 L380 160 Z" fill="#43131b"/><rect x="236" y="118" width="128" height="22" rx="4" fill="#6e2430"/><rect x="0" y="160" width="600" height="10" fill="#061a13"/>`;
+ if(k==='car')s=`${skyline()}<circle cx="430" cy="140" r="60" fill="url(#gl)"/><path d="M160 150 L180 122 L240 115 L265 92 L345 92 L370 115 L430 122 L440 150 Z" fill="#020906"/><circle cx="200" cy="152" r="13" fill="#020906"/><circle cx="400" cy="152" r="13" fill="#020906"/><circle cx="434" cy="132" r="5" fill="#e9cf86"/>`;
+ return `<svg class="art" viewBox="0 0 600 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky}${s}</svg>`;
+}
+function scene(k,kicker,title,paras,btn='Continue'){return `<div class="scene">${art(k)}<div class="kicker">${kicker}</div><h2 style="margin-bottom:12px">${title}</h2>${paras.map(p=>`<p>${p}</p>`).join('')}<button class="primary" data-close>${btn}</button></div>`}
+function show(fn){Q.push(fn);if(!$('modal').classList.contains('on'))next()}
+function next(){const f=Q.shift();if(f)f();else $('modal').classList.remove('on')}
+function modal(h){$('modalBox').innerHTML=h;$('modalBox').scrollTop=0;$('modal').classList.add('on');$('modalBox').querySelector('button')?.focus()}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--paper);color:#0e3a2c;padding:10px 16px;border-radius:6px;z-index:20;font-weight:500';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function once(k,fn){if(!G.seen[k]){G.seen[k]=1;show(fn)}}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+ const gated=NET.online&&(!NET.checked||NET.down||!NET.user);
+ $('netbar').innerHTML=loginBar();
+ $('gate').innerHTML=gated?gateHtml():'';$('gate').classList.toggle('hidden',!gated);
+ $('adminView').classList.toggle('hidden',gated||NET.view!=='admin');if(!gated&&NET.view==='admin')$('adminView').innerHTML=adminHtml();
+ $('setupMain').classList.toggle('hidden',gated||NET.view==='admin');
+ $('netcards').innerHTML=gated?'':pendingCard()+weeklyCard()+boardCard();
+ $('cityChoices').innerHTML=CITIES.map(c=>`<button class="choice" data-city="${c.id}" aria-pressed="${sel.city===c.id}"><b>${c.name}</b><span class="small dim">${c.blurb}</span></button>`).join('');
+ $('bgChoices').innerHTML=BGS.map(b=>`<button class="choice" data-bg="${b.id}" aria-pressed="${sel.bg===b.id}"><b>${b.name}</b><span class="small dim">${b.blurb}</span></button>`).join('');
+ const h=hof();
+ $('hofSetup').innerHTML=h.length?`<div class="scroll"><table><tr><th>Outfit</th><th>City</th><th>Last ending</th><th style="text-align:right">Score</th></tr>${h.map(e=>`<tr><td>${esc(e.name)}</td><td>${e.city}</td><td>${e.end}</td><td class="n">${e.score.toLocaleString()}</td></tr>`).join('')}</table></div>`:'<p class="dim">No legends yet. Be the first.</p>';
+ $('resumeBtn')?.remove();
+ const s=load();
+ if(s&&!s.hofDone){const b=document.createElement('button');b.id='resumeBtn';b.textContent=`Resume ${s.fam} (${s.year})`;b.style.marginLeft='8px';b.onclick=()=>{G=s;Q=[];start()};$('startBtn').after(b)}
+}
+function newGame(o={}){
+ const city=CITIES.find(c=>c.id===(o.city||sel.city)),bg=o.bg||sel.bg,seed=o.seed!=null?o.seed:null;
+ STREAM=seed!=null?mulberry(h32(seed+'|setup')):null;
+ G={seed,mut:(o.mutators||[]).filter(m=>MUTS[m]),challenge:o.challenge||null,preview:!!o.preview,runId:Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join(''),
+  boss:$('bossName').value.trim()||'The Boss',fam:$('famName').value.trim()||'The Outfit',city:city.id,bg,
+  year:1950,half:0,age:30,dirty:3000,clean:4000,men:[],nid:1,heat:8,fed:0,respect:10,ap:3,washFee:.15,heatMul:1,
+  rk:{},fr:{},pay:{},owner:[0,1,1,2,2,null,null,null].sort(()=>R()-.5),
+  rivals:city.rivals.map(([n,b,p])=>({name:n,boss:b,pers:p,str:ri(6,9),war:false,ally:false,alive:true})),
+  det:{name:pick(DETS),bought:false},agent:{name:pick(AGENTS),bought:false},
+  ub:null,cons:null,jobs:[],caps:{},jailed:[],conn:0,cell:false,guards:false,empire:[],cityDone:[],admin:null,pol:null,prison:null,trial:null,convictions:0,gen:1,dyn:[],bossStart:0,bossTurns:0,
+  log:[],layLow:false,turns:0,lottery:false,rico:false,ac:false,over:false,seen:{},hofDone:false};
+ if(hasM('late')){G.year=1965;G.age=40;G.dirty=12000;G.clean=10000;G.lottery=true}
+ if(hasM('young')){G.age=20;G.dirty=800;G.clean=500}
+ if(hasM('broke')){G.dirty=500;G.clean=0}
+ if(hasM('feud'))G.rivals.forEach(r=>{r.war=true;r.str=Math.round(r.str*1.5)});
+ if(hasM('young'))addMen(6,55,85);else addMen(4,55,85);
+ if(hasM('oath'))G.men.forEach(m=>m.loyal=ri(80,95));
+ BGS.find(b=>b.id===bg).fx(G);
+ if(hasM('broke'))G.dirty=Math.min(G.dirty,500);
+ G.pol=newPol();if(hasM('reform'))G.admin={kind:'reform',name:pick(POLS)};rollJobs();G.bossStart=score();
+ log(`${G.boss} takes over a corner of ${city.name}: ${hoodsOf(0).join(', ')}. ${G.rivals[0].name} and ${G.rivals[1].name} run the rest.`,'good');
+ Q=[];start();
+ show(()=>modal(scene('city',`${city.name} · Spring ${G.year}${G.challenge?' · '+esc(G.challenge.title):''}`,`${esc(G.boss)} opens for business`,[
+  `${G.challenge&&G.mut.length?'This week\u2019s rules: '+G.mut.map(m=>MUTS[m][0]).join(', ')+'. ':''}${crewN()} guys, a back room above a bakery, and ${money(G.dirty)} in a coffee can. That's ${esc(G.fam)} today.`,
+  `${G.rivals[0].boss} runs ${G.rivals[0].name}. ${G.rivals[1].boss} runs ${G.rivals[1].name}. Between them they think this city is spoken for.`,
+  `${G.det.name} works your precinct. Down at the federal building, ${G.agent.name} has just opened a folder with your name on it. It's empty. For now.`],'Get to work')));
+}
+function start(){G.caps=G.caps||{};G.jailed=G.jailed||[];G.conn=G.conn||0;G.empire=G.empire||[];G.cityDone=G.cityDone||[];G.cell=!!G.cell;G.guards=!!G.guards;if(G.admin===undefined)G.admin=null;if(!G.pol)G.pol=newPol();$('setup').classList.add('hidden');$('game').classList.remove('hidden');render();save();
+ if(G.over)showEnd();else if(G.trial)show(renderTrial)}
+
+
+/* ---------- render ---------- */
+function render(){
+ const c=C();
+ $('hFam').textContent=G.fam+(G.gen>1?` · boss #${G.gen}`:'');
+ $('hDate').innerHTML=`${c.name} · ${G.half?'Fall':'Spring'} ${G.year} · ${esc(G.boss)}, age ${G.age}`+(G.prison?` · <b>In prison, ${Math.ceil(G.prison.left/2)} yr left</b>`:'');
+ const mx=maxAP();
+ $('ap').innerHTML='<span class="small dim">Moves</span>'+Array.from({length:mx},(_,i)=>`<i class="${i<G.ap?'on':''}"></i>`).join('');
+ const inc=Object.entries(G.rk).reduce((s,[id,l])=>s+rkIncome(RK.find(r=>r.id===id),l),0)*(G.prison&&!(ubM()&&ubM().trait==='brains')?.75:1);
+ const net=inc+Object.keys(G.fr).reduce((s,id)=>s+FR.find(f=>f.id===id).inc,0)-upkeep()-(G.pay.lawyer?payCost(PAY[4]):0);
+ $('ledger').innerHTML=[['Dirty cash',money(G.dirty)],['Clean money',money(G.clean)],['Racket take / half',money(inc)],['Wash capacity',money(washCap())],['Payroll & payoffs',money(upkeep())],['Net / half (est.)',`<span style="color:${net<0?'#ff9aab':'inherit'}">${money(net)}</span>`],['Crew',`${crewN()} / ${crewCap()} · ${crewUsed()} on rackets`],['Turf',`${turf()} of 8`],...(G.empire.length?[['Other cities',`${G.empire.length} · ${money(G.empire.reduce((a,e)=>a+e.tribute,0))} tribute`]]:[]),['Score',score().toLocaleString()]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ $('mHeat').style.width=G.heat+'%';$('mFed').style.width=G.fed+'%';$('mResp').style.width=G.respect+'%';
+ $('lHeat').textContent=`Heat · ${G.heat}`;$('nHeat').textContent=`${G.det.name}${G.det.bought?' is on your payroll.':' is watching.'}`;
+ $('lFed').textContent=`Federal file · ${G.fed}`;$('nFed').textContent=`${G.agent.name} ${G.agent.bought?'takes your money and steers the case away.':fedStep()+'.'}`;
+ $('retireBtn').disabled=G.age<50||!!G.prison||G.over;$('retireBtn').title=G.age<50?'Available at 50':'';
+ $('endBtn').disabled=G.over||!!G.trial;
+ drawMap();
+ $('legend').innerHTML=`<span><i style="background:var(--you)"></i>${esc(G.fam)}</span>`+G.rivals.map((r,i)=>r.alive?`<span><i style="background:var(--r${i+1})"></i>${r.name} · ${r.str} men${r.war?' · <b style="color:var(--red)">at war</b>':r.ally?' · allied':''}</span>`:'').join('')+`<span><i style="background:var(--free);border:1px solid var(--line)"></i>Up for grabs</span>`;
+ const T=[['rackets','Rackets'],['fronts','Fronts'],['crew','Crew'],['jobs','Jobs'],['turf','Turf & rivals'],['law','The law & politics'],...(G.prison?[['inside','Inside']]:[]),['moves','Other moves']];if(tab==='inside'&&!G.prison)tab='rackets';
+ $('tabs').innerHTML=T.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}</button>`).join('');
+ $('panel').innerHTML=({rackets:pRackets,fronts:pFronts,crew:pCrew,jobs:pJobs,turf:pTurf,law:pLaw,inside:pInside,moves:pMoves})[tab]();
+ $('journal').innerHTML=G.log.map(l=>`<p class="${l.k}"><b class="yr">${l.y}</b>${l.t}</p>`).join('');
+}
+function drawMap(){
+ const c=C(),pos=[[0,0,2,1],[2,0,1,1],[3,0,1,2],[0,1,1,2],[1,1,2,1],[1,2,1,1],[2,2,2,1],[0,3,4,1]];
+ const col=o=>o===0?'var(--you)':o===null?'var(--free)':`var(--r${o})`,txt=o=>o===0?'#0e3a2c':o===null?'#cfe0d6':'#14140f';
+ const W=400,H=250,cw=W/4,ch=H/4,gap=6;
+ let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="City map"><defs><pattern id="st" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="rgba(0,0,0,.2)" stroke-width="2"/></pattern></defs>`;
+ pos.forEach(([x,y,w,h],i)=>{const o=G.owner[i],X=x*cw+gap/2,Y=y*ch+gap/2,Ww=w*cw-gap,Hh=h*ch-gap,t=txt(o);
+  s+=`<rect x="${X+2}" y="${Y+3}" width="${Ww}" height="${Hh}" rx="4" fill="rgba(0,0,0,.35)"/><rect x="${X}" y="${Y}" width="${Ww}" height="${Hh}" rx="4" fill="${col(o)}"/>${o&&G.rivals[o-1].war?`<rect x="${X}" y="${Y}" width="${Ww}" height="${Hh}" rx="4" fill="url(#st)"/>`:''}<rect x="${X}" y="${Y}" width="${Ww}" height="3" rx="2" fill="rgba(255,255,255,.25)"/>
+  <text x="${X+7}" y="${Y+17}" font-family="Work Sans" font-weight="700" font-size="10.5" fill="${t}">${c.hoods[i][0]}</text>
+  <text x="${X+7}" y="${Y+30}" font-family="Work Sans" font-size="9" fill="${t}" opacity=".8">${o===0?'yours':o===null?'nobody’s':G.rivals[o-1].name}</text>
+  <text x="${X+7}" y="${Y+43}" font-family="IBM Plex Mono" font-size="8" fill="${t}" opacity=".7">${PERKS[c.hoods[i][1]].n}</text>`});
+ $('map').innerHTML=s+'</svg>';
+}
+function pRackets(){
+ const free=crewN()-crewUsed();
+ return `<div class="items">${RK.map(r=>{
+  const l=G.rk[r.id]||0,c=C(),lockY=r.year&&G.year<r.year,noCity=r.tag&&c[r.tag]===0,lockR=r.resp&&G.respect<r.resp;
+  const cost=l?r.cost*(l+1):r.cost,need=l?0:r.crew,pm=perkMul(r.id);
+  const why=lockY?`Not until ${r.year}`:noCity?`Nothing like that in ${c.name}`:lockR?`Needs ${r.resp} respect`:'';
+  return `<div class="item ${l?'own':''}"><div class="row"><h3>${r.name}</h3>${l?`<span class="tag">Level ${l}</span>`:''}</div>
+  <div class="small dim">${r.d}</div>
+  <div class="row"><span class="dim">Take / half</span><span class="mono">${money(rkIncome(r,Math.max(1,l)))}${l?'':' at L1'}</span></div>
+  <div class="row"><span class="dim">Heat</span><span class="mono">+${r.heat*Math.max(1,l)}${r.fed?` · fed +${r.fed*Math.max(1,l)}`:''}</span></div>
+  <div class="row"><span class="dim">Crew</span><span class="mono">${r.crew}</span></div>
+  ${pm>1?`<div class="small" style="color:var(--gold)">Turf bonus +${Math.round((pm-1)*100)}%</div>`:''}
+  <div class="btns">${why?`<span class="small dim">${why}</span>`:l<3?`<button data-act="rk" data-id="${r.id}" ${cash()<cost||free<need||!G.ap?'disabled':''}>${l?'Expand':'Start it'} · ${money(cost)}</button>${!G.ap?'<span class="small dim">No moves left</span>':cash()<cost?`<span class="small dim">Short ${money(cost-cash())}</span>`:free<need?`<span class="small dim">Needs ${need} free crew (${free} free)</span>`:''}`:'<span class="small dim">Maxed out</span>'}
+  ${l?`<button class="sm" data-act="rkclose" data-id="${r.id}">Shut down</button>`:''}</div></div>`}).join('')}</div>`;
+}
+function pFronts(){
+ if(hasM('nofronts'))return `<div class="card"><h3>No fronts this time</h3><p class="dim" style="margin:6px 0 0">This week's rules: you can't buy legit businesses, so nothing gets washed. Every dollar you make stays dirty, and the IRS notices once you're sitting on more than $60,000.</p></div>`;
+ return `<p class="small dim">Fronts are paid with clean money (your first Laundromat can be bought with dirty cash at a markup). Each one washes dirty cash every half-year (you lose ${Math.round(G.washFee*100)}% to the process) and earns a little honest income. They always leave enough dirty cash for next payroll.</p><div class="items">${FR.map(f=>{
+  const own=G.fr[f.id],lock=f.year&&G.year<f.year,dirtyOk=f.id===DIRTY_FRONT.id&&!Object.keys(G.fr).length;
+  return `<div class="item ${own?'own':''}"><h3>${f.name}</h3>
+  <div class="row"><span class="dim">Washes / half</span><span class="mono">${money(f.cap)}</span></div>
+  <div class="row"><span class="dim">Honest income</span><span class="mono">${money(f.inc)}</span></div>
+  ${f.note?`<div class="small dim">${f.note}</div>`:''}
+  <div class="btns">${own?'<span class="tag">Yours</span>':lock?`<span class="small dim">Not until ${f.year}</span>`:`<button data-act="fr" data-id="${f.id}" ${G.clean<f.cost||!G.ap?'disabled':''}>Buy · ${money(f.cost)}</button>${G.clean<f.cost?`<span class="small dim">Short ${money(f.cost-G.clean)} clean</span>`:''}${dirtyOk?`<button data-act="frdirty" data-id="${f.id}" ${G.dirty<DIRTY_FRONT.cost||!G.ap?'disabled':''}>Lean on the owner · ${money(DIRTY_FRONT.cost)} dirty</button><span class="small dim">Your first front only. Pays cash at a markup, heat +${DIRTY_FRONT.heat}.${G.dirty<DIRTY_FRONT.cost?` Short ${money(DIRTY_FRONT.cost-G.dirty)} dirty.`:''}</span>`:''}`}</div></div>`}).join('')}</div>`;
+}
+function pCrew(){
+ const u=ubM(),k=consM(),cap=crewCap(),rats=G.men.some(m=>m.rat);
+ const off=(m,role,d)=>`<div class="item ${m?'own':''}"><h3>${role}</h3>${m?`<div><b>${esc(m.name)}</b>, ${m.age}</div><div class="small dim">${TRAITS[m.trait].n} · loyalty ${m.loyal}</div>`:`<div class="small dim">Nobody. ${d}</div>`}${role==='Underboss'&&m&&m.loyal<40?'<div class="small bad">Not loyal enough to give you an extra move.</div>':''}${role==='Underboss'&&m&&m.loyal<25?'<div class="small bad">He looks at your chair like he’s measuring it.</div>':''}</div>`;
+ return `<div class="items" style="margin-bottom:14px">
+  ${off(u,'Underboss','Promote someone. A loyal underboss gives you a 4th move every half-year and runs things if you go away.')}
+  ${off(k,'Consigliere','Promote someone. Cheaper sit-downs, better alliance and bribe odds, better trials.')}
+  <div class="item"><h3>Recruit</h3><div class="small dim">${money(recCost())} each, up to 3 per move. Cap ${cap} (grows with turf). Payroll $350 a man.</div><div class="btns">${[1,2,3].map(n=>`<button data-act="recruit" data-n="${n}" ${!G.ap||cash()<recCost()*n||crewN()+n>cap?'disabled':''}>+${n}</button>`).join('')}</div></div>
+  <div class="item ${rats&&k?'warn':''}"><h3>Vet the crew</h3><div class="small dim">Quiet questions and a few tails. Good odds of catching anyone talking to the feds. Fed file -6.</div>${rats&&k?`<div class="small bad">${esc(k.name)} thinks someone's talking.</div>`:''}<div class="btns"><button data-act="vet" ${!G.ap||cash()<2000?'disabled':''}>Vet · $2,000</button></div></div>
+ </div>
+ <div class="card"><div class="scroll"><table><tr><th>Name</th><th>Age</th><th>Trait</th><th>Loyalty</th><th></th></tr>${G.men.map(m=>`<tr><td>${esc(m.name)}${m.id===G.ub?' <span class="tag gold">Underboss</span>':m.id===G.cons?' <span class="tag gold">Consigliere</span>':''}${m.made?' <span class="tag">Made</span>':''}${Object.entries(G.caps).filter(([h,id])=>id===m.id).map(([h])=>` <span class="tag gold">Captain · ${C().hoods[h][0]}</span>`).join('')}</td><td>${m.age}</td><td title="${TRAITS[m.trait].d}">${TRAITS[m.trait].n}<div class="small dim">${TRAITS[m.trait].d}</div></td><td style="white-space:nowrap"><span class="loy ${m.loyal<35?'low':''}"><b style="width:${m.loyal}%"></b></span>${m.loyal}</td>
+  <td style="white-space:nowrap">${m.made?'':`<button class="sm" data-act="make" data-id="${m.id}" ${m.loyal<60||madeN()>=madeCap()||!G.ap||cash()<2000*infl()?'disabled':''} title="Needs loyalty 60. Uses a move.">Make him · ${money(2000*infl())}</button> `}<button class="sm" data-act="envelope" data-id="${m.id}" ${cash()<1000?'disabled':''} title="+15 loyalty, no move">Envelope $1k</button> ${m.id!==G.ub?`<button class="sm" data-act="mkub" data-id="${m.id}">Underboss</button>`:''} ${m.id!==G.cons?`<button class="sm" data-act="mkcons" data-id="${m.id}">Consigliere</button>`:''} <button class="sm" data-act="cut" data-id="${m.id}">Cut loose</button></td></tr>`).join('')||'<tr><td colspan="5" class="dim">Nobody left.</td></tr>'}</table></div><p class="small dim" style="margin:8px 0 0">Envelopes and promotions don't use a move. Men under 35 loyalty may walk or start talking. Made men: ${madeN()} of ${madeCap()} allowed (grows with respect). Made men fight harder, rarely talk, and can captain a neighborhood.</p></div>
+ ${G.jailed.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">Doing time</h3>${G.jailed.map(j=>`<div class="row" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(j.name)} <span class="small dim">loyalty ${j.loyal}</span></span><span class="mono small">${Math.ceil(j.out/2)} yr</span></div>`).join('')}<p class="small dim" style="margin:8px 0 0">They come back to the crew when they're out, unless they make a deal first. Loyal men keep quiet.</p></div>`:''}`;
+}
+function pJobs(){
+ return `<p class="small dim">New jobs turn up every half-year. Your best available guys go (wheelmen and muscle first; your officers stay home). Each job is one move.</p><div class="items">${G.jobs.map(id=>{const j=JOBS.find(x=>x.id===id),t=jobTeam(j),ok=t.length>=j.need,o=jobOdds(j,t),pay=j.pay*infl();
+  return `<div class="item"><h3>${j.name}</h3><div class="small dim">${j.d}</div>
+  <div class="row"><span class="dim">Score</span><span class="mono">~${money(pay)}</span></div>
+  <div class="row"><span class="dim">Odds</span><span class="mono">${ok?pct(o):'—'}</span></div>
+  <div class="row"><span class="dim">Heat</span><span class="mono">+${j.heat}${j.fed?` · fed +${j.fed}`:''}${j.war?' · starts a war':''}</span></div>
+  <div class="small">${ok?`Crew: ${t.map(m=>esc(m.name.split(' ')[0])+(m.trait==='driver'?' (wheel)':m.trait==='muscle'?' (muscle)':'')).join(', ')}`:`<span class="bad">Needs ${j.need} men who aren't officers.</span>`}</div>
+  <div class="btns"><button data-act="job" data-id="${j.id}" ${!ok||!G.ap?'disabled':''}>Send the crew</button></div></div>`}).join('')||'<p class="dim">No work this half. Check back next turn.</p>'}</div>`;
+}
+function pTurf(){
+ const c=C(),P=power();
+ const hoods=c.hoods.map(([h,pk],i)=>{const o=G.owner[i],pe=PERKS[pk];
+  if(o===0){const cp=G.men.find(m=>m.id===G.caps[i]),made=G.men.filter(m=>m.made&&m.id!==G.ub&&m.id!==G.cons&&(!Object.values(G.caps).includes(m.id)||m.id===G.caps[i]));
+   return `<div class="item own"><div class="row"><h3>${h}</h3><span class="tag">Yours</span></div><div class="small" style="color:var(--gold)">${pe.n}: ${pe.d}</div>
+   <label class="small dim">Captain <select data-cap="${i}" style="font:15px 'Work Sans';min-height:40px;width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px"><option value="">${made.length?'Nobody':'No made men free'}</option>${made.map(m=>`<option value="${m.id}" ${cp&&cp.id===m.id?'selected':''}>${esc(m.name)} · loyalty ${m.loyal}</option>`).join('')}</select></label>
+   ${cp?`<div class="small">Holds the block harder, +5% to every racket.${cp.loyal<30?' <span class="bad">He\u2019s been keeping more than his cut.</span>':''}</div>`:''}</div>`}
+  const r=o===null?null:G.rivals[o-1],ally=G.rivals.some((x,j)=>x.alive&&x.ally&&j!==o-1);
+  const ch=o===null?cl(.6+P/40,0,.95):cl(P/(P+r.str)+.05+(ally?.15:0),.1,.9);
+  return `<div class="item"><h3>${h}</h3><div class="small" style="color:var(--gold)">${pe.n}: ${pe.d}</div><div class="small dim">${o===null?'Nobody runs it yet.':`Held by ${r.name}.${r.ally?' Your ally.':' Taking it means war.'}`}</div>
+  <div class="row"><span class="dim">Odds</span><span class="mono">${pct(ch)}</span></div>
+  <div class="btns">${G.prison?'<span class="small dim">Not from a cell</span>':r&&r.ally?'<span class="small dim">Allied</span>':`<button data-act="take" data-i="${i}" ${!G.ap||crewN()<3||(o===null&&cash()<2500)?'disabled':''}>${o===null?'Move in · $2,500':'Muscle in'}</button>`}</div></div>`}).join('');
+ const rv=G.rivals.map((r,i)=>{if(!r.alive)return `<div class="item"><h3 class="dim">${r.name}</h3><div class="small dim">Finished.</div></div>`;
+  const P2=PERS[r.pers],k=consM(),pc=Math.round((4000+r.str*400)*P2.cost*(k?.6:1)),ao=cl(P2.ally+(k?.15:0)+G.respect/200,.05,.9);
+  return `<div class="item ${r.war?'warn':r.ally?'own':''}"><div class="row"><h3>${r.name}</h3><span class="tag ${r.war?'hot':''}">${r.war?'At war':r.ally?'Allied':'Uneasy peace'}</span></div>
+  <div>Boss: <b>${r.boss}</b> · ${r.str} men</div><div class="small dim"><b>${P2.n}.</b> ${P2.d}</div>
+  <div class="btns">${r.war?`<button data-act="peace" data-i="${i}" ${!G.ap||cash()<pc?'disabled':''}>Sit-down · ${money(pc)}</button>`:r.ally?`<button data-act="split" data-i="${i}" ${!G.ap||cash()<splitCost()?'disabled':''}>Quiet split · ${money(splitCost())}</button><span class="small dim">Ends the alliance. Back to an uneasy peace, no war.</span>`:`<button data-act="ally" data-i="${i}" ${!G.ap||cash()<5000?'disabled':''}>Propose alliance · $5,000 · ${pct(ao)}</button>`}</div></div>`}).join('');
+ const left=CITIES.filter(x=>x.id!==G.city&&!G.cityDone.includes(x.id));
+ const top=(turf()===8?`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h2 style="margin-bottom:8px">${c.name} is yours</h2><p class="dim" style="margin:0 0 10px">Nobody runs a dice game here without your say. ${left.length?`You can leave a made man in charge to send tribute and take the family to a new city. You'll start there with one block, and your rackets here turn into tribute.`:'There are no cities left to take.'}</p>${left.length?`<button class="primary" data-act="movepick" ${G.prison||G.trial?'disabled':''}>Move on to a new city</button>`:''}</div>`:'')
+  +(G.empire.length?`<h3 style="margin-bottom:10px">Your other cities</h3><div class="items" style="margin-bottom:18px">${G.empire.map((e,j)=>`<div class="item ${e.loyal<30?'warn':'own'}"><h3>${e.city}</h3><div>Run by <b>${esc(e.boss)}</b> · loyalty ${e.loyal}</div><div class="row"><span class="dim">Tribute / half</span><span class="mono">${money(e.tribute)}</span></div>${e.loyal<30?'<div class="small bad">Talking about going his own way.</div>':''}<div class="btns"><button class="sm" data-act="gift" data-i="${j}" ${cash()<2500?'disabled':''}>Send a gift · $2,500</button></div></div>`).join('')}</div>`:'');
+ return top+`<h3 style="margin-bottom:10px">The other families</h3><div class="items" style="margin-bottom:18px">${rv}</div><h3 style="margin-bottom:10px">The neighborhoods</h3><div class="items">${hoods}</div>`;
+}
+function pLaw(){
+ const k=consM(),dc=Math.round(3000*infl()*cc()),ac=Math.round(25000*infl()*cc()),dOdds=cl(.7+(k?.1:0)+(G.exCop?.15:0),0,.95),aOdds=cl(.4+(k?.15:0),0,.8);
+ let parole='';
+ if(G.prison){const served=G.prison.total-G.prison.left,okP=served>=G.prison.total/3,pc=Math.round(20000*infl());
+  parole=`<div class="item warn"><h3>Grease the parole board</h3><div class="small dim">Once you've served a third of your sentence, an envelope might get you home early. ${pct(.5+(k?.1:0))} odds.</div><div class="btns">${okP?`<button data-act="parole" ${!G.ap||cash()<pc?'disabled':''}>Try it · ${money(pc)}</button>`:`<span class="small dim">Eligible after ${Math.ceil((G.prison.total/3-served)/2)} more year(s)</span>`}</div></div>`}
+ return `<div class="items" style="margin-bottom:14px">${parole}${polCard()}
+ <div class="item ${G.det.bought?'own':''}"><h3>${G.det.name}</h3><div class="small dim">Local detective. His attention is your heat. On your payroll he cools things off and tips you before raids.</div>
+  ${G.det.bought?`<div class="row"><span class="dim">Per half-year</span><span class="mono">${money(detCost())}</span></div><div class="btns"><button data-act="detstop">Stop paying</button></div>`:hasM('honest')?'<div class="small bad">Honest Department: he won\u2019t take a dime.</div>':`<div class="row"><span class="dim">Odds he takes it</span><span class="mono">${pct(dOdds)}</span></div><div class="btns"><button data-act="detbuy" ${!G.ap||cash()<dc?'disabled':''}>Make the offer · ${money(dc)}</button></div><div class="small dim">If he refuses, heat +15.</div>`}</div>
+ <div class="item ${G.agent.bought?'own':''}"><h3>${G.agent.name}</h3><div class="small dim">The FBI. Expensive and dangerous to buy. On your payroll the federal file grows half as fast and indictments are half as likely, until someone at the Bureau notices.</div>
+  ${G.agent.bought?`<div class="row"><span class="dim">Per half-year</span><span class="mono">${money(agentCost())}</span></div><div class="btns"><button data-act="agstop">Stop paying</button></div>`:`<div class="row"><span class="dim">Odds</span><span class="mono">${pct(aOdds)}</span></div><div class="btns"><button data-act="agbuy" ${!G.ap||cash()<ac||G.respect<30?'disabled':''}>Make the offer · ${money(ac)}</button>${G.respect<30?'<span class="small dim">Needs 30 respect</span>':''}</div><div class="small dim">If refused, federal file +25.</div>`}</div>
+ </div>
+ <p class="small dim">Payoffs come out of dirty cash every half-year (lawyer from clean). ${C().name} makes them ${C().corr>1.2?'cheap':C().corr<1.1?'pricey':'fair'}. Changing them takes no move.</p>
+ <div class="items">${PAY.map(p=>`<div class="item ${G.pay[p.id]?'own':''}"><h3>${p.name}</h3><div class="small dim">${p.d}</div><div class="row"><span class="dim">Per half-year</span><span class="mono">${money(payCost(p))}</span></div><div class="btns"><button data-act="pay" data-id="${p.id}" ${p.id==='capt'&&hasM('honest')&&!G.pay.capt?'disabled title="Honest Department"':''}>${G.pay[p.id]?'Stop paying':'Put on the payroll'}</button></div></div>`).join('')}</div>`;
+}
+function polCard(){const P=G.pol,a=G.admin,dc=Math.round(5000*infl()),dd=Math.round(4000*infl());
+ return `<div class="item ${a&&a.kind==='reform'?'warn':a?'own':''}"><h3>City Hall</h3>
+ <div class="small">${a?(a.kind==='machine'?`Mayor ${a.name} is a friend. Payoffs 20% cheaper, heat -2 a half-year.`:`Reform mayor ${a.name} is cracking down. Heat +3 a half-year, more raids.`):'No one at City Hall owes you anything yet.'}</div>
+ <div class="small dim">Mayor's race, fall ${P.next}: <b>${P.machine}</b> (the machine, takes envelopes) vs <b>${P.reform}</b> (reformer).</div>
+ <div class="row"><span class="dim">Machine wins</span><span class="mono">${pct(polOdds())}</span></div>
+ <div class="btns"><button class="sm" data-act="campaign" ${!G.ap||cash()<dc||P.backing>=3?'disabled':''}>Fund ${P.machine.split(' ')[1]} · ${money(dc)}</button><button class="sm" data-act="dirt" ${!G.ap||cash()<dd||P.dirt?'disabled':''}>Dig up dirt on ${P.reform.split(' ')[1]} · ${money(dd)}</button></div>
+ <div class="small dim">${P.backing?`You've funded him ${P.backing} time${P.backing>1?'s':''}. If the reformer wins anyway, he'll remember who paid the other guy.`:'Each donation +10%. Digging dirt +15%, heat +5.'}</div></div>`}
+function pInside(){const gc=Math.round(2000*infl());
+ return `<p class="small dim">You're doing ${Math.ceil(G.prison.left/2)} more year(s). The outfit runs on what you can get out through visitors. ${G.jailed.length?`${G.jailed.length} of your guys are inside too, watching your back.`:''}</p><div class="items">
+ <div class="item"><h3>Recruit in the yard</h3><div class="small dim">A hard case with a short sentence. He reports to the crew when he gets out next month.</div><div class="btns"><button data-act="yard" ${!G.ap||crewN()>=crewCap()?'disabled':''}>Recruit</button></div></div>
+ <div class="item"><h3>Make connections</h3><div class="small dim">Out-of-town guys with suppliers and fences. Each one: +5% to every racket and +4% job odds, for good. (${G.conn}/3)</div><div class="btns"><button data-act="connect" ${!G.ap||G.conn>=3?'disabled':''}>Work the yard</button></div></div>
+ <div class="item ${G.cell?'own':''}"><h3>Run the cell block</h3><div class="small dim">Cigarettes, sports bets and contraband inside. ${money(1500*infl())} a half-year. If the guards catch it, you get more time.</div><div class="btns">${G.cell?'<span class="tag">Running</span>':`<button data-act="cell" ${!G.ap?'disabled':''}>Set it up</button>`}</div></div>
+ <div class="item ${G.guards?'own':''}"><h3>Pay off the guards</h3><div class="small dim">${money(gc)} a half-year. An extra move, phone privileges, and they look away from your cell block and look out for you in the yard.</div><div class="btns"><button data-act="guards">${G.guards?'Stop paying':'Start paying'}</button></div></div>
+ </div>`}
+function pMoves(){
+ return `<div class="items">
+ <div class="item"><h3>Lay low</h3><div class="small dim">Uses all remaining moves. Rackets run at half this turn; heat -18, fed file -10.</div><div class="btns"><button data-act="low" ${!G.ap||G.layLow||G.prison?'disabled':''}>Go quiet</button></div></div>
+ <div class="item"><h3>Throw a feast</h3><div class="small dim">Weddings, christenings, a turkey for every family on the block. Respect +6, every man's loyalty +8.</div><div class="btns"><button data-act="feast" ${!G.ap||cash()<3000?'disabled':''}>Throw it · $3,000</button></div></div>
+ <div class="item"><h3>Donate to the parish</h3><div class="small dim">A new roof for the church, from clean money. Heat -6, respect +3.</div><div class="btns"><button data-act="donate" ${!G.ap||G.clean<5000?'disabled':''}>Donate · $5,000 clean</button></div></div>
+ </div>`;
+}
+
+/* ---------- actions ---------- */
+function act(a,d){
+ if(G.over||G.trial)return;
+ rs('act|'+a+'|'+(d.id||d.i||d.n||'')+'|'+G.ap);
+ const c=C(),k=consM();
+ if(a==='rk'){const r=RK.find(x=>x.id===d.id),l=G.rk[r.id]||0,cost=l?r.cost*(l+1):r.cost;if(!spend(1))return;payOut(cost);G.rk[r.id]=l+1;
+  if(r.id==='narc'&&!l){G.respect-=8;log("You're in narcotics now. Some of the old-timers stop returning your calls.",'bad')}else log(l?`${r.name} expanded to level ${l+1}.`:`You open a ${r.name.toLowerCase()} operation.`,'good')}
+ if(a==='rkclose'){const r=RK.find(x=>x.id===d.id);delete G.rk[r.id];log(`You shut down the ${r.name.toLowerCase()}.`)}
+ if((a==='fr'||a==='frdirty')&&hasM('nofronts'))return;
+ if(a==='fr'){const f=FR.find(x=>x.id===d.id);if(!spend(1))return;G.clean-=f.cost;G.fr[f.id]=1;log(`You buy a ${f.name.toLowerCase()}. Legit as a collection plate.`,'good')}
+ if(a==='frdirty'){const f=FR.find(x=>x.id===DIRTY_FRONT.id);if(Object.keys(G.fr).length||G.dirty<DIRTY_FRONT.cost)return;if(!spend(1))return;G.dirty-=DIRTY_FRONT.cost;G.heat+=DIRTY_FRONT.heat;G.fr[f.id]=1;log(`You lean on the old man who owns the ${f.name.toLowerCase()} and pay him in a paper bag. He signs. The neighborhood notices.`,'good')}
+ if(a==='recruit'){const n=+d.n;if(cash()<recCost()*n)return;if(!spend(1))return;payOut(recCost()*n);const names=addMen(n);log(`${nm(names)} ${n>1?'kiss':'kisses'} the ring.`)}
+ if(a==='vet'){if(!spend(1))return;payOut(2000);G.fed-=6;const caught=G.men.filter(m=>m.rat&&R()<.7);
+  if(caught.length){caught.forEach(m=>removeMan(m.id));G.fed-=8*caught.length;log(`The vetting turns something up. ${nm(caught.map(m=>m.name))} ${caught.length>1?'were':'was'} talking to ${G.agent.name}. Moved away. Permanently.`,'bad')}else log('Your crew checks out. For now.')}
+ if(a==='envelope'){const m=G.men.find(x=>x.id===+d.id);if(!m||cash()<1000)return;payOut(1000);m.loyal+=15;if(m.rat&&R()<.3)m.rat=false}
+ if(a==='mkub'){const m=G.men.find(x=>x.id===+d.id);if(G.cons===m.id)G.cons=null;G.ub=m.id;m.loyal+=10;m.made=true;for(const h in G.caps)if(G.caps[h]===m.id)delete G.caps[h];log(`${m.name} is your new underboss.`,'good');G.ap=Math.min(G.ap,maxAP())}
+ if(a==='mkcons'){const m=G.men.find(x=>x.id===+d.id);if(G.ub===m.id)G.ub=null;G.cons=m.id;m.loyal+=10;m.made=true;for(const h in G.caps)if(G.caps[h]===m.id)delete G.caps[h];log(`${m.name} is your new consigliere.`,'good');G.ap=Math.min(G.ap,maxAP())}
+ if(a==='cut'){const m=G.men.find(x=>x.id===+d.id);removeMan(m.id);if(m.made){G.respect-=5;G.men.forEach(x=>x.loyal-=3)}G.men.forEach(x=>x.loyal-=2);if(m.loyal<40&&R()<.3){m.rat=true;G.fed+=8;log(`${m.name} leaves angry. Word is he went straight to ${G.agent.name}.`,'bad')}else log(`You cut ${m.name} loose.`)}
+ if(a==='take'){const i=+d.i,o=G.owner[i],P=power();if(!spend(1))return;
+  if(o===null){payOut(2500);if(R()<cl(.6+P/40,0,.95)){G.owner[i]=0;G.respect+=3;G.heat+=4;log(`${c.hoods[i][0]} is yours now. The shopkeepers learn your name.`,'good')}else{G.heat+=3;log(`Your guys get run out of ${c.hoods[i][0]}.`,'bad')}}
+  else{const r=G.rivals[o-1],ally=G.rivals.some((x,j)=>x.alive&&x.ally&&j!==o-1),ch=cl(P/(P+r.str)+.05+(ally?.15:0),.1,.9);r.war=true;G.heat+=8+tcount('hothead');G.fed+=2;
+   const lost=loseMen(ri(0,2)),ls=lost.length?` ${nm(lost)} didn't come back.`:'';
+   if(R()<ch){G.owner[i]=0;r.str=Math.max(0,r.str-ri(2,4));G.respect+=6;log(`You take ${c.hoods[i][0]} from ${r.name}.${ls} The papers call it "gangland trouble."`,'good');if(R()<.15)newBoss(r)}
+   else{r.str=Math.max(0,r.str-ri(0,2));G.respect-=3;log(`The move on ${c.hoods[i][0]} goes wrong.${ls} ${r.boss} is laughing.`,'bad')}
+   checkRival(o-1)}}
+ if(a==='peace'){const r=G.rivals[+d.i],cost=Math.round((4000+r.str*400)*PERS[r.pers].cost*(k?.6:1));if(!spend(1))return;payOut(cost);r.war=false;G.respect-=2;log(`A sit-down at a quiet restaurant${k?`, ${k.name.split(' ')[0]} doing the talking`:''}. You and ${r.boss} shake hands. The war is over.`)}
+ if(a==='split'){const r=G.rivals[+d.i];if(!r||!r.alive||!r.ally||cash()<splitCost())return;if(!spend(1))return;payOut(splitCost());r.ally=false;r.war=false;log(`You send ${r.boss} an envelope and your regards. The alliance is over, quietly. You and ${r.name} go back to minding your own business.`)}
+ if(a==='ally'){const r=G.rivals[+d.i],ao=cl(PERS[r.pers].ally+(k?.15:0)+G.respect/200,.05,.9);if(!spend(1))return;payOut(5000);
+  if(R()<ao){r.ally=true;r.war=false;log(`${r.boss} agrees: ${r.name} and ${G.fam} are partners now. Your moves on the other family get easier.`,'good')}else{G.respect-=2;log(`${r.boss} takes your gift and says he'll think about it. He won't.`,'bad')}}
+ if(a==='job'){const j=JOBS.find(x=>x.id===d.id);if(!spend(1))return;doJob(j)}
+ if(a==='low'){G.layLow=true;G.ap=0;log('You stay home, go to Mass, and let the phones ring.')}
+ if(a==='feast'){if(!spend(1))return;payOut(3000);G.respect+=6;G.men.forEach(m=>m.loyal+=8);log('The whole neighborhood eats on you. Nobody saw anything, ever.','good')}
+ if(a==='donate'){if(!spend(1))return;G.clean-=5000;G.heat-=6;G.respect+=3;log('The parish priest thanks you from the pulpit by name.','good')}
+ if(a==='pay'&&d.id==='capt'&&hasM('honest')&&!G.pay.capt)return;
+ if(a==='detbuy'&&hasM('honest'))return;
+ if(a==='pay'){G.pay[d.id]=!G.pay[d.id];const p=PAY.find(x=>x.id===d.id);log(G.pay[d.id]?`${p.name} goes on the payroll.`:`You stop paying the ${p.name.toLowerCase()}.`);
+  if(G.pay[d.id])once('pay',()=>modal(scene('cash','First envelope',"Everybody's got a price",[`The envelope is thick and the handshake is short. From now on, every half-year, someone from ${esc(G.fam)} makes a stop.`,'It costs money every turn whether business is good or not. Stop paying and people remember.'])))}
+ if(a==='detbuy'){if(!spend(1))return;payOut(Math.round(3000*infl()*cc()));if(R()<cl(.7+(k?.1:0)+(G.exCop?.15:0),0,.95)){G.det.bought=true;log(`${G.det.name} takes the envelope. You have a friend downtown.`,'good')}else{G.heat+=15;log(`${G.det.name} throws your money back across the table. Now he's angry.`,'bad')}}
+ if(a==='detstop'){G.det.bought=false;G.heat+=5;log(`You stop paying ${G.det.name}. He notices.`)}
+ if(a==='agbuy'){if(!spend(1))return;payOut(Math.round(25000*infl()*cc()));if(R()<cl(.4+(k?.15:0),0,.8)){G.agent.bought=true;log(`${G.agent.name} has a sick kid and a big mortgage. Now the agent has your money too.`,'good')}else{G.fed+=25;log(`${G.agent.name} reports the bribe. It goes in the file as "attempted corruption of a federal officer."`,'bad')}}
+ if(a==='agstop'){G.agent.bought=false;G.fed+=10;log(`You stop paying ${G.agent.name}. The agent suddenly remembers how to do the job.`)}
+ if(a==='make'){const m=G.men.find(x=>x.id===+d.id);if(!m||m.loyal<60||madeN()>=madeCap())return;if(!spend(1))return;payOut(Math.round(2000*infl()));m.made=true;m.loyal+=15;m.rat=false;log(`${m.name} gets made. A burned saint card, a pricked finger, and an oath.`,'good');
+  once('made',()=>modal(scene('chair','The ceremony',`${esc(m.name)} is a made man`,[`A back room, a table, a gun and a knife. ${esc(m.name.split(' ')[0])} holds a burning holy card and swears that if he betrays the family, he burns like the saint.`,'Made men fight harder and almost never talk to the feds. Only made men can captain a neighborhood, and how many you can make grows with respect. Cutting one loose now costs face.'])))}
+ if(a==='gift'){const e=G.empire[+d.i];if(!e||cash()<2500)return;payOut(2500);e.loyal=Math.min(100,e.loyal+15);log(`A gift goes to ${e.boss} in ${e.city}.`)}
+ if(a==='campaign'){if(!spend(1))return;payOut(Math.round(5000*infl()));G.pol.backing++;log(`An envelope goes to the ${G.pol.machine} campaign.`)}
+ if(a==='dirt'){if(!spend(1))return;payOut(Math.round(4000*infl()));G.pol.dirt=true;G.heat+=5;log(`Photos of ${G.pol.reform} with a woman who isn't his wife turn up at the newspaper.`,'bad')}
+ if(a==='yard'){if(!spend(1))return;const m=mkMan(45,70);m.trait=pick(['muscle','hothead','driver','quiet','muscle']);G.men.push(m);log(`${m.name} gets out of the joint and reports to the crew. You vouched for him in the yard.`,'good')}
+ if(a==='connect'){if(!spend(1))return;if(R()<.75){G.conn++;log(`You make a friend from out of town: ${pick(['a fence from Cleveland','a trucker boss from Kansas City','a bookie from Miami','a docks man from Baltimore','a pharmacist from Montreal'])}.`,'good')}else log('The yard talk goes nowhere this time.')}
+ if(a==='cell'){if(!spend(1))return;G.cell=true;log('Your cell block now runs on your cigarettes.','good')}
+ if(a==='guards'){G.guards=!G.guards;log(G.guards?'The guards on your tier go on the payroll.':'You stop paying the guards.');G.ap=Math.min(G.ap,maxAP())}
+ if(a==='movepick'){return movePick()}
+ if(a==='parole'){if(!spend(1))return;payOut(Math.round(20000*infl()));if(R()<.5+(k?.1:0)){release('The parole board finds you "fully rehabilitated."')}else log('The parole board takes the money and turns you down anyway.','bad')}
+ norm();render();save();
+}
+function doJob(j){
+ const t=jobTeam(j),o=jobOdds(j,t),names=t.map(m=>m.name.split(' ')[0]),lead=t[0];
+ G.jobs=G.jobs.filter(x=>x!==j.id);
+ const ok=R()<o,paras=[];let title;
+ if(j.war){const live=G.rivals.filter(r=>r.alive&&!r.ally);if(live.length){const r=pick(live);r.war=true;paras.push(`It was ${r.name}'s game. ${r.boss} will hear about it by morning.`)}}
+ if(ok){const take=Math.round(j.pay*infl()*(.8+R()*.4));G.dirty+=take;G.heat+=j.heat;G.fed+=j.fed;t.forEach(m=>m.loyal+=5);G.respect+=2;
+  title=`${money(take)} on the kitchen table`;paras.unshift(`${esc(nm(names))} go in. ${lead.trait==='driver'?`${esc(lead.name.split(' ')[0])} has the car rolling before the doors close.`:'Nobody panics. Nobody gets cute.'} By dawn the money is counted and split.`);
+  log(`Job done: ${j.name.toLowerCase()}. ${money(take)} for the family.`,'good')}
+ else{G.heat+=Math.round(j.heat*1.5);G.fed+=j.fed;title='It goes wrong';const f=[];
+  if(R()<.5&&t.length){const m=pick(t);if(!m.made&&m.loyal<40&&R()<.35){removeMan(m.id);G.fed+=15;f.push(`${esc(m.name)} gets pinched, and by the look on the lawyer's face, he's making a deal.`)}else{jail(m);f.push(`${esc(m.name)} gets pinched. He keeps his mouth shut and does his time.`)}}
+  else if(R()<.25&&t.length){const m=pick(t);removeMan(m.id);f.push(`${esc(m.name)} doesn't come home.`)}
+  else f.push('Everybody gets out. Nobody gets paid.');
+  paras.unshift(`${esc(nm(names))} go in. ${pick(['An alarm nobody knew about.','A guard who should have been off shift.','The inside man got cold feet.','A patrol car rolls by at the wrong moment.'])}`,...f);
+  log(`Job blown: ${j.name.toLowerCase()}.`,'bad')}
+ show(()=>modal(scene('car',j.name,title,paras)));
+}
+function turnSystems(c){
+ // jailed crew
+ G.jailed.forEach(j=>j.out--);
+ G.jailed.filter(j=>j.out<=0).forEach(j=>{G.jailed=G.jailed.filter(x=>x!==j);
+  if(j.made||j.loyal>=40||R()>.3){j.loyal+=10;delete j.out;G.men.push(j);log(`${j.name} is out of prison and back with the crew. He never said a word.`,'good')}
+  else{G.fed+=15;log(`${j.name} gets out early. Too early. He made a deal with ${G.agent.name}.`,'bad')}});
+ // captains
+ Object.entries(G.caps).forEach(([h,id])=>{const m=G.men.find(x=>x.id===id);if(!m||G.owner[h]!==0){delete G.caps[h];return}
+  if(m.loyal<25&&R()<.06){G.owner[h]=null;removeMan(m.id);const w=loseMen(ri(0,2));log(`${m.name} breaks away and takes ${c.hoods[h][0]} for himself${w.length?`, with ${nm(w)}`:''}. The block is up for grabs.`,'bad')}});
+ // other cities
+ G.empire.forEach(e=>{e.loyal-=1});
+ G.empire.filter(e=>e.loyal<25&&R()<.06).forEach(e=>{G.empire=G.empire.filter(x=>x!==e);G.respect-=5;log(`${e.boss} stops sending money from ${e.city}. He runs it for himself now.`,'bad')});
+ // prison life
+ if(G.prison){
+  if(G.cell&&R()<(G.guards?.03:.08)){G.cell=false;G.prison.left+=2;G.prison.total+=2;log('Guards toss your cell and find the whole operation. One more year on your sentence.','bad')}
+  if(R()<.15){const ev=ri(1,4);
+   if(ev===1){if(power()/20+R()>.8){G.respect+=3;log('A fight in the yard. When it is over, everybody knows who you are.','good')}else{G.respect-=3;log('A fight in the yard goes badly. The story gets out.','bad')}}
+   if(ev===2){if(G.conn>0){G.conn--;log('You get transferred to a different federal pen. One of your out-of-town friends stays behind.','bad')}else log('You get transferred to a different federal pen. Same food.')}
+   if(ev===3){G.heat-=5;log('A reporter interviews you through the glass. You talk about your mother and the church. Good press.','good')}
+   if(ev===4&&G.jailed.length){const j=pick(G.jailed);j.loyal+=10;log(`You share a tier with ${j.name}. He'd walk through a wall for you now.`,'good')}}}
+ // elections
+ if(G.half===1&&G.year===G.pol.next){const P=G.pol,win=R()<polOdds();
+  if(win){G.admin={kind:'machine',name:P.machine};log(`ELECTION: ${P.machine} wins the mayor's race. City Hall is friendly.`,'good')}
+  else{G.admin={kind:'reform',name:P.reform};if(P.backing){G.fed+=8;G.heat+=8;log(`ELECTION: Reformer ${P.reform} wins and names your outfit in his victory speech.`,'bad')}else log(`ELECTION: Reformer ${P.reform} wins. A crackdown is coming.`,'bad')}
+  G.year++;G.pol=newPol();G.year--;G.pol.next=Math.max(G.pol.next,G.year+4)}
+}
+function movePick(){
+ const left=CITIES.filter(x=>x.id!==G.city&&!G.cityDone.includes(x.id));
+ const cands=G.men.filter(m=>m.id!==G.ub&&m.id!==G.cons).sort((a,b)=>(b.made-a.made)||(b.loyal-a.loyal));
+ if(!cands.length){toast('You need someone besides your officers to leave in charge.');return}
+ const lb=cands[0],inc=Object.entries(G.rk).reduce((s2,[id,l])=>s2+rkIncome(RK.find(r=>r.id===id),l),0),tr=Math.max(Math.round(inc*.4),Math.round(4000*infl()));
+ modal(`<div class="scene">${art('car')}<div class="kicker">Leaving ${C().name}</div><h2 style="margin-bottom:10px">Where next?</h2>
+ <p><b>${esc(lb.name)}</b> stays behind to run ${C().name} and send about <b>${money(tr)}</b> a half-year in tribute. Your rackets here become his. Fronts, money, the rest of the crew and the federal file come with you. Keep him happy with gifts or he may stop paying.</p>
+ <div class="choices" style="margin:12px 0">${left.map(x=>`<button class="choice" data-moveto="${x.id}"><b>${x.name}</b><span class="small dim">${x.blurb}</span></button>`).join('')}</div>
+ <button data-close>Not yet</button></div>`);
+}
+function moveCity(id){rs('move|'+id);
+ const old=C(),cands=G.men.filter(m=>m.id!==G.ub&&m.id!==G.cons).sort((a,b)=>(b.made-a.made)||(b.loyal-a.loyal)),lb=cands[0];
+ const inc=Object.entries(G.rk).reduce((s2,[k,l])=>s2+rkIncome(RK.find(r=>r.id===k),l),0);
+ G.empire.push({city:old.name,id:old.id,boss:lb.name,loyal:Math.max(50,lb.loyal),tribute:Math.max(Math.round(inc*.4),Math.round(4000*infl()))});removeMan(lb.id);
+ G.cityDone.push(old.id);G.city=id;const city=C();
+ G.owner=[0,1,1,2,2,null,null,null].sort(()=>R()-.5);
+ G.rivals=city.rivals.map(([n,b,p])=>({name:n,boss:b,pers:p,str:ri(7,11),war:false,ally:false,alive:true}));
+ G.rk={};G.caps={};G.ownCity=false;G.heat=10;G.respect+=10;G.det={name:pick(DETS),bought:false};G.admin=null;G.pol=newPol();G.pay={lawyer:G.pay.lawyer};rollJobs();G.ap=maxAP();
+ log(`${G.fam} moves into ${city.name}, starting with ${hoodsOf(0)[0]}. ${lb.name} runs ${old.name} now.`,'good');
+ norm();save();render();
+ modal(scene('city',`${city.name} · ${G.half?'Fall':'Spring'} ${G.year}`,`New city, same family`,[`${esc(G.boss)} gets off the train with a suitcase and ${crewN()} men. ${city.blurb}`,`${city.rivals[0][1]} runs ${city.rivals[0][0]}. ${city.rivals[1][1]} runs ${city.rivals[1][0]}. Neither has heard of you. ${G.det.name} is about to.`,`Local payoffs don't travel. Your lawyer does.`],'Get to work'));
+}
+function newBoss(r){const old=r.boss,np=pick(Object.keys(PERS).filter(p=>p!==r.pers));r.boss=pick(FIRST)+' '+pick(LAST);r.pers=np;r.ally=false;log(`${old} is out at ${r.name}. The new boss, ${r.boss}, is ${PERS[np].n.toLowerCase()}.`,'bad')}
+function checkRival(i){const r=G.rivals[i];if(r.alive&&G.owner.every(o=>o!==i+1)){r.alive=false;r.war=false;r.ally=false;G.respect+=10;const n=Math.max(0,Math.min(crewCap()-crewN(),ri(1,3)));const names=addMen(n,30,55);log(`${r.name} has no blocks left. The family is finished.${n?` ${nm(names)} come over to you.`:''} ${r.boss} leaves town.`,'good');
+ show(()=>modal(scene('city','The end of a family',`${r.name} is gone`,[`Without a single block to collect from, ${r.boss}'s people stop showing up. The social club is for rent by the end of the month.`,`${n?`${esc(nm(names))} ask for work. `:''}Their name won't come up in ${C().name} again.`])))}}
+
+/* ---------- trial ---------- */
+function trialOdds(){const t=G.trial,k=consM();return cl(.5-(G.pay.judge?.25:0)-(G.pay.lawyer?.2:0)+(G.rico?.1:0)+t.fed/400-(k?(k.trait==='brains'?.15:.1):0)+t.mod,.05,.95)}
+const TACT=[
+ {id:'juror',n:'Reach a juror',d:()=>`${money(15000*infl())}. Usually works. Sometimes the juror talks.`,ok:()=>cash()>=15000*infl()},
+ {id:'witness',n:'Lean on the star witness',d:()=>'Two of your guys pay a visit. Heat +15.',ok:()=>crewN()>=2},
+ {id:'mistrial',n:'Have your lawyer move for a mistrial',d:()=>'Coin flip. Needs a lawyer on retainer.',ok:()=>!!G.pay.lawyer},
+ {id:'stand',n:'Take the stand yourself',d:()=>G.respect>=50?'Juries like a respected man.':'Risky without much respect.',ok:()=>true},
+ {id:'plea',n:'Take a plea deal',d:()=>'Guaranteed conviction, much shorter sentence.',ok:()=>true}
+];
+function renderTrial(){
+ const t=G.trial,o=trialOdds(),left=2-t.used.length;
+ modal(`<div class="scene">${art('court')}<div class="kicker">United States v. ${esc(G.boss)}</div><h2>Charged with ${t.charge}</h2>
+ <p>${G.agent.name} sits behind the prosecutor. ${G.pay.judge?'The judge owes you, and he knows it.':'The judge has never heard of you, which is a problem.'}</p>
+ <div class="row" style="display:flex;align-items:baseline;gap:12px;margin:8px 0"><span class="odds">${pct(o)}</span><span class="dim">chance of conviction</span></div>
+ ${t.notes.map(n=>`<p class="small">${n}</p>`).join('')}
+ <p class="small dim">${left?`Pick up to ${left} more move${left>1?'s':''}, then hear the verdict.`:'No more tricks. Time for the verdict.'}</p>
+ <div class="tactics">${TACT.map(x=>`<button data-trial="${x.id}" ${t.used.includes(x.id)||!left||!x.ok()?'disabled':''}><span><b>${x.n}</b><br><span class="small dim">${x.d()}</span></span></button>`).join('')}</div>
+ <button class="primary" data-verdict>Hear the verdict</button></div>`);
+}
+function trialMove(id){rs('trial|'+id);
+ const t=G.trial;if(t.used.includes(id)||t.used.length>=2)return;t.used.push(id);
+ if(id==='juror'){payOut(Math.round(15000*infl()));if(R()<.25){t.mod+=.15;t.notes.push('The juror you reached goes straight to the prosecutor.')}else{t.mod-=.2;t.notes.push("A juror's mortgage gets paid off in full.")}}
+ if(id==='witness'){t.mod-=.25;G.heat+=15;t.notes.push('The star witness suddenly can’t remember anything.')}
+ if(id==='mistrial'){if(R()<.5){t.mod-=.2;t.notes.push('The judge throws out the wiretap evidence.')}else t.notes.push('Motion denied.')}
+ if(id==='stand'){if(G.respect>=50){t.mod-=.15;t.notes.push('On the stand you are calm, polite and funny. Two jurors smile.')}else{t.mod+=.1;t.notes.push('Cross-examination goes badly. You lose your temper.')}}
+ if(id==='plea'){t.plea=true;return verdict()}
+ norm();save();renderTrial();
+}
+function verdict(){rs('verdict');
+ const t=G.trial,guilty=t.plea||R()<trialOdds();G.trial=null;
+ if(!guilty){G.fed=Math.round(G.fed*.3);G.heat=Math.round(G.heat*.6);G.respect+=10;payOut(Math.round(8000*infl()));
+  log('Not guilty. You walk out of the courthouse waving to the cameras.','good');norm();save();render();
+  modal(scene('court','The verdict','Not guilty',[`The foreman reads it twice because the judge asks him to. ${G.agent.name} leaves without talking to reporters.`,'Lawyers and favors cost you '+money(8000*infl())+'. Worth every penny.']));return}
+ let yrs=Math.max(1,Math.round(ri(4,10)*(G.rico?1.6:1)*(1+G.convictions*.5)*(t.plea?.4:1)*(hasM('judge')?2:1)));
+ G.convictions++;
+ if(yrs>=25||G.age+yrs>=80){norm();return end('convicted',`Convicted on ${t.charge} charges and sentenced to ${yrs} years. ${yrs>=25?'Effectively life.':'He will not outlive it.'}`,yrs)}
+ G.prison={left:yrs*2,total:yrs*2};G.fed=Math.round(G.fed*.3);G.heat=Math.round(G.heat*.5);G.layLow=false;G.ap=Math.min(G.ap,maxAP());
+ const u=ubM();log(`Guilty. ${esc(G.boss)} gets ${yrs} years.${u?` ${u.name} runs the street.`:''}`,'bad');norm();save();render();
+ modal(scene('bars','Sentenced',`${yrs} years`,[`${t.plea?'You took the deal.':'Guilty on all counts.'} The marshals let you hug your lawyer and that's it.`,
+  u?`${esc(u.name)} will run things on the outside. You'll get one or two messages out a turn through visitors. He keeps a bigger cut than he should, and the longer you're gone, the more he likes the chair.`:"You have no underboss. Messages go out through a cousin who visits once a month. One move a turn. Promote someone, fast.",
+  'Rackets take a 25% haircut while you’re inside. Heat and the federal file cool off faster.']));
+}
+function release(why){G.prison=null;G.cell=false;G.guards=false;G.ap=maxAP();log(`${esc(G.boss)} is out. ${why}`,'good');show(()=>modal(scene('city','Released',`${esc(G.boss)} comes home`,[why,`There’s a car waiting outside the gate${ubM()?` and ${esc(ubM().name)} is in the back seat, smiling a little too wide`:''}. ${G.age} years old. The city looks smaller.`])))}
+
+/* ---------- end of turn ---------- */
+function endTurn(){
+ if(G.over||G.trial)return;
+ rs('econ');
+ const c=C(),lines=[];let gross=0,heatGain=0,fedGain=0;
+ Object.entries(G.rk).forEach(([id,l])=>{const r=RK.find(x=>x.id===id);gross+=rkIncome(r,l)*(.85+R()*.3)*(G.layLow?.5:1);heatGain+=r.heat*l*(G.layLow?.4:1);fedGain+=(r.fed||0)*l*(G.layLow?.4:1)});
+ const used=crewUsed();if(used>crewN()&&used){gross*=Math.max(.3,crewN()/used);log('Not enough men to work every racket. Some of the take goes uncollected.','bad')}
+ if(G.prison){const u=ubM();if(!(u&&u.trait==='brains'))gross*=.75}
+ G.dirty+=gross;lines.push(['Racket take',gross]);
+ const honest=Object.keys(G.fr).reduce((s,id)=>s+FR.find(f=>f.id===id).inc,0);G.clean+=honest;if(honest)lines.push(['Honest income (clean)',honest]);
+ const trib=G.empire.reduce((s2,e)=>s2+e.tribute,0);if(trib){G.dirty+=trib;lines.push(['Tribute from '+G.empire.map(e=>e.city).join(', '),trib])}
+ if(G.prison&&G.cell){const cb=Math.round(1500*infl());G.dirty+=cb;lines.push(['Cell block racket',cb])}
+ const pay=crewN()*350,po=upkeep()-pay,law=G.pay.lawyer?payCost(PAY[4]):0;
+ G.dirty-=pay+po;G.clean-=law;lines.push(['Crew payroll',-pay]);if(po)lines.push(['Payoffs & friends',-po]);if(law)lines.push(['Lawyer (clean)',-law]);
+ if(G.dirty<0&&G.clean>0){const cov=Math.min(G.clean,-G.dirty);G.clean-=cov;G.dirty+=cov;lines.push(['Payroll covered from clean',-cov])}
+ const wash=Math.min(washCap(),Math.max(0,G.dirty-upkeep()));if(wash>0){G.dirty-=wash;G.clean+=wash*(1-G.washFee);lines.push(['Washed through fronts',-wash],['  …comes back clean',wash*(1-G.washFee)])}
+ const paid=G.dirty>=0;
+ if(!paid){const quit=loseMen(Math.min(Math.max(0,crewN()-1),ri(1,3)));G.men.forEach(m=>m.loyal-=12);G.respect-=8;G.dirty=0;G.fed+=5;lines.push(['MISSED PAYROLL: every man -12 loyalty',null]);log(`You can't make payroll, dirty or clean. ${quit.length?nm(quit)+(quit.length===1?' walks':' walk'):'Nobody walks yet'}, and the rest grumble.`,'bad')}
+ if(G.clean<0){G.pay.lawyer=false;G.clean=0;log('Your lawyer stops taking your calls. Retainer bounced.','bad')}
+ // heat & fed
+ heatGain=heatGain*c.police*G.heatMul+tcount('hothead')*.5+(G.admin&&G.admin.kind==='reform'?3:0);
+ const cool=4+(G.pay.beat?2:0)+(G.pay.capt?4:0)+(G.pay.pol?3:0)+(G.layLow?18:0)+(G.det.bought?5:0)+perkCount('hall')*2+(G.prison?6:0)+(G.admin&&G.admin.kind==='machine'?2:0);
+ if(G.dirty>60000){heatGain+=3;log('Too much cash in shoeboxes. The IRS notices people who live like you.','bad')}
+ G.heat+=heatGain-cool;
+ const rats=G.men.filter(m=>m.rat).length;
+ G.fed+=(fedGain*.7*(G.rico?1.3:1)*(G.agent.bought?.5:1)+G.heat/70)*(hasM('hardline')?1.5:1)-(G.layLow?10:2.5)-tcount('quiet')*.5-(G.prison?4:0)+rats*4;
+ G.respect+=turf()*.4+(gross>20000?1:0)-.5-(G.prison?1.5:0);
+ // loyalty
+ const oldP=perkCount('old');
+ G.men.forEach(m=>{m.loyal+=(paid?1:0)+oldP*2+(m.trait==='drinker'?-2:0)+(m.id===G.ub||m.id===G.cons||Object.values(G.caps).includes(m.id)?1:0)+(m.made?.5:0)-(G.prison&&m.id===G.ub?3:0)-(G.respect<20?1:0);
+  if(!m.rat&&m.loyal<30&&R()<(m.trait==='drinker'?.08:.04)*(m.made?.3:1)*(hasM('rats')?2:1)*(hasM('oath')?.5:1))m.rat=true});
+ G.men.filter(m=>m.loyal<15&&m.id!==G.ub&&R()<.08).forEach(m=>{removeMan(m.id);log(`${m.name} stops showing up. Last seen at the bus station.`,'bad')});
+ norm();
+ // historical events
+ rs('events');EVENTS.forEach(e=>{if(e.y===G.year&&(e.h||0)===G.half&&(!e.city||e.city===G.city)){e.f(G);log('HEADLINE: '+e.t,'bad')}});
+ // raid
+ rs('raid');
+ const raidCh=G.prison?0:G.heat/260*(G.pay.capt?.35:G.pay.beat?.7:1)*(G.det.bought?.5:1)*(G.admin&&G.admin.kind==='reform'?1.3:1);
+ if(Object.keys(G.rk).length&&R()<raidCh){const k=pick(Object.keys(G.rk)),r=RK.find(x=>x.id===k),tip=G.det.bought&&R()<.5;
+  const lost=Math.round(G.dirty*(tip?.08:.2));const arr=jailMen(tip?0:Math.min(Math.max(0,crewN()-1),ri(1,2)));
+  G.rk[k]--;if(!G.rk[k])delete G.rk[k];G.dirty-=lost;G.heat-=10;G.fed+=4;
+  log(`RAID. Cops hit your ${r.name.toLowerCase()}. ${money(lost)} seized${arr.length?`, ${nm(arr)} booked`:''}.${tip?` ${G.det.name} called ten minutes before.`:''}`,'bad');lines.push(['Seized in raid',-lost]);
+  once('raid',()=>modal(scene('raid','The first raid','They kicked the door in',[`${G.det.name}'s squad came through the back at four in the morning. Your ${r.name.toLowerCase()} is shut, ${money(lost)} is in an evidence locker${arr.length?`, and ${esc(nm(arr))} spent the night in a cell`:''}.`,'Raids get likelier as heat climbs. Beat cops, a captain, or the detective himself on your payroll keep the doors on their hinges.'])))}
+ // rivals
+ rs('rivals');
+ const drivers=tcount('driver');
+ G.rivals.forEach((r,i)=>{if(!r.alive||G.over)return;const P=PERS[r.pers];r.str+=ri(0,2)*(hasM('boom')?2:1);
+  const free=G.owner.map((o,j)=>o===null?j:-1).filter(j=>j>=0);
+  if(free.length&&R()<P.grab){const j=pick(free);G.owner[j]=i+1;log(`${r.name} moves into ${c.hoods[j][0]}.`)}
+  if(r.ally){if(R()<P.betray*.4){r.ally=false;r.war=true;log(`${r.boss} breaks the alliance. ${r.name} is coming for you.`,'bad')}else return}
+  if(r.pers==='old'&&G.rk.narc&&!r.war&&R()<.2){r.war=true;log(`${r.boss} won't share a city with a narcotics man. ${r.name} declares war.`,'bad')}
+  const mine=G.owner.map((o,j)=>o===0?j:-1).filter(j=>j>=0);
+  const aggr=(r.war?.35:.08+(G.respect<20?.08:0))*P.aggr*(r.pers==='paranoid'&&turf()>=4?1.4:1)*(G.prison?1.5:1);
+  const allyHelp=G.rivals.some(x=>x.alive&&x.ally)?1.15:1;
+  if(mine.length>1&&R()<aggr){const j=pick(mine);r.war=true;
+   if(r.str*R()>power()*R()*1.15*allyHelp*(G.caps[j]!==undefined?1.4:1)){delete G.caps[j];G.owner[j]=i+1;G.respect-=5;const l=loseMen(ri(0,1));log(`${r.name} takes ${c.hoods[j][0]} from you.${l.length?` ${nm(l)} went down with it.`:''}`,'bad')}
+   else{r.str=Math.max(0,r.str-ri(1,2));G.respect+=2;log(`${r.name} makes a play for ${c.hoods[j][0]}. Your guys hold the line.`,'good')}}
+  if(r.war&&R()<.05*(P.hit||1)*(G.prison?(G.guards?.3:1)*(G.jailed.length?.7:1):1)){const die=cl(.3-crewN()/50-drivers*.04,.03,.3);
+   if(G.turns>=10&&R()<die)return end('killed',G.prison?`Killed in the prison yard. ${r.name} is suspected.`:`Shot leaving a restaurant. ${r.name} is suspected.`);
+   log(G.prison?`Someone from ${r.name} comes at you in the prison laundry. A friendly guard looks the other way just long enough for you to get clear.`:`Someone from ${r.name} takes a shot at you outside the barber shop.${drivers?' Your wheelman saw it coming.':''}`,'bad');G.respect+=2}
+  if(r.war&&R()<.25*P.peace){r.war=false;log(`${r.boss} sends word through a priest: ${r.name} wants peace. The shooting stops.`)}
+  if(R()<.02)newBoss(r);
+  checkRival(i)});
+ if(G.over)return;
+ rs('systems');turnSystems(c);
+ // bought agent exposed
+ if(G.agent.bought&&R()<.04){const old=G.agent.name;G.agent={name:pick(AGENTS.filter(a=>a!==old)),bought:false};G.fed+=30;log(`${old} is arrested by the Bureau's own internal affairs. The new agent, ${G.agent.name}, reads your file on the first day.`,'bad')}
+ if(!G.det.bought&&R()<.03){const old=G.det.name;G.det.name=pick(DETS.filter(x=>x!==old));log(`${old} gets transferred. ${G.det.name} takes over the precinct.`)}
+ // underboss ambition
+ const u=ubM();
+ if(u&&u.loyal<30&&!G.ubWarn){G.ubWarn=1;log(`${u.name} has been grumbling about his cut. An envelope might help.`,'bad')}if(u&&u.loyal>=40)G.ubWarn=0;
+ if(u&&u.loyal<(G.prison?30:15)&&R()<(G.prison?.1:.08)){
+  if(G.prison||R()<.5-G.respect/200){norm();return end('overthrown',G.prison?`Pushed out from inside. ${u.name} stopped passing messages and started giving orders.`:`Taken out by ${u.name}, the underboss who wanted the chair.`)}
+  removeMan(u.id);G.respect+=5;log(`${u.name} made a move on you. It failed. Nobody asks where he went.`,'bad')}
+ // indictment
+ rs('law');
+ if(!G.prison){const ind=Math.max(0,G.fed-55)/200*(G.rico?1.3:1)*(G.agent.bought?.5:1);
+  if(R()<ind){G.trial={charge:G.rico?'racketeering':pick(['tax evasion','conspiracy','bribery']),fed:G.fed,mod:0,used:[],notes:[],plea:false};log(`INDICTED. ${G.agent.name} gets a federal grand jury to charge ${esc(G.boss)} with ${G.trial.charge}.`,'bad')}}
+ // time
+ rs('time');
+ if(G.half){G.year++;G.age++;G.men.forEach(m=>m.age++)}G.half^=1;G.turns++;G.bossTurns++;
+ if(G.prison&&!G.trial){G.prison.left--;if(G.prison.left<=0)release('Sentence served, every day of it.')}
+ const dieCh=G.age<45?0:G.age<60?.002:(G.age-58)*.004;
+ if(R()<dieCh){norm();return end('natural',G.prison?`Died in a prison hospital bed at ${G.age}.`:`Died of a heart attack at ${G.age}, at home.`)}
+ if(G.year>=2000){norm();return end('retired','Made it to the year 2000 still in charge.')}
+ if(turf()===8&&!G.ownCity){G.ownCity=true;G.respect+=20;G.fed+=15;log(`You run all of ${c.name}. Nobody makes a move without your say.`,'good');
+  if(!CITIES.some(x=>x.id!==G.city&&!G.cityDone.includes(x.id))){norm();return end('empire',`Controlled the rackets in ${CITIES.length} cities, from ${CITIES.map(x=>x.name).slice(0,3).join(', ')} to ${C().name}.`)}
+  show(()=>modal(scene('chair',c.name,`You run ${c.name}`,['Every block on the map is yours. The other families are gone or paying you.','When you are ready, open Turf & rivals to leave a made man in charge and take the family to a new city.'])))}
+ if(turf()===0){norm();return end('busted','Lost every block the outfit ever ran.')}
+ rollJobs();G.layLow=false;G.ap=maxAP();norm();
+ summary(lines);if(G.trial)show(renderTrial);
+ render();save();
+}
+function summary(lines){
+ show(()=>modal(`<h2>${G.half?'Spring':'Fall'} ${G.half?G.year:G.year-1} on the books</h2>
+ <div class="scroll" style="margin:14px 0"><table>${lines.map(([a,b])=>`<tr><td>${a}</td><td class="n" style="color:${b===null||b<0?'#ff9aab':'inherit'}">${b===null?'':money(b)}</td></tr>`).join('')}</table></div>
+ <p class="small dim">Heat ${G.heat} · Federal file ${G.fed} · Respect ${G.respect} · Crew ${crewN()}</p>
+ <button class="primary" data-close>${G.trial?'To the courthouse':'Back to work'}</button>`));
+}
+
+/* ---------- endings & succession ---------- */
+const LABEL={empire:'Ran the country',convicted:'Convicted',killed:'Killed',natural:'Died of natural causes',retired:'Retired',busted:'Pushed out of the city',overthrown:'Overthrown'};
+const MULT={empire:1.6,convicted:.35,killed:.6,natural:1,retired:1.3,busted:.4,overthrown:.5};
+function pickSuccessor(kind){if(kind==='busted'||!crewN()||hasM('onegen')||G.year>=2000)return null; // the year 2000 ends the whole family, not just this boss
+if(kind==='overthrown')return ubM();const u=ubM();if(u&&u.age<70)return u;
+ return G.men.filter(m=>m.age<65).sort((a,b)=>(b.loyal+(b.trait==='brains'?20:0))-(a.loyal+(a.trait==='brains'?20:0)))[0]||null}
+function end(kind,why,yrs){
+ Q=[];const raw=score(),rec=Math.max(.4,1-.2*(G.convictions||0)),mult=MULT[kind]*(hasM('double')?(['retired','natural','empire'].includes(kind)?2:0):1),fin=Math.max(0,Math.round((raw-G.bossStart)*mult*rec));
+ G.trial=null;G.over=true;
+ G.dyn.push({boss:G.boss,end:LABEL[kind],kind,raw,start:G.bossStart,mult,rec,score:fin,years:Math.round(G.bossTurns/2)});
+ const s=pickSuccessor(kind);G.succ=s?s.id:null;
+ G.lastEnd={kind,why,raw,fin,yrs,rec,mult,rk:Object.keys(G.rk).map(k=>RK.find(r=>r.id===k).name.toLowerCase()),hoods:hoodsOf(0),age:G.age,worth:worth(),half:G.half,year:G.year};
+ if(!s)finalize();
+ save();render();showEnd();
+}
+function finalize(){if(G.hofDone)return;G.hofDone=true;const tot=G.dyn.reduce((a,b)=>a+b.score,0);if(NET.online&&!G.preview){try{localStorage.setItem('fb_last',JSON.stringify(G))}catch(e){}}addHof({name:G.fam+(G.dyn.length>1?` (${G.dyn.length} bosses)`:''),city:C().name,end:G.dyn[G.dyn.length-1].end,score:tot});save()}
+function showEnd(){
+ const e=G.lastEnd,c=C(),k=e.kind,sur=G.boss.split(' ').pop().toUpperCase(),s=G.men.find(m=>m.id===G.succ);
+ const head={convicted:`${G.boss.toUpperCase()} GETS ${e.yrs} YEARS`,killed:'REPUTED BOSS SLAIN',natural:`"BUSINESSMAN" ${sur} DIES AT ${e.age}`,retired:`${G.boss.toUpperCase()} STEPS AWAY`,busted:`${G.fam.toUpperCase()} NO MORE`,empire:`${G.boss.toUpperCase()}: BOSS OF BOSSES`,overthrown:`SHAKE-UP IN THE ${sur} OUTFIT`}[k];
+ e.head=head;const tot=G.dyn.reduce((a,b)=>a+b.score,0);
+ modal(`<div class="clip"><div class="mast">${c.paper}</div><div style="font-size:13px;text-align:center">${e.half?'October':'April'} ${e.year} · Final edition</div>
+ <h2>${esc(head)}</h2>
+ <p><b>${c.name.toUpperCase()}</b>: ${esc(e.why)} Police say ${esc(G.boss)}, ${e.age}, led ${esc(G.fam)}${G.gen>1?`, the ${['','','second','third','fourth','fifth'][G.gen]||G.gen+'th'} man to hold that title`:''}, which controlled ${e.hoods.length||'no'} neighborhood${e.hoods.length===1?'':'s'}${e.hoods.length?' including '+e.hoods.slice(0,2).join(' and '):''}.</p>
+ <p>Investigators believe the organization ran ${e.rk.join(', ')||'very little by the end'}. Neighbors described ${esc(G.boss.split(' ')[0])} as "generous" and "a gentleman."</p>
+ <p style="font-size:14px">Estimated worth: ${money(e.worth)}.</p></div>
+ <h2 style="margin:20px 0 6px">Boss score: ${e.fin.toLocaleString()}</h2>
+ <p class="small dim">Growth while in charge ${(e.raw-G.bossStart).toLocaleString()} × ${e.mult!=null?e.mult:MULT[k]} (${LABEL[k].toLowerCase()}${hasM('double')?', double or nothing':''})${e.rec<1?` × ${e.rec.toFixed(1)} (criminal record)`:''}</p>
+ ${G.dyn.length>1||s?`<div class="scroll"><table><tr><th>Boss</th><th>Years</th><th>Ending</th><th style="text-align:right">Score</th></tr>${G.dyn.map(d=>`<tr><td>${esc(d.boss)}</td><td>${d.years}</td><td>${d.end}</td><td class="n">${d.score.toLocaleString()}</td></tr>`).join('')}<tr><td colspan="3"><b>Family total</b></td><td class="n"><b>${tot.toLocaleString()}</b></td></tr></table></div>`:''}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${s&&!G.hofDone?`<button class="primary" id="succBtn">${k==='overthrown'?`Play on as ${esc(s.name)}`:`Pass the chair to ${esc(s.name)}`} (${s.age}, ${TRAITS[s.trait].n})</button><button id="againBtn">End the family here</button>`:'<button class="primary" id="againBtn">New outfit</button>'}<button id="copyBtn">Copy clipping</button></div><div id="netEnd">${netEndHtml()}</div>`);
+ $('againBtn').onclick=()=>{if(!G.hofDone){finalize();save();showEnd();return}try{localStorage.removeItem(SAVE)}catch(x){}$('modal').classList.remove('on');Q=[];$('game').classList.add('hidden');$('setup').classList.remove('hidden');renderSetup()};
+ if($('succBtn'))$('succBtn').onclick=()=>succeed(G.succ);
+ $('copyBtn').onclick=()=>{const t=document.querySelector('.clip').innerText;navigator.clipboard?.writeText(t).then(()=>toast('Copied.'),()=>toast('Copy blocked here.'))};
+}
+function succeed(id){rs('succeed');
+ const m=G.men.find(x=>x.id===id),prev=G.boss,k=G.lastEnd.kind;removeMan(id);
+ G.boss=m.name;G.age=m.age;G.gen++;G.respect-=10;G.men.forEach(x=>x.loyal-=10);
+ const left=G.men.filter(x=>x.loyal<30&&R()<.5);left.forEach(x=>removeMan(x.id));
+ G.heat=Math.round(G.heat*.7);G.fed=Math.round(G.fed*.6);G.prison=null;G.cell=false;G.guards=false;G.trial=null;G.over=false;G.succ=null;G.lastEnd=null;G.bossTurns=0;G.layLow=false;
+ norm();G.bossStart=score();G.ap=maxAP();
+ log(`${m.name} takes the chair. ${left.length?`${nm(left.map(x=>x.name))} won't work for him and leave.`:'The crew stays.'}`,'good');
+ save();render();
+ modal(scene('chair',`Boss #${G.gen}`,`${esc(m.name)} takes the chair`,[
+  k==='overthrown'?`Nobody says ${esc(prev)}'s name at the table anymore. That's how you know it's settled.`:`They held the wake at the social club. ${esc(m.name)} stood by the door and shook every hand.`,
+  `${m.age} years old, ${TRAITS[m.trait].n.toLowerCase()}. Respect drops while the city decides if the new boss is real. ${left.length?`${left.length} of the less loyal guys walk.`:'Every man stays.'}`,
+  'You have no underboss now. Pick one from the crew.'],'Take the chair'));
+}
+
+/* ---------- Discord login, leaderboards, weekly challenge, clippings ---------- */
+// Online only on the real site; everywhere else (a preview, a file on disk) the game plays offline.
+const NET={online:/(^|\.)beyondthealibi\.com$|netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),checked:false,down:false,user:null,invite:null,board:null,boardErr:null,tab:'all',view:'setup',admin:{msg:'',status:null,busy:false,sel:[]}};
+const HOME='/family/';
+async function api(path,opt={}){const r=await fetch(path,{credentials:'same-origin',...opt,headers:{'content-type':'application/json',...(opt.headers||{})}});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.error)||('Error '+r.status));return j}
+function login(){if(G&&G.over&&!G.sent&&!G.preview){try{localStorage.setItem('fb_last',JSON.stringify(G))}catch(e){}}location.href='/api/auth/login?next='+HOME}
+function logout(){location.href='/api/auth/logout?next='+HOME}
+async function netInit(){
+ if(!NET.online){renderSetup();return}
+ try{const m=await api('/api/auth/me');NET.user=m.user;NET.invite=m.invite;NET.checked=true}catch(e){NET.checked=true;NET.down=true;renderSetup();return}
+ const q=new URLSearchParams(location.search);
+ if(q.get('login')==='failed')toast('Discord didn\u2019t finish the login. Try again.');
+ NET.wantWeek=q.get('week')==='1';
+ if(q.has('login')||q.has('week'))history.replaceState(null,'',location.pathname);
+ renderSetup();if(G&&G.over&&$('netEnd'))$('netEnd').innerHTML=netEndHtml();
+ if(NET.user)await loadBoard();
+ if(NET.wantWeek&&!$('setup').classList.contains('hidden')){const el=document.querySelector('.wk');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+}
+async function loadBoard(){if(!NET.online||!NET.user)return;try{NET.board=await api('/family/api/board');NET.boardErr=null}catch(e){NET.boardErr=e.message}if($('setup')&&!$('setup').classList.contains('hidden'))renderSetup()}
+const DICON='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path fill="currentColor" d="M20 5.3A17 17 0 0 0 15.8 4l-.5 1a15.7 15.7 0 0 0-6.6 0l-.5-1A17 17 0 0 0 4 5.3C1.4 9.2.7 13 1 16.8A17 17 0 0 0 6.2 19.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.8l.4-.3a12 12 0 0 0 12 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7A17 17 0 0 0 23 16.8c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>';
+function loginBar(){
+ if(!NET.online||!NET.user)return '';
+ return `<div class="who"><img src="${esc(NET.user.avatar)}" alt=""><span><b>${esc(NET.user.name)}</b>${NET.user.member?'':' · <span class="dim">not in the server</span>'}</span>${NET.user.admin?`<button class="sm" data-net="admin">${NET.view==='admin'?'Back to the game':'Admin'}</button>`:''}<button class="sm" data-net="logout">Log out</button></div>`;
+}
+function gateHtml(){
+ let body;
+ if(!NET.checked)body='<p class="dim" style="margin:0">Checking your Discord login\u2026</p>';
+ else if(NET.down)body='<p style="margin:0 0 12px">The login server isn\u2019t answering right now, so the game can\u2019t start.</p><button data-net="reload">Try again</button>';
+ else body=`<p style="margin:0 0 14px">Log in with Discord to play. Your families, scores and newspaper clippings are tied to your Discord name, and your game follows you to any device.</p><button class="discord" data-net="login">${DICON} Log in with Discord</button><p class="small dim" style="margin:14px 0 0">The game only sees your Discord name, your avatar, and which servers you\u2019re in.${NET.invite?` Not in the server yet? <a href="${esc(NET.invite)}" target="_blank" rel="noopener" style="color:var(--gold)">Join it here</a>.`:''}</p>`;
+ return `<div><h1>Family Business</h1><p class="dim">Run the rackets in one American city from 1950 on, and hand the chair down for as long as the family lasts.</p></div><div class="card" style="text-align:center;margin-top:8px">${body}</div>`;
+}
+const mutList=ids=>(ids||[]).filter(m=>MUTS[m]).map(m=>`<div><b>${MUTS[m][0]}</b><span class="dim">${MUTS[m][1]}</span></div>`).join('')||'<div><b>No special rules</b><span class="dim">Everyone gets the same city and the same dice.</span></div>';
+function weeklyCard(){
+ const b=NET.board,c=b&&b.challenge;if(!c)return '';
+ const mine=b.myWeek,locked=c.attempts==='one'&&mine,cn=c.city&&CITIES.find(x=>x.id===c.city),bn=c.bg&&BGS.find(x=>x.id===c.bg);
+ return `<div class="card wk"><div class="kick">This week\u2019s challenge</div><h2 style="margin:4px 0 8px">${esc(c.title)}</h2>${c.blurb?`<p style="margin:0 0 8px">${esc(c.blurb)}</p>`:''}
+ <p class="small" style="margin:0">${cn?`City: <b>${cn.name}</b>`:'Pick any city'} · ${bn?`Background: <b>${bn.name}</b>`:'any background'}</p>
+ <div class="muts">${mutList(c.mutators)}</div>
+ <p class="small dim">Everyone gets the same dice (seed #${c.seed}).${c.attempts==='one'?' <b class="bad">One attempt only.</b>':' Play as often as you like; your best family counts.'}${mine?` Your best this week: <b style="color:var(--ink)">${Number(mine.score).toLocaleString()}</b>.`:''}</p>
+ <button class="primary" data-net="weekly" ${locked?'disabled':''}>${locked?'You\u2019ve played this week':'Play this week\u2019s challenge'}</button></div>`;
+}
+function boardCard(){
+ if(!NET.online||!NET.user)return '';
+ const b=NET.board;
+ if(!b)return `<div class="card"><h3>Leaderboard</h3><p class="dim">${NET.boardErr?esc(NET.boardErr):'Loading\u2026'}</p></div>`;
+ const t=NET.tab==='week'&&b.challenge?'week':'all',rows=b[t]||[];
+ return `<div class="card"><div class="row" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>Leaderboard</h3><div style="display:flex;gap:6px">${['all','week'].map(k=>k==='week'&&!b.challenge?'':`<button class="sm" data-net="tab-${k}" aria-pressed="${t===k}" style="${t===k?'background:var(--paper);color:#0e3a2c':''}">${k==='all'?'All time':'This week'}</button>`).join('')}</div></div>
+ ${rows.length?`<div class="lb">${rows.map((r,i)=>`<div class="lb-row ${NET.user&&r.uid===NET.user.id?'me':''}"><span class="rk">${i+1}</span><img src="${esc(r.avatar||'')}" alt=""><span><b>${esc(r.name)}</b></span><span class="sc">${Number(r.score).toLocaleString()}</span><span class="sub">${esc(r.fam||'')} · ${esc(r.city||'')}${r.cities>1?` +${r.cities-1} more`:''} · ${r.bosses||1} boss${(r.bosses||1)>1?'es':''} · ${esc(r.endLabel||'')} ${r.year||''}</span></div>`).join('')}</div>`:`<p class="dim">${t==='week'?'No families on this week\u2019s board yet. Be the first.':'No scores yet. Be the first.'}</p>`}
+ ${b.me&&b.me.best!=null?`<p class="small dim">Your best: <b style="color:var(--ink)">${Number(b.me.best).toLocaleString()}</b> over ${b.me.runs} famil${b.me.runs===1?'y':'ies'}.</p>`:''}</div>`;
+}
+function lastRun(){try{const l=JSON.parse(localStorage.getItem('fb_last')||'null');return l&&l.hofDone&&!l.sent&&!l.preview?l:null}catch(e){return null}}
+function pendingCard(){
+ const l=NET.online&&lastRun();if(!l||!NET.user||!NET.user.member)return '';
+ const tot=l.dyn.reduce((a,b)=>a+b.score,0);
+ return `<div class="card"><h3>Post your last family?</h3><p class="small">${esc(l.fam)} · ${tot.toLocaleString()} points${l.challenge?` · ${esc(l.challenge.title)}`:''}. It isn\u2019t on the leaderboard yet.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-net="postlast">Post it to Discord</button><button data-net="droplast">No thanks</button></div></div>`;
+}
+function netEndHtml(){
+ if(!NET.online||!G)return '';
+ let inner;
+ if(G.preview)inner='<p class="small dim">This was an admin preview, so it won\u2019t be posted.</p>';
+ else if(!G.hofDone)inner='<p class="small dim">When the family ends, you can post its story and score to Discord.</p>';
+ else if(G.sent)inner=`<p>\u2705 <b>Posted to Discord.</b> ${esc(G.subMsg||'')}</p>`;
+ else if(!NET.user)inner=`<p class="small">Log in to post this clipping to Discord and put the family on the leaderboard.</p><button class="discord" data-net="login">${DICON} Log in with Discord</button>`;
+ else if(!NET.user.member)inner=`<p class="small">You\u2019re logged in, but you need to be in the Discord server to compete.</p>${NET.invite?`<a href="${esc(NET.invite)}" target="_blank" rel="noopener" style="color:var(--gold)">Join the server</a>`:''}`;
+ else if(G.sending)inner='<p class="small">Posting your clipping to Discord\u2026</p>';
+ else if(G.subErr)inner=`<p class="small bad">${esc(G.subErr)}</p><button class="primary" data-net="post">Try again</button>`;
+ else inner=`<button class="primary discord" data-net="post">${DICON} Post the family to Discord</button>`;
+ return `<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">Discord</h3>${inner}</div>`;
+}
+const refreshEnd=()=>{const el=$('netEnd');if(el)el.innerHTML=netEndHtml()};
+let H2C=null;
+function loadH2C(){return H2C||(H2C=new Promise((ok,no)=>{if(window.html2canvas)return ok();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=()=>{H2C=null;no(new Error('Couldn\u2019t load the clipping maker.'))};document.head.appendChild(sc)}))}
+async function makeClipping(){
+ await Promise.race([loadH2C(),new Promise((_,no)=>setTimeout(()=>no(new Error('The clipping maker took too long.')),10000))]);const src=document.querySelector('.clip');if(!src)return null;
+ const box=document.createElement('div');box.style.cssText='position:fixed;left:-12000px;top:0;width:640px;padding:16px;background:#0e3a2c';
+ const c=src.cloneNode(true);c.style.transform='none';box.appendChild(c);document.body.appendChild(box);
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const cv=await window.html2canvas(c,{scale:1.5,backgroundColor:'#efe8d8',logging:false});return cv.toDataURL('image/jpeg',.86)}finally{box.remove()}
+}
+function runPayload(g){
+ return{runId:g.runId,score:g.dyn.reduce((a,b)=>a+b.score,0),fam:g.fam,city:CITIES.find(x=>x.id===g.city).name,cities:g.empire.length+1,year:Math.min(g.year,2000),ending:g.dyn[g.dyn.length-1].kind,
+  headline:(g.lastEnd&&g.lastEnd.head)||'',bosses:g.dyn.map(d=>({boss:d.boss,kind:d.kind,raw:d.raw,start:d.start,mult:d.mult,rec:d.rec,score:d.score,years:d.years})),
+  challenge:g.challenge?{id:g.challenge.id,seed:g.challenge.seed,mutators:g.challenge.mutators,city:g.challenge.city||'',bg:g.challenge.bg||''}:null};
+}
+async function submitRun(g,fromSetup){
+ if(!g||g.sending||g.sent||g.preview||!g.hofDone)return;
+ g.sending=true;g.subErr=null;refreshEnd();
+ let clipping=null;if(!fromSetup){try{clipping=await makeClipping()}catch(e){console.warn(e)}}
+ try{
+  const r=await api('/family/api/score',{method:'POST',body:JSON.stringify({run:runPayload(g),clipping})});
+  g.sent=true;g.subMsg=[r.duplicate?'This family was already on the board.':'',r.newBest?'New personal best!':'',r.weekly&&r.weekly.blocked?'You\u2019d already used this week\u2019s one attempt, so it counts for all time only.':r.weekly&&r.weekly.newBest?'New best this week.':'',r.weekNote||'',r.postError||''].filter(Boolean).join(' ');
+  try{localStorage.removeItem('fb_last')}catch(e){}
+  if(fromSetup)toast(g.subMsg||'Posted to Discord.');
+  loadBoard();
+ }catch(e){g.subErr=e.message;if(fromSetup)toast(e.message)}
+ g.sending=false;if(G===g)save();refreshEnd();
+}
+function startWeekly(){
+ const c=NET.board&&NET.board.challenge;if(!c)return;
+ const s=load();if(s&&!s.hofDone&&!confirm(`Start this week\u2019s challenge? Your game in progress (${s.fam}, ${s.year}) will be replaced.`))return;
+ if(c.city)sel.city=c.city;if(c.bg)sel.bg=c.bg;
+ newGame({seed:c.seed,mutators:c.mutators,city:c.city||sel.city,bg:c.bg||sel.bg,challenge:{id:c.id,title:c.title,seed:c.seed,mutators:c.mutators,city:c.city||'',bg:c.bg||''}});
+}
+/* --- admin panel (only accounts listed in ADMIN_IDS ever see it) --- */
+async function adminCall(body,quiet){
+ const A=NET.admin;A.busy=true;if(!quiet)A.msg='Working\u2026';renderSetup();
+ try{const r=await api('/family/api/admin',{method:'POST',body:JSON.stringify(body)});
+  if(body.action==='status')A.status=r;
+  else{A.msg=({publish:'Published. '+(body.announce?'The announcement is in Discord.':'No announcement was posted.'),end:'Challenge ended.',results:`Posted the top ${r.posted||0} to Discord.`,register:`Registered ${(r.registered||[]).join(', ')} in your server.`,test:'Test message sent. Check the channel.',resetAll:`All-time board reset. Cleared ${r.cleared||0}.`,resetPlayer:`Removed ${r.name||'that player'} from the all-time board.`,resetWeek:`This week\u2019s board was reset. Cleared ${r.cleared||0}.`,removeEntry:'Removed from this week\u2019s board.'})[body.action]||'Done.';
+   A.status=await api('/family/api/admin',{method:'POST',body:JSON.stringify({action:'status'})});loadBoard()}
+ }catch(e){A.msg='\u26a0\ufe0f '+e.message}
+ A.busy=false;renderSetup();
+}
+function adminForm(){const g=id=>$(id);return{title:g('a-title').value.trim()||g('a-title').placeholder,blurb:g('a-blurb').value.trim(),seed:parseInt(g('a-seed').value,10)||0,city:g('a-city').value,bg:g('a-bg').value,
+ mutators:[...document.querySelectorAll('.a-mut:checked')].map(x=>x.value),attempts:g('a-att').value,announce:g('a-ann').checked,ping:g('a-ping').checked}}
+function adminHtml(){
+ const A=NET.admin,st=A.status,c=st&&st.challenge,dis=A.busy?'disabled':'';
+ const row=(r,i,act)=>`<div class="lb-row"><span class="rk">${i+1}</span><img src="${esc(r.avatar||'')}" alt=""><span><b>${esc(r.name)}</b> <span class="small dim">${act==='removeEntry'?(r.attempts||1)+' tr'+((r.attempts||1)===1?'y':'ies'):''}</span></span><span class="sc">${Number(r.score!=null?r.score:r.bestScore).toLocaleString()} <button class="sm" ${dis} data-net="adm-${act}" data-uid="${esc(r.uid)}" data-name="${esc(r.name)}">Remove</button></span></div>`;
+ return `<div><h1>Weekly challenge</h1><p class="dim">Admin panel. Only admins can see this.</p></div>
+ ${A.msg?`<div class="card"><p style="margin:0">${esc(A.msg)}</p></div>`:''}
+ <div class="card"><h3 style="margin-bottom:8px">Running now</h3>${c?`<p style="margin:0 0 6px"><b>${esc(c.title)}</b> · seed #${c.seed} · ${c.city?CITIES.find(x=>x.id===c.city).name:'any city'} · ${c.bg?BGS.find(x=>x.id===c.bg).name:'any background'} · ${c.attempts==='one'?'one attempt':'unlimited attempts'} · started ${new Date(c.startedAt).toLocaleDateString()}</p><p class="small dim" style="margin:0">${(c.mutators||[]).map(m=>MUTS[m]?MUTS[m][0]:m).join(', ')||'No special rules'}</p>
+  ${st.top&&st.top.length?`<div class="lb">${st.top.map((r,i)=>row(r,i,'removeEntry')).join('')}</div>`:'<p class="dim">No entries yet.</p>'}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" ${dis} data-net="adm-results">Post top 3 to Discord</button><button ${dis} data-net="adm-end">End challenge</button>${st.top&&st.top.length?`<button ${dis} data-net="adm-resetWeek">Reset this week</button>`:''}</div>`
+  :st?'<p class="dim">No weekly challenge is running.</p>':'<p class="dim">Loading\u2026</p>'}</div>
+ <div class="card" style="display:grid;gap:10px"><h3>New challenge</h3>
+  <div><b class="small">Special rules</b> <span class="small dim">(pick up to four)</span><div class="mutpick">${Object.entries(MUTS).map(([id,m])=>`<label class="mp"><input type="checkbox" class="a-mut" value="${id}" ${A.sel.includes(id)?'checked':''}><span><b>${m[0]}</b><br><span class="dim">${m[1]}</span></span></label>`).join('')}</div></div>
+  <div class="two"><label>City<select id="a-city"><option value="">Player\u2019s choice</option>${CITIES.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></label>
+  <label>Background<select id="a-bg"><option value="">Player\u2019s choice</option>${BGS.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></label></div>
+  <label>Title <input id="a-title" maxlength="60" placeholder="${esc(A.sel.map(m=>MUTS[m][0]).join(' + ')||'Same Dice')}"></label>
+  <label>Description <textarea id="a-blurb" rows="2" maxlength="300" placeholder="Optional. A line or two for the announcement."></textarea></label>
+  <div class="two"><label>Seed <input id="a-seed" type="number" min="1" placeholder="Random"></label><label>Attempts<select id="a-att"><option value="unlimited">Unlimited (best counts)</option><option value="one">One attempt only</option></select></label></div>
+  <label class="mp"><input type="checkbox" id="a-ann" checked><span>Announce it in Discord</span></label>
+  <label class="mp"><input type="checkbox" id="a-ping"><span>Ping @here with the announcement</span></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" ${dis} data-net="adm-publish">Publish challenge</button><button data-net="adm-preview">Try it first</button></div>
+  <p class="small dim" style="margin:0">\u201cTry it first\u201d plays the challenge on this device without posting anything.</p></div>
+ <div class="card"><h3 style="margin-bottom:8px">All-time high scores</h3>${!st?'<p class="dim">Loading\u2026</p>':st.all&&st.all.length?`<div class="lb">${st.all.map((r,i)=>row(r,i,'resetPlayer')).join('')}</div><div style="margin-top:10px"><button ${dis} data-net="adm-resetAll">Reset all-time scores</button></div>`:'<p class="dim">No all-time scores yet.</p>'}</div>
+ <div class="card"><h3 style="margin-bottom:8px">Setup</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button ${dis} data-net="adm-register">Register slash commands</button><button ${dis} data-net="adm-test">Send a test message</button></div><p class="small dim" style="margin:8px 0 0">Registering puts /family, /case and /neighbor in your server together.</p></div>`;
+}
+function netAct(k,d){
+ if(k==='login')return login();
+ if(k==='logout')return logout();
+ if(k==='reload')return location.reload();
+ if(k==='weekly')return startWeekly();
+ if(k==='tab-all'||k==='tab-week'){NET.tab=k.slice(4);return renderSetup()}
+ if(k==='post')return submitRun(G,false);
+ if(k==='postlast'){const l=lastRun();if(l)submitRun(l,true).then(renderSetup);return}
+ if(k==='droplast'){try{localStorage.removeItem('fb_last')}catch(e){}return renderSetup()}
+ if(k==='admin'){NET.view=NET.view==='admin'?'setup':'admin';if(G&&!G.hofDone&&NET.view==='admin'){$('game').classList.add('hidden');$('setup').classList.remove('hidden')}renderSetup();if(NET.view==='admin')adminCall({action:'status'},true);else if(G&&!G.hofDone){$('setup').classList.add('hidden');$('game').classList.remove('hidden')}return}
+ if(!k.startsWith('adm-'))return;
+ const a=k.slice(4);
+ if(a==='publish'){const f=adminForm();if(!confirm(`Publish \u201c${f.title}\u201d${f.announce?' and announce it in Discord':''}? This replaces the current weekly challenge.`))return;return adminCall({action:'publish',...f})}
+ if(a==='preview'){const f=adminForm(),seed=f.seed||Math.floor(Math.random()*2e9)+1;NET.view='setup';
+  newGame({seed,mutators:f.mutators,city:f.city||sel.city,bg:f.bg||sel.bg,preview:true,challenge:{id:'preview',title:f.title+' (preview)',seed,mutators:f.mutators,city:f.city,bg:f.bg}});return}
+ if(a==='end'){if(confirm('End this week\u2019s challenge? The weekly leaderboard closes.'))adminCall({action:'end'});return}
+ if(a==='resetWeek'){if(confirm('Reset this week\u2019s scores? Every entry is deleted and everyone can play again, even on a one-attempt week.'))adminCall({action:'resetWeek'});return}
+ if(a==='resetAll'){const t=prompt('This wipes every player\u2019s best score from the all-time board.\n\nType RESET to confirm.');if(t===null)return;if(t.trim().toUpperCase()!=='RESET'){NET.admin.msg='Reset cancelled. You need to type RESET.';return renderSetup()}return adminCall({action:'resetAll',confirm:'RESET'})}
+ if(a==='resetPlayer'||a==='removeEntry'){if(confirm(`Remove ${d.name} from ${a==='resetPlayer'?'the all-time board':'this week\u2019s board'}?`))adminCall({action:a,uid:d.uid});return}
+ adminCall({action:a});
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.city){sel.city=b.dataset.city;renderSetup()}
+ else if(b.dataset.bg){sel.bg=b.dataset.bg;renderSetup()}
+ else if(b.dataset.tab){tab=b.dataset.tab;render()}
+ else if(b.dataset.act){act(b.dataset.act,b.dataset)}
+ else if(b.dataset.trial){trialMove(b.dataset.trial)}
+ else if(b.dataset.moveto){moveCity(b.dataset.moveto)}
+ else if(b.dataset.net){netAct(b.dataset.net,b.dataset)}
+ else if(b.hasAttribute('data-verdict')){verdict()}
+ else if(b.hasAttribute('data-close'))next();
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.classList&&t.classList.contains('a-mut')){const on=[...document.querySelectorAll('.a-mut:checked')];if(on.length>4)t.checked=false;else if(t.checked&&MGROUP[t.value])on.forEach(x=>{if(x!==t&&MGROUP[x.value]===MGROUP[t.value])x.checked=false});NET.admin.sel=[...document.querySelectorAll('.a-mut:checked')].map(x=>x.value);const ti=$('a-title');if(ti)ti.placeholder=NET.admin.sel.map(m=>MUTS[m][0]).join(' + ')||'Same Dice';return}if(t.dataset&&t.dataset.cap!==undefined&&G&&!G.over){const h=t.dataset.cap;for(const k in G.caps)if(G.caps[k]===+t.value)delete G.caps[k];if(t.value)G.caps[h]=+t.value;else delete G.caps[h];const m=G.men.find(x=>x.id===+t.value);if(m)log(`${m.name} is now captain of ${C().hoods[h][0]}.`,'good');render();save()}});
+$('startBtn').onclick=()=>newGame();
+$('endBtn').onclick=endTurn;
+$('retireBtn').onclick=()=>{if(G.age>=50&&!G.prison&&!G.over)end('retired','Handed over the day-to-day and moved to a condo in Boca Raton.')};
+renderSetup();netInit();
+}
+</script>
+</body>
+</html>
