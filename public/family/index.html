@@ -233,6 +233,8 @@ const FR=[
  {id:'truck',name:'Trucking company',cost:22000,cap:13000,inc:2600,note:'+20% smuggling & bootleg income'},
  {id:'build',name:'Construction firm',cost:32000,cap:22000,inc:3800,year:1960,note:'+25% union skim income'}
 ];
+// Your first front can be bought with dirty cash, so modes that start with little or no clean money aren't stuck.
+const DIRTY_FRONT={id:'laund',cost:5000,heat:6};
 const PAY=[
  {id:'beat',name:'Beat cops',cost:500,d:'-2 heat a turn, fewer raids'},
  {id:'capt',name:'Precinct captain',cost:2000,d:'-4 heat a turn, raids rare'},
@@ -470,13 +472,13 @@ function pRackets(){
 }
 function pFronts(){
  if(hasM('nofronts'))return `<div class="card"><h3>No fronts this time</h3><p class="dim" style="margin:6px 0 0">This week's rules: you can't buy legit businesses, so nothing gets washed. Every dollar you make stays dirty, and the IRS notices once you're sitting on more than $60,000.</p></div>`;
- return `<p class="small dim">Fronts are paid with clean money. Each one washes dirty cash every half-year (you lose ${Math.round(G.washFee*100)}% to the process) and earns a little honest income. They always leave enough dirty cash for next payroll.</p><div class="items">${FR.map(f=>{
-  const own=G.fr[f.id],lock=f.year&&G.year<f.year;
+ return `<p class="small dim">Fronts are paid with clean money (your first Laundromat can be bought with dirty cash at a markup). Each one washes dirty cash every half-year (you lose ${Math.round(G.washFee*100)}% to the process) and earns a little honest income. They always leave enough dirty cash for next payroll.</p><div class="items">${FR.map(f=>{
+  const own=G.fr[f.id],lock=f.year&&G.year<f.year,dirtyOk=f.id===DIRTY_FRONT.id&&!Object.keys(G.fr).length;
   return `<div class="item ${own?'own':''}"><h3>${f.name}</h3>
   <div class="row"><span class="dim">Washes / half</span><span class="mono">${money(f.cap)}</span></div>
   <div class="row"><span class="dim">Honest income</span><span class="mono">${money(f.inc)}</span></div>
   ${f.note?`<div class="small dim">${f.note}</div>`:''}
-  <div class="btns">${own?'<span class="tag">Yours</span>':lock?`<span class="small dim">Not until ${f.year}</span>`:`<button data-act="fr" data-id="${f.id}" ${G.clean<f.cost||!G.ap?'disabled':''}>Buy · ${money(f.cost)}</button>${G.clean<f.cost?`<span class="small dim">Short ${money(f.cost-G.clean)} clean</span>`:''}`}</div></div>`}).join('')}</div>`;
+  <div class="btns">${own?'<span class="tag">Yours</span>':lock?`<span class="small dim">Not until ${f.year}</span>`:`<button data-act="fr" data-id="${f.id}" ${G.clean<f.cost||!G.ap?'disabled':''}>Buy · ${money(f.cost)}</button>${G.clean<f.cost?`<span class="small dim">Short ${money(f.cost-G.clean)} clean</span>`:''}${dirtyOk?`<button data-act="frdirty" data-id="${f.id}" ${G.dirty<DIRTY_FRONT.cost||!G.ap?'disabled':''}>Lean on the owner · ${money(DIRTY_FRONT.cost)} dirty</button><span class="small dim">Your first front only. Pays cash at a markup, heat +${DIRTY_FRONT.heat}.${G.dirty<DIRTY_FRONT.cost?` Short ${money(DIRTY_FRONT.cost-G.dirty)} dirty.`:''}</span>`:''}`}</div></div>`}).join('')}</div>`;
 }
 function pCrew(){
  const u=ubM(),k=consM(),cap=crewCap(),rats=G.men.some(m=>m.rat);
@@ -566,8 +568,9 @@ function act(a,d){
  if(a==='rk'){const r=RK.find(x=>x.id===d.id),l=G.rk[r.id]||0,cost=l?r.cost*(l+1):r.cost;if(!spend(1))return;payOut(cost);G.rk[r.id]=l+1;
   if(r.id==='narc'&&!l){G.respect-=8;log("You're in narcotics now. Some of the old-timers stop returning your calls.",'bad')}else log(l?`${r.name} expanded to level ${l+1}.`:`You open a ${r.name.toLowerCase()} operation.`,'good')}
  if(a==='rkclose'){const r=RK.find(x=>x.id===d.id);delete G.rk[r.id];log(`You shut down the ${r.name.toLowerCase()}.`)}
- if(a==='fr'&&hasM('nofronts'))return;
+ if((a==='fr'||a==='frdirty')&&hasM('nofronts'))return;
  if(a==='fr'){const f=FR.find(x=>x.id===d.id);if(!spend(1))return;G.clean-=f.cost;G.fr[f.id]=1;log(`You buy a ${f.name.toLowerCase()}. Legit as a collection plate.`,'good')}
+ if(a==='frdirty'){const f=FR.find(x=>x.id===DIRTY_FRONT.id);if(Object.keys(G.fr).length||G.dirty<DIRTY_FRONT.cost)return;if(!spend(1))return;G.dirty-=DIRTY_FRONT.cost;G.heat+=DIRTY_FRONT.heat;G.fr[f.id]=1;log(`You lean on the old man who owns the ${f.name.toLowerCase()} and pay him in a paper bag. He signs. The neighborhood notices.`,'good')}
  if(a==='recruit'){const n=+d.n;if(cash()<recCost()*n)return;if(!spend(1))return;payOut(recCost()*n);const names=addMen(n);log(`${nm(names)} ${n>1?'kiss':'kisses'} the ring.`)}
  if(a==='vet'){if(!spend(1))return;payOut(2000);G.fed-=6;const caught=G.men.filter(m=>m.rat&&R()<.7);
   if(caught.length){caught.forEach(m=>removeMan(m.id));G.fed-=8*caught.length;log(`The vetting turns something up. ${nm(caught.map(m=>m.name))} ${caught.length>1?'were':'was'} talking to ${G.agent.name}. Moved away. Permanently.`,'bad')}else log('Your crew checks out. For now.')}
