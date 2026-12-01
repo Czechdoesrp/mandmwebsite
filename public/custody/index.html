@@ -346,7 +346,8 @@ const genOpts=(week,muts,car)=>week?{rank:0,nem:null,careful:(muts||[]).includes
 
 /* ---------- state ---------- */
 let S;
-function reset(seed,wk){const muts=wk?(wk.mutators||[]):[],o=genOpts(!!wk,muts,CAR),rank=o.rank,pv=S;S={c:gen(seed,o),week:wk||null,muts,rid:Math.random().toString(36).slice(2,12),rank,dl:DL-(rank>=3?120:0),end:muts.includes('short')?720:SCENE_END,need:muts.includes('tough')?75:60+3*rank,phase:'scene',t:START,sel:null,used:{},photo:{},logs:{},tents:[],ev:[],suit:false,clues:new Set(),spatAns:null,budget:Math.floor((BUDGET+(rank>=2?2:0))/(muts.includes('budget')?2:1)),war:{},alibi:{},lie:{},conf:{},iv:{},tab:'notes',tl:[],stage:null,acc:null,trial:null,reveal:new Set(),msg:'',rained:false,chargeT:null,lead:{},slip:{},stress:[0,0,0,0],lawyer:{},partner:muts.includes('solo')?false:pv?pv.partner:true,sound:pv?pv.sound:true,shown:new Set(),tip:null,pin:{},strikes:0,opened:new Set(),ded:new Set(),pick:[],selCard:null,modal:null,confessed:false,persSeen:new Set(),foot:{},flash:null,done:false,net:null};if(muts.includes('storm'))S.c.rain=START+40;tipCheck();render()}
+let partnerPref=true;
+function reset(seed,wk){const muts=wk?(wk.mutators||[]):[],o=genOpts(!!wk,muts,CAR),rank=o.rank,pv=S;S={c:gen(seed,o),week:wk||null,muts,rid:Math.random().toString(36).slice(2,12),rank,dl:DL-(rank>=3?120:0),end:muts.includes('short')?720:SCENE_END,need:muts.includes('tough')?75:60+3*rank,phase:'scene',t:START,sel:null,used:{},photo:{},logs:{},tents:[],ev:[],suit:false,clues:new Set(),spatAns:null,budget:Math.floor((BUDGET+(rank>=2?2:0))/(muts.includes('budget')?2:1)),war:{},alibi:{},lie:{},conf:{},iv:{},tab:'notes',tl:[],stage:null,acc:null,trial:null,reveal:new Set(),msg:'',rained:false,chargeT:null,lead:{},slip:{},stress:[0,0,0,0],lawyer:{},partner:wk||muts.includes('solo')?false:partnerPref,sound:pv?pv.sound:true,shown:new Set(),tip:null,pin:{},strikes:0,opened:new Set(),ded:new Set(),pick:[],selCard:null,modal:null,confessed:false,persSeen:new Set(),foot:{},flash:null,done:false,net:null};if(muts.includes('storm'))S.c.rain=START+40;tipCheck();render()}
 const O=id=>S.c.sc.objs.find(o=>o.id===id);
 
 /* ---------- scene responses ---------- */
@@ -714,7 +715,7 @@ function stats(){
   h+=S.suit?'<div class="stat"><b>Suited up</b><span>no contamination</span></div>':'<button data-a="suit">Suit up (10 min)</button>';
   h+='<button class="primary" data-a="leave">Leave scene</button>'}
  else if(S.phase==='investigate'){const nd=nextDue();h+=`<div class="stat"><b>${S.budget}</b><span>lab budget left</span></div><button data-a="waitnext" ${nd?'':'disabled'}>Wait for next result</button><button data-a="wait2">Wait 2 hours</button>`}
- h+=`<button data-a="partner" aria-pressed="${S.partner}">Partner: ${S.partner?'on':'off'}</button><button data-a="sound" aria-pressed="${S.sound}">Sound: ${S.sound?'on':'off'}</button>`;
+ h+=`${S.week?'<button data-a="partner" disabled title="No partner help on a weekly case">Partner: off (weekly case)</button>':`<button data-a="partner" aria-pressed="${S.partner}">Partner: ${S.partner?'on':'off'}</button>`}<button data-a="sound" aria-pressed="${S.sound}">Sound: ${S.sound?'on':'off'}</button>`;
  document.getElementById('stats').innerHTML=h;
  document.getElementById('msg').innerHTML=S.msg?`<div class="msg">${esc(S.msg)}</div>`:''}
 function panel(){
@@ -877,7 +878,7 @@ document.addEventListener('click',e=>{const ob=e.target.closest('.obj');if(ob){S
  case 'pin':{const[key,i]=v.split('|');pinTo(key,+i);return}
  case 'chip':{const k=v,p=S.pick;if(p.includes(k))S.pick=p.filter(x=>x!==k);else S.pick=[...p.slice(-1),k];tabs();return}
  case 'connect':if(S.pick.length===2)connect();return;
- case 'partner':if(!S.muts.includes('solo'))S.partner=!S.partner;break;
+ case 'partner':if(!S.week&&!S.muts.includes('solo')){S.partner=!S.partner;partnerPref=S.partner}break;
  case 'sound':S.sound=!S.sound;break;
  case 'reset-career':CAR={rep:0,streak:0,cases:0,wins:0,nem:null};saveCar();reset(Math.floor(Math.random()*9e6)+1e6);return;
  case 'add':S.tl.push(v);tabs();return;
