@@ -35,11 +35,12 @@ export function checkRun(r, mutators) {
   const mods = new Set(Array.isArray(mutators) ? mutators : []);
   const num = v => typeof v === 'number' && Number.isFinite(v);
   if (typeof r.runId !== 'string' || !/^[a-z0-9]{6,32}$/.test(r.runId)) return 'Bad run id.';
-  if (!Array.isArray(r.bosses) || !r.bosses.length || r.bosses.length > 15) return 'That family doesn’t add up.';
+  if (!Array.isArray(r.bosses) || !r.bosses.length || r.bosses.length > 40) return 'That family doesn’t add up.';
   if (mods.has('onegen') && r.bosses.length > 1) return 'This week allows only one boss.';
   if (!ENDINGS[r.ending] || r.ending !== r.bosses[r.bosses.length - 1].kind) return 'Unknown ending.';
   if (![r.score, r.year, r.cities].every(num)) return 'Missing numbers.';
-  if (r.year < 1950 || r.year > 2001) return 'Year out of range.';
+  // The game ends in 2000. Older copies of the page let families run past it, so allow a margin for those saved runs.
+  if (r.year < 1950 || r.year > 2100) return 'Year out of range.';
   if (!Number.isInteger(r.cities) || r.cities < 1 || r.cities > 6) return 'City count out of range.';
   let total = 0;
   for (const b of r.bosses) {
