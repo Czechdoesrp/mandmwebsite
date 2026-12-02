@@ -310,12 +310,9 @@ import * as E from './engine.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ucf = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
-const LOCAL_KEY = 'kvd_local';
 const ONLINE = location.protocol.startsWith('http') && !/claude|claudeusercontent|localhost:8000/.test(location.hostname);
 
 // G describes the game being shown.
-//   mode 'local': G.state is the full engine state; G.seen = which role is holding the device now (or null for the pass screen)
 //   mode 'online': G.id, G.role, G.v (the server's view for this player), G.rev
 let G = null, UI = { dtab: 'paper', kSel: null, paperIx: null, lobby: { weeks: 10, bodies: 4, role: 'random' } };
 let NET = { user: null, checked: false, games: null, err: null };
@@ -335,22 +332,12 @@ async function api(path, opt = {}) {
 }
 
 /** The view for whoever is looking right now. */
-function V() { return G.mode === 'local' ? E.view(G.state, G.seen) : G.v; }
-function myRole() { return G.mode === 'local' ? G.seen : G.role; }
+function V() { return G.v; }
+function myRole() { return G.role; }
 
 async function doAct(a) {
   closeModal();
   if (a.type !== 'mark') UI.kSel = null;
-  if (G.mode === 'local') {
-    const before = G.state.turn, role = G.seen;
-    const evBefore = G.state.events.length;
-    const r = E.act(G.state, role, a);
-    if (!r.ok) return toast(r.error);
-    LS.set(LOCAL_KEY, G.state);
-    if (G.state.result) { G.seen = 'over'; return render(); }
-    if (G.state.turn !== before) { G.handoff = { from: role, recap: G.state.events.slice(evBefore).filter(e => e.who === (role === 'killer' ? 'k' : 'd')).map(e => e.t) }; G.seen = null; }
-    return render();
-  }
   try {
     const r = await api('/api/versus/move', { method: 'POST', body: JSON.stringify({ id: G.id, rev: G.rev, action: a }) });
     G.v = r.view; G.rev = r.rev; render(); if (G.v.turn !== G.role) startPoll();
@@ -362,12 +349,12 @@ window.doAct = doAct;
 function lobby() {
   document.body.className = '';
   stopPoll();
-  const L = UI.lobby, saved = LS.get(LOCAL_KEY);
+  const L = UI.lobby;
   const seg = (key, opts) => `<span class="seg">${opts.map(([v, l]) => `<button class="${L[key] == v ? 'on' : ''}" onclick="setL('${key}','${v}')">${l}</button>`).join('')}</span>`;
   const settings = `<div class="set"><span class="lb">Game length</span>${seg('weeks', [[8, '8 weeks'], [10, '10'], [12, '12']])}</div>
     <div class="set"><span class="lb">Killer wins at</span>${seg('bodies', [[3, '3 bodies'], [4, '4'], [5, '5'], [6, '6']])}</div>`;
   let online = '';
-  if (!ONLINE) online = `<p class="small" style="color:var(--cmuted)">Online games run on beyondthealibi.com. This copy is for trying it on one device.</p>`;
+  if (!ONLINE) online = `<p class="small" style="color:var(--cmuted)">Online games run on beyondthealibi.com/versus/.</p>`;
   else if (!NET.checked) online = `<p class="small">Checking your login…</p>`;
   else if (!NET.user) online = `<p>Log in with Discord to start a game against someone in the server. You take turns whenever you like, and the site pings you on Discord when it's your move.</p><a class="btn discord" href="/api/auth/login?next=${encodeURIComponent(location.pathname + location.search)}">Log in with Discord</a>`;
   else {
@@ -386,10 +373,14 @@ function lobby() {
       <h1 class="k">The <i>Killer</i></h1>
       <p>You're one of twelve ordinary people in a small town. Each night you choose: strike, lie low, go back and clean a scene, buy yourself an alibi, or plant someone else's things where the police will find them.</p>
       <div class="panel-k">
-        <h2>Play on one device</h2>
-        <p class="small muted" style="margin-bottom:6px">Pass the phone or laptop back and forth. The screen hides each side's secrets between turns.</p>
-        ${settings}
-        <div class="row" style="margin-top:10px"><button class="btn" onclick="newLocal()">New game</button>${saved && !saved.result ? `<button class="btn teal" onclick="resumeLocal()">Resume week ${saved.week}</button>` : ''}</div>
+        <h2>Your nights</h2>
+        <ul class="small" style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+          <li><b>Go out</b>: impulsive, careful or meticulous. The more care, the fewer traces.</li>
+          <li><b>Lie low</b> and build up preparation.</li>
+          <li><b>Clean up</b> a scene before the lab gets there.</li>
+          <li><b>Buy an alibi</b> for one of those nights.</li>
+          <li><b>Plant evidence</b> that points at a neighbor.</li>
+        </ul>
       </div>
       <div class="vs">vs.</div>
     </section>
@@ -408,15 +399,6 @@ function lobby() {
     </section></div>`;
 }
 window.setL = (k, v) => { UI.lobby[k] = isNaN(v) ? v : Number(v); lobby(); };
-window.newLocal = () => {
-  const saved = LS.get(LOCAL_KEY);
-  if (saved && !saved.result && !newLocal.ok) { newLocal.ok = true; return modal(`<h2>Start over?</h2><p>The game in week ${saved.week} will be lost.</p><div class="choices"><button class="btn red" onclick="newLocal()">Start a new game</button><button class="btn ghost" onclick="closeModal()">Keep it</button></div>`); }
-  newLocal.ok = false; closeModal();
-  const s = E.newGame({ weeks: UI.lobby.weeks, bodies: UI.lobby.bodies });
-  LS.set(LOCAL_KEY, s);
-  G = { mode: 'local', state: s, seen: null, handoff: null }; render();
-};
-window.resumeLocal = () => { G = { mode: 'local', state: LS.get(LOCAL_KEY), seen: null, handoff: null }; render(); };
 window.copyInvite = () => { const i = $('#invite'); navigator.clipboard?.writeText(i.value).then(() => toast('Copied'), () => { i.select(); }); };
 
 /* ================= online ================= */
@@ -461,33 +443,12 @@ window.toLobby = () => { G = null; history.replaceState(null, '', '/versus/'); l
 /* ================= router ================= */
 function render() {
   if (!G) return lobby();
-  if (G.mode === 'local') {
-    const s = G.state;
-    if (s.result) return endScreen(E.view(s, 'detective'));
-    if (G.seen == null) return passScreen();
-    return G.seen === 'killer' ? killerScreen(V()) : detScreen(V());
-  }
   const v = G.v;
   if (v.result) return endScreen(v);
   if (G.waitingForOpponent) return waitScreen(true);
   if (v.turn !== G.role) return waitScreen(false);
   return G.role === 'killer' ? killerScreen(v) : detScreen(v);
 }
-
-function passScreen() {
-  const s = G.state, to = s.turn, h = G.handoff;
-  document.body.className = '';
-  const k = to === 'killer';
-  const title = k ? (s.phase === 'setup' ? 'The Killer goes first' : `Night ${s.week}`) : `Morning, week ${s.week}`;
-  const recap = h && h.recap.length ? `<div class="recap"><b>${h.from === 'killer' ? 'Your night' : 'Your day'}, for your eyes only:</b><br>${h.recap.map(esc).join('<br>')}<br><br><i>Now hand it over.</i></div>` : '';
-  $('#app').innerHTML = `<div class="pass ${k ? 'k' : 'd'}">
-    ${h && h.recap.length && !G.recapAck ? recap + `<button class="btn ${k ? '' : 'tape'}" onclick="ackRecap()">Hide this and pass the device</button>` :
-    `<h1>${title}</h1><p>${k ? 'Detective, look away. Hand the device to the Killer.' : 'Killer, look away. Hand the device to the Detective.'}</p>
-    <button class="btn ${k ? 'red' : 'tape'}" onclick="takeTurn()">${k ? "I'm the Killer. Show me." : "I'm the Detective. Show me."}</button>`}
-    <button class="btn ghost sm" style="color:inherit;border-color:currentColor;box-shadow:none;margin-top:30px" onclick="toLobby()">Back to the menu</button></div>`;
-}
-window.ackRecap = () => { G.recapAck = true; passScreen(); };
-window.takeTurn = () => { G.seen = G.state.turn; G.handoff = null; G.recapAck = false; UI.kSel = null; UI.dtab = 'paper'; UI.paperIx = null; render(); window.scrollTo(0, 0); };
 
 function waitScreen(noOpp) {
   const v = G.v, k = G.role === 'killer';
@@ -564,7 +525,7 @@ function killerScreen(v) {
           ${opt('alibi', 'Buy an alibi', 'Get a friend to say you were with them on one of those nights.', 2, forced || noScenes || k.prep < 2)}
           ${opt('plant', 'Plant evidence', 'Leave something of a neighbor’s at a scene. The lab sometimes notices.', 3, forced || noScenes || k.prep < 3)}
           ${detail}
-          <div class="row" style="margin-top:14px"><button class="btn red" ${ready ? '' : 'disabled'} onclick="kGo()">${goLabel}</button>${G.mode === 'local' ? '' : `<button class="btn ghost sm" onclick="toLobby()">All my games</button>`}</div>
+          <div class="row" style="margin-top:14px"><button class="btn red" ${ready ? '' : 'disabled'} onclick="kGo()">${goLabel}</button><button class="btn ghost sm" onclick="toLobby()">All my games</button></div>
         </div>
         <div class="card"><h3>What you’ve left behind</h3>
           ${v.scenes.length ? v.scenes.map(sc => `<div style="margin:8px 0 12px"><b>${esc(sc.victim.name)}</b> <span class="small muted">week ${sc.week} · ${esc(sc.district)} · ${E.CARE[sc.care].label.toLowerCase()} · ${sc.alibi === 'friend' ? 'a friend vouches for you' : 'no alibi'}</span>
@@ -724,7 +685,7 @@ function endScreen(v) {
         <div class="small muted">Witness ${esc(sc.witness.who)} ${sc.witness.right ? 'was right' : 'got it wrong'}${sc.witness.done ? '' : ' (never asked)'}. ${sc.alibis[r.killer].bought ? 'The killer had bought an alibi for this night.' : ''}</div>`).join('') || '<p class="muted">No one died.</p>'}
     </div>
     <div class="truth"><h3>What happened, night by night</h3><div class="log" style="max-height:none">${v.events.map(e => `<div><span class="w">Wk ${e.w} ${e.who === 'k' ? 'Killer' : e.who === 'd' ? 'Detective' : ''}</span>${esc(e.t)}</div>`).join('')}</div></div>
-    <div class="row" style="justify-content:center"><button class="btn" onclick="${G.mode === 'local' ? 'newLocal()' : 'toLobby()'}">${G.mode === 'local' ? 'Play again' : 'Back to my games'}</button>${G.mode === 'local' ? '<button class="btn ghost" onclick="toLobby()">Menu</button>' : ''}</div>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="toLobby()">Back to my games</button></div>
   </div>`;
 }
 
