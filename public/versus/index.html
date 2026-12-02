@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<title>Killer vs Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@400;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Two worlds on one page: the killer lives in Nice Quiet Neighbor's sunny suburb (cream paper, teal, mustard, night-blue);
+   the detective works in Murder & Motive's case room (near-black, red tape, typewriter). The newspaper belongs to both. */
+:root{color-scheme:only light;
+  --paper:#f3ead7;--card:#fbf7ee;--ink:#2a2420;--muted:#7b6f61;--line:#dccfb6;
+  --mint:#b9dfd2;--teal:#2d6a64;--mustard:#d8a137;--brick:#a7392d;
+  --night:#1b2131;--night2:#262e42;--nink:#ebe3d0;--nmuted:#9aa0b3;
+  --cbg:#0c0808;--ccard:#191111;--cink:#efe7da;--cmuted:#a8978b;--cline:#4a2d2b;--tape:#8f0d17;--tapeink:#f5eee2;--blood:#ff4040;--ok:#86cda1;
+  --news:#f9f5ea;--newsink:#1d1a16;
+  --f-disp:'DM Serif Display',Georgia,serif;--f-body:Karla,system-ui,sans-serif;--f-news:'Old Standard TT',Georgia,serif;
+  --f-type:'Special Elite','Courier New',monospace;--f-mono:'Courier Prime','Courier New',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body);min-height:100vh}
+body.det{background:var(--cbg);color:var(--cink);font:15.5px/1.55 var(--f-mono)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+body.det :focus-visible{outline-color:var(--blood)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:0 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-weight:400;margin:0;text-wrap:balance}
+.muted{color:var(--muted)} body.det .muted{color:var(--cmuted)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+[hidden]{display:none!important}
+
+/* ---------- buttons ---------- */
+.btn{font-weight:700;border:2px solid var(--ink);background:var(--mustard);color:var(--ink);padding:8px 14px;border-radius:999px;box-shadow:2px 2px 0 var(--ink);transition:transform .08s;text-decoration:none;display:inline-block}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+.btn.ghost{background:transparent}
+.btn.teal{background:var(--mint)}
+.btn.red{background:var(--brick);color:#fff;border-color:#0d111c;box-shadow:2px 2px 0 #0d111c}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.4;box-shadow:none}
+.btn.discord{background:#5865f2;color:#fff;border-color:#2c2f6e;box-shadow:2px 2px 0 #2c2f6e}
+body.det .btn{border-radius:0;background:var(--ccard);color:var(--cink);border-color:var(--cink);box-shadow:none;font-family:var(--f-mono)}
+body.det .btn:hover:not(:disabled){background:var(--cink);color:var(--ccard)}
+body.det .btn.red{border-color:var(--blood);color:var(--blood)}
+body.det .btn.red:hover:not(:disabled){background:var(--blood);color:var(--ccard)}
+body.det .btn.tape{background:var(--tapeink);color:var(--tape);border-color:var(--tapeink)}
+body.det .btn.on{background:var(--cink);color:var(--ccard)}
+
+/* ---------- lobby ---------- */
+.lobby{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+@media(max-width:760px){.lobby{grid-template-columns:1fr}}
+.lobby .half{padding-block:48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;min-width:0}
+.lobby .kside{background:var(--paper);color:var(--ink);align-items:flex-end;text-align:right}
+.lobby .dside{background:var(--cbg);color:var(--cink);font-family:var(--f-mono)}
+@media(max-width:760px){.lobby .kside{align-items:flex-start;text-align:left}}
+.lobby .eyebrow{font:700 12px var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lobby .dside .eyebrow{font-family:var(--f-mono);color:var(--cmuted)}
+.lobby h1.k{font:400 clamp(44px,8vw,86px)/.9 var(--f-disp);color:var(--teal)}
+.lobby h1.k i{color:var(--brick)}
+.lobby h1.d{font:400 clamp(44px,8vw,86px)/.9 var(--f-type);color:var(--cink);text-transform:uppercase}
+.lobby h1.d span{background:var(--tape);color:var(--tapeink);padding:0 .12em}
+.lobby p{max-width:42ch;margin:0}
+.vs{font:400 28px var(--f-disp);font-style:italic;color:var(--brick)}
+.panel-k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 0 var(--line);text-align:left;width:min(100%,440px)}
+.panel-d{background:var(--ccard);border:2px solid var(--cink);padding:16px;width:min(100%,440px)}
+.panel-d h2,.panel-k h2{font-size:22px;margin-bottom:6px}
+.panel-k h2{font-family:var(--f-disp)} .panel-d h2{font-family:var(--f-type)}
+.set{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.set .lb{min-width:110px;font-size:13px;font-weight:700}
+.seg{display:inline-flex;border:2px solid currentColor;border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:4px 11px;font-weight:700;font-size:13px}
+.seg button.on{background:var(--ink);color:var(--card)}
+.panel-d .seg{border-radius:0}.panel-d .seg button.on{background:var(--cink);color:var(--ccard)}
+.games{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.games a,.games button.g{display:flex;justify-content:space-between;gap:10px;border:1px dashed var(--cline);padding:8px 10px;color:var(--cink);text-decoration:none;background:transparent;text-align:left;width:100%}
+.games .yt{color:var(--blood);font-weight:700}
+.who{display:flex;gap:8px;align-items:center}
+.who img{width:28px;height:28px;border-radius:50%;border:2px solid currentColor}
+details.rules{width:min(100%,440px);border:2px dashed var(--cline);padding:8px 12px}
+details.rules summary{cursor:pointer;font-weight:700}
+details.rules ul{margin:8px 0;padding-left:20px}
+.copybox{display:flex;gap:6px;margin-top:8px}
+.copybox input{flex:1;min-width:0;font:inherit;padding:6px 8px;background:var(--cbg);color:var(--cink);border:1px solid var(--cline)}
+
+/* ---------- pass the device ---------- */
+.pass{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.pass.k{background:var(--night);color:var(--nink)}
+.pass.d{background:var(--tape);color:var(--tapeink)}
+.pass h1{font:400 clamp(36px,7vw,64px)/1 var(--f-disp)}
+.pass.d h1{font-family:var(--f-type);text-transform:uppercase}
+.pass p{max-width:46ch;margin:0}
+.pass .btn{font-size:17px;padding:12px 22px}
+.pass .recap{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px;max-width:520px;text-align:left;font-size:14px}
+
+/* ---------- killer (Nice Quiet Neighbor) ---------- */
+.mast{text-align:center;padding-block:18px 0}
+.mast h1{font:400 clamp(30px,5vw,46px)/1 var(--f-disp);color:var(--teal)}
+.mast h1 i{color:var(--brick)}
+.mast .sub{font-style:italic;color:var(--muted);margin-top:4px}
+.fence{height:28px;margin:10px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28'%3E%3Crect x='0' y='11' width='26' height='4' fill='%23fbf7ee' stroke='%23c9b994'/%3E%3Cpath d='M8 28V7l5-6 5 6v21z' fill='%23fbf7ee' stroke='%23c9b994'/%3E%3C/svg%3E") repeat-x bottom}
+.stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-block:12px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip .mini{display:inline-block;width:52px;height:6px;border-radius:4px;background:#e5d9c2;vertical-align:middle;margin-left:6px;overflow:hidden}
+.chip .mini i{display:block;height:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 0 var(--line);min-width:0}
+.card h3{font:400 21px var(--f-disp);margin-bottom:6px}
+.night{background:var(--night);color:var(--nink);border-color:#0d111c;box-shadow:0 3px 0 #0d111c}
+.night .muted{color:var(--nmuted)}
+.night h3{color:#f0c9bd}
+.night .btn.ghost{color:var(--nink);border-color:var(--nink);box-shadow:none}
+.opt{display:block;width:100%;text-align:left;background:var(--night2);border:2px solid #3a4360;border-radius:12px;padding:10px 12px;margin:6px 0;color:var(--nink)}
+.opt b{display:block}
+.opt span{font-size:13px;color:var(--nmuted)}
+.opt.on{border-color:var(--mustard);background:#33300f33;box-shadow:inset 0 0 0 1px var(--mustard)}
+.opt:disabled{opacity:.4}
+.opt .cost{float:right;font-size:12px;font-weight:700;color:var(--mustard)}
+.kick{font:700 11px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--nmuted);margin:12px 0 4px}
+.warn{background:#3a2530;border:1px solid #6b3b45;border-radius:10px;padding:8px 12px;color:#f0c9bd;margin:8px 0;font-size:14px}
+.file dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0;font-size:14px}
+.file dt{color:var(--muted)} .file dd{margin:0;font-weight:700}
+.trace{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.trace:last-child{border-bottom:0}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag.found{background:#f2c9bf;color:var(--brick)}.tag.there{background:#fbeccc;color:#8a6516}.tag.gone{background:#d9eee6;color:var(--teal)}
+.log{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;font-size:14px}
+.log .w{font-weight:700;color:var(--muted);margin-right:6px;font-size:12px}
+body.det .log .w{color:var(--cmuted)}
+.pick3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.pick3 .card.on{outline:3px solid var(--mustard)}
+.pick3 dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:13.5px;margin:6px 0}
+.pick3 dt{color:var(--muted)}.pick3 dd{margin:0}
+
+/* ---------- newspaper (both sides) ---------- */
+.paper{background:var(--news);color:var(--newsink);font-family:var(--f-news);padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:rotate(-.4deg)}
+.paper .np{text-align:center;font-weight:700;font-size:22px;border-bottom:3px double var(--newsink);padding-bottom:4px}
+.paper .dl{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--newsink);padding:3px 0;margin-bottom:8px}
+.paper .hd{font-weight:700;font-size:clamp(22px,3.4vw,30px);text-align:center;line-height:1.02}
+.paper .dk{font-style:italic;text-align:center;font-size:14px;margin:6px 0 8px}
+.paper .tx{font-size:13px;line-height:1.5;column-count:2;column-gap:14px;text-align:justify;hyphens:auto}
+@media(max-width:520px){.paper .tx{column-count:1}}
+.paper.quiet .hd{font-size:20px}
+.papers-nav{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+
+/* ---------- detective (Murder & Motive) ---------- */
+header.tape{background:var(--tape);color:var(--tapeink);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:3px solid var(--tapeink)}
+body.det::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--tape)}
+.hd{max-width:1120px;margin:0 auto;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.hd h1{font:400 1.7rem var(--f-type);text-transform:uppercase}
+.hd .case{font-size:.85rem;line-height:1.2}
+.hd .meter{display:flex;gap:6px 16px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.hd .meter b{font:400 1.35rem var(--f-type)}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pips i{width:9px;height:18px;background:var(--tapeink);display:block}
+.pips i.off{background:transparent;border:2px solid var(--tapeink)}
+.tabs{display:flex;border-bottom:3px solid var(--cink);margin:18px 0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;padding:10px 14px;font:400 1.15rem var(--f-type);white-space:nowrap;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--cink);color:var(--cbg)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.dcard{background:var(--ccard);border:2px solid var(--cink);padding:14px;position:relative;min-width:0}
+.dcard h3{font:400 1.4rem var(--f-type);margin-bottom:2px;padding-right:40px}
+.dcard .sub{color:var(--cmuted);font-size:.9rem;margin-bottom:8px}
+.dcard.sus{border-color:var(--blood);box-shadow:inset 6px 0 0 var(--blood)}
+.dcard.clr{opacity:.55}.dcard.clr h3{text-decoration:line-through}
+.vnum{position:absolute;top:0;right:0;background:var(--cink);color:var(--ccard);padding:2px 9px;font:400 1.05rem var(--f-type)}
+.dcard dl{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:.9rem}
+.dcard dt{color:var(--cmuted)}.dcard dd{margin:0}
+.blk{border-top:1px dashed var(--cline);margin-top:8px;padding-top:6px;font-size:.9rem}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--blood);font-weight:700}
+.clue{border-left:4px solid var(--cink);padding:4px 10px;margin:6px 0;font-size:.92rem}
+.clue.unsure{border-left-color:var(--cmuted);font-style:italic}
+.clue.staged{border-left-color:var(--blood)}
+.clue .src{font:400 .8rem var(--f-type);text-transform:uppercase;letter-spacing:.05em;color:var(--cmuted);display:block}
+.notice{margin:16px 0 0;padding:12px 14px;border-left:8px solid var(--blood);background:var(--ccard);font-weight:700}
+.side{display:grid;gap:16px}
+.dpanel{background:var(--ccard);border:2px solid var(--cink);padding:14px;min-width:0}
+.dpanel h2{font:400 1.4rem var(--f-type);margin-bottom:8px}
+.board{overflow-x:auto;border:2px solid var(--cink)}
+.board table{border-collapse:collapse;font-size:.85rem;min-width:100%}
+.board th,.board td{border:1px solid var(--cline);padding:5px 7px;text-align:center;white-space:nowrap}
+.board th{font-weight:700;background:var(--ccard);position:sticky;top:0}
+.board td.nm{width:1%;text-align:left;font-weight:700;position:sticky;left:0;background:var(--ccard)}
+.board .y{color:var(--ok)}.board .n{color:var(--blood)}.board .q{color:var(--cmuted)}
+.board tr.clr td{opacity:.45}
+.board tr.sus td.nm{color:var(--blood)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(10,8,8,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;border:2px solid var(--ink)}
+body.det .mbox{background:var(--ccard);color:var(--cink);border-radius:0;border-color:var(--cink)}
+.mbox h2{font:400 24px var(--f-disp);margin-bottom:8px}
+body.det .mbox h2{font-family:var(--f-type)}
+.mbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:999px;z-index:60;font-weight:700;max-width:90vw}
+body.det .toast{background:var(--cink);color:var(--cbg);border-radius:0}
+
+/* ---------- end ---------- */
+.endwrap{max-width:900px;margin:0 auto;padding-block:30px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.verdict{text-align:center}
+.verdict h1{font:400 clamp(36px,7vw,64px)/1 var(--f-disp)}
+.truth{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.truth h3{font:400 20px var(--f-disp);margin:10px 0 4px}
+
+/* =================== refreshed look (rounder, softer, more depth) =================== */
+:root{--f-ui:Inter,system-ui,sans-serif;--f-data:'IBM Plex Mono','Courier New',monospace;
+  --kshadow:0 1px 2px rgba(60,40,20,.06),0 8px 24px -8px rgba(60,40,20,.18);
+  --dsurf:rgba(255,245,235,.035);--dsurf2:rgba(255,245,235,.07);--dbord:rgba(239,231,218,.12);--dglow:rgba(143,13,23,.35)}
+/* killer side */
+body.kil,body:not(.det){background:radial-gradient(1200px 600px at 50% -200px,#fff8e8 0%,transparent 70%),var(--paper)}
+.card{border:1px solid rgba(220,207,182,.7);border-radius:20px;box-shadow:var(--kshadow)}
+.night{background:linear-gradient(160deg,#232b40 0%,#171c2a 100%);border:1px solid rgba(255,255,255,.06);box-shadow:0 20px 40px -18px rgba(13,17,28,.7)}
+.opt{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;transition:background .15s,border-color .15s,transform .15s}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.opt.on{border-color:var(--mustard);background:rgba(216,161,55,.12);box-shadow:0 0 0 3px rgba(216,161,55,.18)}
+.btn{border:0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 12px -4px rgba(0,0,0,.25);padding:10px 18px;transition:transform .12s,box-shadow .12s,filter .12s}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05)}
+.btn:active:not(:disabled){transform:translateY(0);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.btn.ghost{box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.red{background:linear-gradient(180deg,#bb4335,#962f24);border:0;box-shadow:0 6px 16px -6px rgba(167,57,45,.7)}
+.btn.discord{border:0;box-shadow:0 6px 16px -6px rgba(88,101,242,.7)}
+.chip{border:1px solid rgba(220,207,182,.8);box-shadow:0 1px 2px rgba(60,40,20,.05);padding:7px 14px;background:rgba(251,247,238,.85);backdrop-filter:blur(6px)}
+.chip .mini{height:7px}
+.panel-k{border-radius:20px;border:1px solid rgba(220,207,182,.7);box-shadow:var(--kshadow)}
+.seg{border:1.5px solid rgba(42,36,32,.25);background:rgba(255,255,255,.5);padding:2px;gap:2px}
+.seg button{border-radius:999px}
+.tag{padding:2px 10px}
+.paper{border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.08),0 18px 36px -14px rgba(0,0,0,.35)}
+.pick3 .card{transition:transform .15s,box-shadow .15s}.pick3 .card:hover{transform:translateY(-2px)}
+.pick3 .card.on{outline:0;box-shadow:0 0 0 3px var(--mustard),var(--kshadow)}
+/* detective side */
+body.det{font-family:var(--f-ui);font-size:15px;line-height:1.55;background:radial-gradient(900px 500px at 85% -120px,var(--dglow),transparent 70%),radial-gradient(700px 400px at 0% 100%,rgba(143,13,23,.12),transparent 70%),#0d0909;background-attachment:fixed}
+header.tape{background:linear-gradient(90deg,rgba(143,13,23,.92),rgba(110,10,18,.88));backdrop-filter:blur(10px);border-bottom:1px solid rgba(245,238,226,.18);box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.hd h1{font-size:1.5rem;letter-spacing:.02em}
+.hd .case{font-family:var(--f-data);font-size:.78rem;opacity:.85}
+.pips{gap:4px}.pips i{width:10px;height:10px;border-radius:50%}
+.pips i.off{border:1.5px solid var(--tapeink);opacity:.6}
+body.det .btn{font-family:var(--f-ui);font-weight:600;font-size:.88rem;border-radius:10px;background:var(--dsurf2);color:var(--cink);border:1px solid var(--dbord);box-shadow:none;padding:8px 13px}
+body.det .btn:hover:not(:disabled){background:rgba(255,245,235,.14);color:var(--cink);transform:translateY(-1px)}
+body.det .btn small{font-family:var(--f-data);font-weight:400;opacity:.65;margin-left:2px}
+body.det .btn.tape{background:var(--tapeink);color:var(--tape);border-color:transparent;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+body.det .btn.tape:hover:not(:disabled){background:#fff;color:var(--tape)}
+body.det .btn.red{background:rgba(255,64,64,.1);border-color:rgba(255,64,64,.45);color:#ff7a7a}
+body.det .btn.red:hover:not(:disabled){background:var(--blood);color:#fff}
+body.det .btn.on{background:var(--cink);color:#140d0d;border-color:var(--cink)}
+.tabs{border:1px solid var(--dbord);background:var(--dsurf);border-radius:14px;padding:4px;gap:4px;display:inline-flex;max-width:100%}
+.tabs button{font:600 .92rem var(--f-ui);border-radius:10px;min-height:38px;padding:8px 14px;color:var(--cmuted)}
+.tabs button:hover{color:var(--cink)}
+.tabs button[aria-selected="true"]{background:var(--cink);color:#140d0d}
+.dcard,.dpanel{background:linear-gradient(180deg,rgba(255,245,235,.05),rgba(255,245,235,.025));border:1px solid var(--dbord);border-radius:18px;padding:18px;box-shadow:0 18px 40px -24px rgba(0,0,0,.8);transition:border-color .15s,transform .15s}
+.dcard:hover{border-color:rgba(239,231,218,.22)}
+.dcard h3{font-size:1.3rem}
+.dpanel h2{font-size:1.25rem}
+.dcard.sus{border-color:rgba(255,64,64,.55);box-shadow:0 0 0 1px rgba(255,64,64,.25),0 18px 40px -24px rgba(255,64,64,.4)}
+.vnum{top:14px;right:14px;border-radius:999px;background:var(--dsurf2);color:var(--cmuted);font:500 .78rem var(--f-data);padding:3px 9px;border:1px solid var(--dbord)}
+.dcard dl{font-size:.86rem;gap:3px 12px}
+.dcard dt{font:500 .72rem var(--f-data);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.dcard .sub{font-size:.85rem}
+.blk{border-top:1px solid var(--dbord);font-size:.86rem}
+.clue{border:0;border-radius:12px;background:var(--dsurf2);padding:9px 12px;font-size:.88rem;box-shadow:inset 3px 0 0 var(--cink)}
+.clue.unsure{box-shadow:inset 3px 0 0 var(--cmuted)}
+.clue.staged{box-shadow:inset 3px 0 0 var(--blood);background:rgba(255,64,64,.08)}
+.clue .src{font:500 .7rem var(--f-data);letter-spacing:.08em;margin-bottom:2px}
+.notice{border:1px solid rgba(255,64,64,.35);border-left:0;border-radius:14px;background:rgba(255,64,64,.08);font-weight:600}
+.board{border:1px solid var(--dbord);border-radius:16px;background:var(--dsurf)}
+.board th,.board td{border:0;border-bottom:1px solid var(--dbord);padding:8px 10px}
+.board th{background:#1a1212;font-weight:600;font-size:.8rem}
+.board td.nm{background:#150f0f}
+.board tbody tr:hover td{background:rgba(255,245,235,.04)}
+.board .y,.board .n{font-weight:700}
+/* shared */
+.modal{background:rgba(10,8,8,.55);backdrop-filter:blur(6px)}
+.mbox{border:0;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:22px}
+body.det .mbox{border-radius:22px;background:#1b1313;border:1px solid var(--dbord)}
+.toast{box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+body.det .toast{border-radius:999px}
+.panel-d{border:1px solid var(--dbord);border-radius:20px;background:linear-gradient(180deg,rgba(255,245,235,.05),rgba(255,245,235,.02));box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+.panel-d .seg{border-radius:999px;border-color:var(--dbord);background:var(--dsurf)}
+.panel-d .seg button.on{background:var(--cink);color:#140d0d}
+.lobby .dside{font-family:var(--f-ui);background:radial-gradient(700px 400px at 100% 0%,var(--dglow),transparent 70%),#0d0909}
+.lobby .dside p{color:#d9cfc2}
+details.rules{border:1px solid var(--dbord);border-radius:14px;background:var(--dsurf)}
+.games a,.games button.g{border:1px solid var(--dbord);border-radius:12px;background:var(--dsurf)}
+.copybox input{border-radius:10px;border:1px solid var(--dbord);background:rgba(0,0,0,.3)}
+.pass.k{background:radial-gradient(800px 500px at 50% 0%,#2d3752,transparent 70%),#151a27}
+.pass.d{background:radial-gradient(800px 500px at 50% 0%,#b0151f,transparent 70%),#6d0a12}
+.pass .recap{border-radius:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.truth{border-radius:20px;box-shadow:var(--kshadow)}
+.panel-d .btn.discord{margin-top:10px}
+.lobby h1.d span{border-radius:10px;padding:0 .14em;box-shadow:0 14px 30px -14px rgba(143,13,23,.9)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="pass k"><h1>Killer vs Detective</h1><p>Loading…</p></div></div>
+<div id="modal" class="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module">
+import * as E from './engine.js';
+
+/* ================= state & plumbing ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ucf = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const LOCAL_KEY = 'kvd_local';
+const ONLINE = location.protocol.startsWith('http') && !/claude|claudeusercontent|localhost:8000/.test(location.hostname);
+
+// G describes the game being shown.
+//   mode 'local': G.state is the full engine state; G.seen = which role is holding the device now (or null for the pass screen)
+//   mode 'online': G.id, G.role, G.v (the server's view for this player), G.rev
+let G = null, UI = { dtab: 'paper', kSel: null, paperIx: null, lobby: { weeks: 10, bodies: 4, role: 'random' } };
+let NET = { user: null, checked: false, games: null, err: null };
+let pollT = null;
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+function modal(html) { $('#mbox').innerHTML = html; $('#modal').hidden = false; const f = $('#mbox button'); f && f.focus(); }
+function closeModal() { $('#modal').hidden = true; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}) } });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error((j && j.error) || ('Error ' + r.status)); e.status = r.status; e.body = j; throw e; }
+  return j;
+}
+
+/** The view for whoever is looking right now. */
+function V() { return G.mode === 'local' ? E.view(G.state, G.seen) : G.v; }
+function myRole() { return G.mode === 'local' ? G.seen : G.role; }
+
+async function doAct(a) {
+  closeModal();
+  if (a.type !== 'mark') UI.kSel = null;
+  if (G.mode === 'local') {
+    const before = G.state.turn, role = G.seen;
+    const evBefore = G.state.events.length;
+    const r = E.act(G.state, role, a);
+    if (!r.ok) return toast(r.error);
+    LS.set(LOCAL_KEY, G.state);
+    if (G.state.result) { G.seen = 'over'; return render(); }
+    if (G.state.turn !== before) { G.handoff = { from: role, recap: G.state.events.slice(evBefore).filter(e => e.who === (role === 'killer' ? 'k' : 'd')).map(e => e.t) }; G.seen = null; }
+    return render();
+  }
+  try {
+    const r = await api('/api/versus/move', { method: 'POST', body: JSON.stringify({ id: G.id, rev: G.rev, action: a }) });
+    G.v = r.view; G.rev = r.rev; render(); if (G.v.turn !== G.role) startPoll();
+  } catch (e) { toast(e.message); if (e.status === 409) loadOnline(G.id); }
+}
+window.doAct = doAct;
+
+/* ================= lobby ================= */
+function lobby() {
+  document.body.className = '';
+  stopPoll();
+  const L = UI.lobby, saved = LS.get(LOCAL_KEY);
+  const seg = (key, opts) => `<span class="seg">${opts.map(([v, l]) => `<button class="${L[key] == v ? 'on' : ''}" onclick="setL('${key}','${v}')">${l}</button>`).join('')}</span>`;
+  const settings = `<div class="set"><span class="lb">Game length</span>${seg('weeks', [[8, '8 weeks'], [10, '10'], [12, '12']])}</div>
+    <div class="set"><span class="lb">Killer wins at</span>${seg('bodies', [[3, '3 bodies'], [4, '4'], [5, '5'], [6, '6']])}</div>`;
+  let online = '';
+  if (!ONLINE) online = `<p class="small" style="color:var(--cmuted)">Online games run on beyondthealibi.com. This copy is for trying it on one device.</p>`;
+  else if (!NET.checked) online = `<p class="small">Checking your login…</p>`;
+  else if (!NET.user) online = `<p>Log in with Discord to start a game against someone in the server. You take turns whenever you like, and the site pings you on Discord when it's your move.</p><a class="btn discord" href="/api/auth/login?next=${encodeURIComponent(location.pathname + location.search)}">Log in with Discord</a>`;
+  else {
+    online = `<div class="who"><img src="${esc(NET.user.avatar)}" alt=""><b>${esc(NET.user.name)}</b> <a class="small" style="color:var(--cmuted);margin-left:auto" href="/api/auth/logout?next=/versus/">Log out</a></div>
+      ${settings}
+      <div class="set"><span class="lb">You play</span>${seg('role', [['killer', 'Killer'], ['detective', 'Detective'], ['random', 'Random']])}</div>
+      <div class="row"><button class="btn tape" onclick="newOnline()">Start a game and get an invite link</button></div>
+      ${NET.invite ? `<div class="copybox"><input id="invite" readonly value="${esc(NET.invite)}"><button class="btn sm" onclick="copyInvite()">Copy</button></div><p class="small" style="color:var(--cmuted);margin:6px 0 0">Send this link to your opponent. Whoever opens it first gets the other role.</p>` : ''}
+      <h2 style="margin-top:16px">Your cases</h2>
+      <div class="games">${NET.games == null ? '<span class="small">Loading…</span>' : NET.games.length ? NET.games.map(g => `<button class="g" onclick="loadOnline('${g.id}')"><span>${esc(g.label)}</span><span class="${g.yourTurn ? 'yt' : ''}">${esc(g.status)}</span></button>`).join('') : '<span class="small" style="color:var(--cmuted)">No games yet.</span>'}</div>`;
+    if (NET.err) online += `<p class="bad small">${esc(NET.err)}</p>`;
+  }
+  $('#app').innerHTML = `<div class="lobby">
+    <section class="half kside">
+      <div class="eyebrow">Nice Quiet Neighbor</div>
+      <h1 class="k">The <i>Killer</i></h1>
+      <p>You're one of twelve ordinary people in a small town. Each night you choose: strike, lie low, go back and clean a scene, buy yourself an alibi, or plant someone else's things where the police will find them.</p>
+      <div class="panel-k">
+        <h2>Play on one device</h2>
+        <p class="small muted" style="margin-bottom:6px">Pass the phone or laptop back and forth. The screen hides each side's secrets between turns.</p>
+        ${settings}
+        <div class="row" style="margin-top:10px"><button class="btn" onclick="newLocal()">New game</button>${saved && !saved.result ? `<button class="btn teal" onclick="resumeLocal()">Resume week ${saved.week}</button>` : ''}</div>
+      </div>
+      <div class="vs">vs.</div>
+    </section>
+    <section class="half dside">
+      <div class="eyebrow">Murder &amp; Motive</div>
+      <h1 class="d">The <span>Detective</span></h1>
+      <p>Every morning the paper tells you what happened overnight. You have four hours a day to work the scenes, question the town, and pull records. You get one arrest. Make it count.</p>
+      <div class="panel-d"><h2>Play online</h2>${online}</div>
+      <details class="rules"><summary>How to win</summary><ul>
+        <li><b>Detective</b> wins by arresting the killer. One arrest only, and on the last day you must make it.</li>
+        <li><b>Killer</b> wins by reaching the body count, or if the detective arrests the wrong person.</li>
+        <li>The killer's <b>need</b> grows every week. At 100 they have to go out, ready or not.</li>
+        <li>Careful kills cost <b>preparation</b>. Lying low builds it back up.</li>
+        <li>Witnesses can be wrong. Suspects can lie. Evidence can be planted.</li>
+      </ul></details>
+    </section></div>`;
+}
+window.setL = (k, v) => { UI.lobby[k] = isNaN(v) ? v : Number(v); lobby(); };
+window.newLocal = () => {
+  const saved = LS.get(LOCAL_KEY);
+  if (saved && !saved.result && !newLocal.ok) { newLocal.ok = true; return modal(`<h2>Start over?</h2><p>The game in week ${saved.week} will be lost.</p><div class="choices"><button class="btn red" onclick="newLocal()">Start a new game</button><button class="btn ghost" onclick="closeModal()">Keep it</button></div>`); }
+  newLocal.ok = false; closeModal();
+  const s = E.newGame({ weeks: UI.lobby.weeks, bodies: UI.lobby.bodies });
+  LS.set(LOCAL_KEY, s);
+  G = { mode: 'local', state: s, seen: null, handoff: null }; render();
+};
+window.resumeLocal = () => { G = { mode: 'local', state: LS.get(LOCAL_KEY), seen: null, handoff: null }; render(); };
+window.copyInvite = () => { const i = $('#invite'); navigator.clipboard?.writeText(i.value).then(() => toast('Copied'), () => { i.select(); }); };
+
+/* ================= online ================= */
+async function netInit() {
+  if (!ONLINE) return;
+  try { const m = await api('/api/auth/me'); NET.user = m.user; } catch { NET.user = null; }
+  NET.checked = true;
+  const q = new URLSearchParams(location.search), join = q.get('join'), g = q.get('g');
+  if (NET.user && join) { try { const r = await api('/api/versus/join', { method: 'POST', body: JSON.stringify({ id: join }) }); history.replaceState(null, '', '/versus/?g=' + r.id); return loadOnline(r.id); } catch (e) { NET.err = e.message; } }
+  if (NET.user && g) return loadOnline(g);
+  if (!G) lobby();
+  if (NET.user) { try { NET.games = (await api('/api/versus/mine')).games; } catch (e) { NET.games = []; NET.err = e.message; } if (!G) lobby(); }
+}
+window.newOnline = async () => {
+  try {
+    const r = await api('/api/versus/new', { method: 'POST', body: JSON.stringify({ role: UI.lobby.role, weeks: UI.lobby.weeks, bodies: UI.lobby.bodies }) });
+    NET.invite = location.origin + '/versus/?join=' + r.id;
+    NET.games = (await api('/api/versus/mine')).games; lobby();
+  } catch (e) { toast(e.message); }
+};
+async function loadOnline(id) {
+  try {
+    const r = await api('/api/versus/game?id=' + encodeURIComponent(id));
+    if (!r.role) { NET.err = 'That game is between two other people.'; G = null; return lobby(); }
+    G = { mode: 'online', id, role: r.role, v: r.view, rev: r.rev, opp: r.opponent, waitingForOpponent: r.waiting, invite: r.invite };
+    if (location.search !== '?g=' + id) history.replaceState(null, '', '/versus/?g=' + id);
+    render();
+    if (r.view.turn !== r.role || r.waiting) startPoll();
+  } catch (e) { NET.err = e.message; G = null; lobby(); }
+}
+window.loadOnline = loadOnline;
+function startPoll() {
+  stopPoll();
+  pollT = setInterval(async () => {
+    if (document.hidden || !G || G.mode !== 'online') return;
+    try { const r = await api(`/api/versus/game?id=${encodeURIComponent(G.id)}&peek=1`); if (r.rev !== G.rev || r.waiting !== G.waitingForOpponent) { stopPoll(); loadOnline(G.id); } } catch {}
+  }, 15000);
+}
+function stopPoll() { clearInterval(pollT); pollT = null; }
+window.toLobby = () => { G = null; history.replaceState(null, '', '/versus/'); lobby(); if (NET.user) api('/api/versus/mine').then(r => { NET.games = r.games; if (!G) lobby(); }).catch(() => {}); };
+
+/* ================= router ================= */
+function render() {
+  if (!G) return lobby();
+  if (G.mode === 'local') {
+    const s = G.state;
+    if (s.result) return endScreen(E.view(s, 'detective'));
+    if (G.seen == null) return passScreen();
+    return G.seen === 'killer' ? killerScreen(V()) : detScreen(V());
+  }
+  const v = G.v;
+  if (v.result) return endScreen(v);
+  if (G.waitingForOpponent) return waitScreen(true);
+  if (v.turn !== G.role) return waitScreen(false);
+  return G.role === 'killer' ? killerScreen(v) : detScreen(v);
+}
+
+function passScreen() {
+  const s = G.state, to = s.turn, h = G.handoff;
+  document.body.className = '';
+  const k = to === 'killer';
+  const title = k ? (s.phase === 'setup' ? 'The Killer goes first' : `Night ${s.week}`) : `Morning, week ${s.week}`;
+  const recap = h && h.recap.length ? `<div class="recap"><b>${h.from === 'killer' ? 'Your night' : 'Your day'}, for your eyes only:</b><br>${h.recap.map(esc).join('<br>')}<br><br><i>Now hand it over.</i></div>` : '';
+  $('#app').innerHTML = `<div class="pass ${k ? 'k' : 'd'}">
+    ${h && h.recap.length && !G.recapAck ? recap + `<button class="btn ${k ? '' : 'tape'}" onclick="ackRecap()">Hide this and pass the device</button>` :
+    `<h1>${title}</h1><p>${k ? 'Detective, look away. Hand the device to the Killer.' : 'Killer, look away. Hand the device to the Detective.'}</p>
+    <button class="btn ${k ? 'red' : 'tape'}" onclick="takeTurn()">${k ? "I'm the Killer. Show me." : "I'm the Detective. Show me."}</button>`}
+    <button class="btn ghost sm" style="color:inherit;border-color:currentColor;box-shadow:none;margin-top:30px" onclick="toLobby()">Back to the menu</button></div>`;
+}
+window.ackRecap = () => { G.recapAck = true; passScreen(); };
+window.takeTurn = () => { G.seen = G.state.turn; G.handoff = null; G.recapAck = false; UI.kSel = null; UI.dtab = 'paper'; UI.paperIx = null; render(); window.scrollTo(0, 0); };
+
+function waitScreen(noOpp) {
+  const v = G.v, k = G.role === 'killer';
+  document.body.className = '';
+  $('#app').innerHTML = `<div class="pass ${k ? 'k' : 'd'}">
+    <h1>${noOpp ? 'Waiting for an opponent' : k ? 'The detective is working' : 'Night has fallen'}</h1>
+    <p>${noOpp ? 'Send this link to the person you want to play. Whoever opens it first takes the other side.' : `${esc(G.opp || 'Your opponent')} is taking their turn. You'll get a ping on Discord when it's your move. This page checks every 15 seconds too.`}</p>
+    ${noOpp && G.invite ? `<div class="copybox" style="width:min(100%,460px)"><input id="invite" readonly value="${esc(G.invite)}"><button class="btn sm" onclick="copyInvite()">Copy</button></div>` : ''}
+    ${!noOpp && v.papers.length ? `<div style="max-width:560px;width:100%;color:var(--newsink)">${paperHTML(v, v.papers[v.papers.length - 1])}</div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn ${k ? '' : 'tape'}" onclick="reloadGame()">Check now</button><button class="btn ghost" style="color:inherit;border-color:currentColor;box-shadow:none" onclick="toLobby()">All my games</button></div></div>`;
+}
+window.reloadGame = () => G && loadOnline(G.id);
+
+/* ================= newspaper ================= */
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+function paperHTML(v, P) {
+  if (!P) return '';
+  return `<article class="paper ${P.kind === 'quiet' ? 'quiet' : ''}"><div class="np">${esc(v.paper)}</div>
+    <div class="dl"><span>Week ${P.w}</span><span>${P.kind === 'murder' ? 'Extra' : P.kind === 'final' ? 'Final edition' : 'Morning edition'}</span><span>Five cents</span></div>
+    <div class="hd">${esc(P.head)}</div><div class="dk">${esc(P.deck)}</div><div class="tx">${esc(P.body)}</div></article>`;
+}
+function papersBlock(v) {
+  const n = v.papers.length; if (!n) return '';
+  const ix = UI.paperIx == null || UI.paperIx >= n ? n - 1 : UI.paperIx;
+  return `${paperHTML(v, v.papers[ix])}<div class="papers-nav">${n > 1 ? `<button class="btn sm ghost" ${ix ? '' : 'disabled'} onclick="paperGo(${ix - 1})">Older</button><span class="small" style="align-self:center">${ix + 1} of ${n}</span><button class="btn sm ghost" ${ix < n - 1 ? '' : 'disabled'} onclick="paperGo(${ix + 1})">Newer</button>` : ''}</div>`;
+}
+window.paperGo = i => { UI.paperIx = i; render(); };
+
+/* ================= killer ================= */
+function meter(v, col) { return `<span class="mini"><i style="width:${Math.max(0, Math.min(100, v))}%;background:${col}"></i></span>`; }
+function killerScreen(v) {
+  document.body.className = 'kil';
+  if (v.phase === 'setup') return killerSetup(v);
+  const me = v.people[v.killer], k = v.k, sel = UI.kSel || (UI.kSel = { type: k.forced ? 'strike' : null });
+  const needCol = k.need >= 75 ? '#a7392d' : k.need >= 50 ? '#d8a137' : '#2d6a64';
+  const lastDay = v.week >= v.weeks;
+  const myEvents = v.events.filter(e => e.w >= v.week - 1).slice(-6);
+  // the night menu
+  const opt = (type, label, desc, cost, dis) => `<button class="opt ${sel.type === type ? 'on' : ''}" ${dis ? 'disabled' : ''} onclick="kSel({type:'${type}'})"><span class="cost">${cost ? cost + ' prep' : ''}</span><b>${label}</b><span>${desc}</span></button>`;
+  const noScenes = !v.scenes.length, forced = k.forced;
+  let detail = '';
+  if (sel.type === 'strike') {
+    detail = `<div class="kick">Who</div>${k.prey.map(p => `<button class="opt ${sel.prey === p.i ? 'on' : ''}" onclick="kSel({prey:${p.i}})"><b>${esc(p.name)}, ${p.age}</b><span>${esc(ucf(p.occ))}. Walks home ${esc(p.loc)} in ${esc(p.district)}${p.district === me.district ? ', your own neighborhood' : ''}.</span></button>`).join('')}
+      <div class="kick">How careful</div>${Object.entries(E.CARE).map(([id, c]) => { const dis = c.prep > k.prep || (forced && id === 'meticulous'); return `<button class="opt ${sel.care === id ? 'on' : ''}" ${dis ? 'disabled' : ''} onclick="kSel({care:'${id}'})"><span class="cost">${c.prep ? c.prep + ' prep' : 'free'}</span><b>${c.label}</b><span>${c.x} Leaves about ${c.items} traces.${dis ? (forced && id === 'meticulous' ? ' No time for that tonight.' : ' Not enough preparation.') : ''}</span></button>`; }).join('')}`;
+  } else if (sel.type === 'cleanup' || sel.type === 'alibi' || sel.type === 'plant') {
+    detail = `<div class="kick">Which night</div>${v.scenes.map(sc => { const there = sc.traces.filter(t => !t.found && !t.gone && t.kind === 'forensic').length; const dis = sel.type === 'cleanup' ? !there : sel.type === 'alibi' ? sc.alibi !== 'alone' : false;
+      return `<button class="opt ${sel.scene === sc.id ? 'on' : ''}" ${dis ? 'disabled' : ''} onclick="kSel({scene:'${sc.id}'})"><b>${esc(sc.victim.name)} · week ${sc.week}</b><span>${esc(sc.loc)} in ${esc(sc.district)}. ${sel.type === 'cleanup' ? (there ? `${there} trace${there > 1 ? 's' : ''} still out there.` : 'Nothing left you can reach.') : sel.type === 'alibi' ? (sc.alibi === 'alone' ? 'Right now you were "home alone."' : 'A friend already vouches for you.') : ''}</span></button>`; }).join('')}`;
+    if (sel.type === 'plant') detail += `<div class="kick">Whose things</div>${v.people.filter(p => p.id !== v.killer).map(p => `<button class="opt ${sel.target === p.id ? 'on' : ''}" onclick="kSel({target:${p.id}})"><b>${esc(p.name)}</b><span>${esc(ucf(p.occ))}, ${esc(p.district)}. ${esc(p.hair)} hair, ${esc(p.build)}.</span></button>`).join('')}`;
+  }
+  const ready = sel.type === 'lielow' || (sel.type === 'strike' && sel.prey != null && sel.care) || ((sel.type === 'cleanup' || sel.type === 'alibi') && sel.scene) || (sel.type === 'plant' && sel.scene && sel.target != null);
+  const goLabel = sel.type === 'strike' ? 'Go out tonight' : sel.type === 'lielow' ? 'Stay in' : sel.type === 'cleanup' ? 'Go back and clean up' : sel.type === 'alibi' ? 'Make the call' : sel.type === 'plant' ? 'Plant it' : 'Choose something';
+  $('#app').innerHTML = `<div class="wrap">
+    <div class="mast"><h1>Killer <i>vs</i> Detective</h1><div class="sub">${esc(v.town)}, where nothing ever happens</div></div>
+    <div class="fence"></div>
+    <div class="stats">
+      <span class="chip">Week <b>${v.week}</b> of ${v.weeks}</span>
+      <span class="chip">Bodies <b>${v.bodies}</b> of ${v.bodiesGoal}</span>
+      <span class="chip">The need <b>${k.need}</b>${meter(k.need, needCol)}</span>
+      <span class="chip">Preparation <b>${k.prep}</b>${meter(k.prep / 8 * 100, '#2d6a64')}</span>
+      <span class="chip">You are <b>${esc(me.name)}</b></span>
+    </div>
+    <div class="grid2">
+      <div class="col">
+        <div class="card night">
+          <h3>Night ${v.week}</h3>
+          <p class="muted" style="margin:0">Your family is asleep. ${forced ? 'The need is at 100. You are going out tonight whether you planned it or not.' : 'What happens tonight stays offscreen. Everything around it doesn’t.'}</p>
+          ${k.watched ? `<div class="warn">An unmarked car has been parked across the street all evening. Two men in it, not talking.</div>` : ''}
+          ${lastDay ? `<div class="warn">This is the last week. After tomorrow the detective has to make an arrest.</div>` : ''}
+          ${v.bodies === v.bodiesGoal - 1 ? `<div class="warn">One more and you win.</div>` : ''}
+          <div class="kick">Tonight</div>
+          ${opt('strike', 'Go out', 'Pick someone and choose how careful to be. Resets the need.', 0, false)}
+          ${opt('lielow', 'Lie low', 'Stay in, plan, and build up 3 preparation instead of 1.', 0, forced)}
+          ${opt('cleanup', 'Clean up a scene', 'Go back and remove up to two traces the police haven’t collected yet. Someone might see your car.', 2, forced || noScenes || k.prep < 2)}
+          ${opt('alibi', 'Buy an alibi', 'Get a friend to say you were with them on one of those nights.', 2, forced || noScenes || k.prep < 2)}
+          ${opt('plant', 'Plant evidence', 'Leave something of a neighbor’s at a scene. The lab sometimes notices.', 3, forced || noScenes || k.prep < 3)}
+          ${detail}
+          <div class="row" style="margin-top:14px"><button class="btn red" ${ready ? '' : 'disabled'} onclick="kGo()">${goLabel}</button>${G.mode === 'local' ? '' : `<button class="btn ghost sm" onclick="toLobby()">All my games</button>`}</div>
+        </div>
+        <div class="card"><h3>What you’ve left behind</h3>
+          ${v.scenes.length ? v.scenes.map(sc => `<div style="margin:8px 0 12px"><b>${esc(sc.victim.name)}</b> <span class="small muted">week ${sc.week} · ${esc(sc.district)} · ${E.CARE[sc.care].label.toLowerCase()} · ${sc.alibi === 'friend' ? 'a friend vouches for you' : 'no alibi'}</span>
+            ${sc.traces.map(t => `<div class="trace"><span>${esc(ucf(t.name))}${t.kind === 'planted' ? '' : ` <span class="muted">(${esc(E.fmtVal(t.trait, t.val))})</span>`}</span><span class="tag ${t.found ? 'found' : t.gone ? 'gone' : 'there'}">${t.found ? 'Police have it' : t.gone === 'cleaned' ? 'Cleaned up' : t.gone ? 'Washed away' : 'Still out there'}</span></div>`).join('')}
+            <div class="small muted" style="margin-top:4px">${sc.released ? 'Police tape is down. They’re done with the scene.' : sc.processed ? 'Forensics has been through it, and the tape is still up.' : 'Nobody from the lab has been out yet.'} ${sc.canvassed ? 'They knocked on doors.' : ''} ${sc.autopsy ? 'The autopsy is done.' : ''}</div></div>`).join('') : '<p class="muted small">Nothing yet. Your hands are clean.</p>'}
+        </div>
+      </div>
+      <div class="col">
+        <div class="card"><h3>The morning paper</h3>${papersBlock(v)}</div>
+        <div class="card"><h3>What you’ve heard</h3><div class="log">${v.events.slice().reverse().map(e => `<div><span class="w">Wk ${e.w}</span>${esc(e.t)}</div>`).join('') || '<span class="muted small">Nothing yet.</span>'}</div></div>
+        <div class="card file"><h3>Your file</h3><p class="small muted" style="margin:0">This is what the detective would find if they knew where to look.</p>
+          <dl><dt>Name</dt><dd>${esc(me.name)}, ${me.age}</dd><dt>Work</dt><dd>${esc(ucf(me.occ))}</dd><dt>Lives in</dt><dd>${esc(me.district)}</dd><dt>Looks</dt><dd>${esc(me.height)}, ${esc(me.build)}, ${esc(me.hair)} hair</dd><dt>Drives</dt><dd>${esc(me.vehicle)}</dd><dt>Shoe size</dt><dd>${me.shoe}</dd><dt>Blood type</dt><dd>${esc(me.blood)}</dd><dt>Hand</dt><dd>${esc(me.hand)}</dd><dt>Habit</dt><dd>${esc(me.habit)}</dd></dl>
+          <p class="small muted">Suspects lie in interviews. You always will. Records don’t.</p></div>
+      </div>
+    </div></div>`;
+}
+window.kSel = o => { const t = UI.kSel || {}; UI.kSel = o.type && o.type !== t.type ? { type: o.type } : { ...t, ...o }; render(); };
+window.kGo = () => {
+  const s = UI.kSel; if (!s) return;
+  const a = { type: s.type, prey: s.prey, care: s.care, scene: s.scene, target: s.target };
+  if (s.type === 'strike') {
+    const v = V(), p = v.k.prey.find(x => x.i === s.prey);
+    return modal(`<h2>Go out tonight?</h2><p>${esc(p.name)}, ${esc(p.loc)}. ${E.CARE[s.care].label}. There's no taking it back.</p><div class="choices"><button class="btn red" onclick='doAct(${JSON.stringify(a)})'>Go</button><button class="btn ghost" onclick="closeModal()">Not yet</button></div>`);
+  }
+  doAct(a);
+};
+function killerSetup(v) {
+  const sel = UI.kSel || (UI.kSel = {});
+  $('#app').innerHTML = `<div class="wrap">
+    <div class="mast"><h1>Who are <i>you</i>?</h1><div class="sub">${esc(v.town)}. Twelve neighbors. One of them is about to become a killer.</div></div><div class="fence"></div>
+    <p style="max-width:62ch;margin:16px auto 0;text-align:center">Pick the life you'll hide behind. The detective will see the same twelve faces you do, but not your shoe size, your blood type, or which hand you use. Those are the details you'll leave behind.</p>
+    <div class="pick3">${v.offers.map(id => { const p = v.people[id]; return `<button class="card ${sel.pid === id ? 'on' : ''}" style="text-align:left" onclick="kSel({pid:${id}})"><h3>${esc(p.name)}</h3><div class="small muted">${esc(ucf(p.occ))}, ${p.age}</div>
+      <dl><dt>Lives in</dt><dd>${esc(p.district)}</dd><dt>Looks</dt><dd>${esc(p.height)}, ${esc(p.build)}, ${esc(p.hair)}</dd><dt>Drives</dt><dd>${esc(p.vehicle)}</dd><dt>Shoe</dt><dd>${p.shoe}</dd><dt>Blood</dt><dd>${esc(p.blood)}</dd><dt>Hand</dt><dd>${esc(p.hand)}</dd><dt>Habit</dt><dd>${esc(p.habit)}</dd></dl></button>`; }).join('')}</div>
+    <div class="card night" style="margin-top:16px"><h3>Your way of doing it</h3><p class="muted small" style="margin:0">The detective learns this from the first autopsy. It never changes.</p>
+      ${E.METHODS.map(([id, l]) => `<button class="opt ${sel.method === id ? 'on' : ''}" onclick="kSel({method:'${id}'})"><b>${esc(ucf(l))}</b></button>`).join('')}
+      <div class="row" style="margin-top:12px"><button class="btn red" ${sel.pid != null && sel.method ? '' : 'disabled'} onclick="doAct({type:'choose',pid:${sel.pid},method:'${sel.method}'})">Become ${sel.pid != null ? esc(v.people[sel.pid].name) : '…'}</button></div></div>
+  </div>`;
+}
+
+/* ================= detective ================= */
+function detScreen(v) {
+  document.body.className = 'det';
+  const d = v.d, lastDay = v.week >= v.weeks;
+  const pips = Array.from({ length: 4 }, (_, i) => `<i class="${i < d.ap ? '' : 'off'}"></i>`).join('');
+  const tabs = [['paper', 'Morning'], ['scenes', `Scenes (${v.scenes.length})`], ['suspects', 'Suspects'], ['board', 'Board'], ['notes', 'Notes']];
+  const today = v.events.filter(e => e.w === v.week);
+  let body = '';
+  if (UI.dtab === 'paper') body = `<div class="grid2"><div class="col">${papersBlock(v)}</div><div class="col">
+      <div class="dpanel"><h2>On your desk</h2>${today.length ? today.map(e => `<div class="clue">${esc(e.t)}</div>`).join('') : `<p class="small" style="color:var(--cmuted);margin:0">Nothing new this morning.</p>`}</div>
+      <div class="dpanel"><h2>How your day works</h2><p class="small" style="margin:0">You have 4 hours. Processing a scene, knocking on doors, an autopsy, an interview, or checking an alibi takes 1 hour. Pulling records takes 2 and comes back tomorrow. A stakeout takes 2 and watches one house tonight.</p></div></div></div>`;
+  else if (UI.dtab === 'scenes') body = v.scenes.length ? `<div class="cards">${v.scenes.map(sc => sceneCard(v, sc)).join('')}</div>` : `<div class="notice">No bodies yet. Use the time: pull records, question people, or watch a house tonight.</div>`;
+  else if (UI.dtab === 'suspects') body = `<div class="cards">${v.people.map(p => suspectCard(v, p)).join('')}</div>`;
+  else if (UI.dtab === 'board') body = boardHTML(v);
+  else body = `<div class="dpanel"><h2>Case notes</h2><div class="log">${d.notes.slice().reverse().map(n => `<div><span class="w">Wk ${n.w}</span>${esc(n.t)}</div>`).join('') || '<span class="small">Nothing yet.</span>'}</div></div>`;
+  $('#app').innerHTML = `<header class="tape"><div class="hd"><h1>Killer vs Detective</h1><div class="case">${esc(v.town)} PD<br>Week ${v.week} of ${v.weeks}</div>
+    <div class="meter"><span>Hours <span class="pips">${pips}</span></span><span>Bodies <b>${v.bodies}</b>/${v.bodiesGoal}</span>
+    <button class="btn tape" onclick="accuseModal()">Make an arrest</button>
+    ${lastDay ? '' : `<button class="btn" style="background:transparent;color:var(--tapeink);border-color:var(--tapeink)" onclick="endDay()">End the day</button>`}</div></div></header>
+    <div class="wrap">
+      ${lastDay ? `<div class="notice">Last day. The chief wants an arrest before you go home tonight.</div>` : v.bodies === v.bodiesGoal - 1 ? `<div class="notice">One more body and the state takes the case away from you.</div>` : ''}
+      <nav class="tabs" role="tablist">${tabs.map(([id, l]) => `<button role="tab" aria-selected="${UI.dtab === id}" onclick="dTab('${id}')">${l}</button>`).join('')}</nav>
+      ${body}
+      ${G.mode === 'online' ? `<p style="margin-top:24px"><button class="btn" onclick="toLobby()">All my games</button></p>` : ''}
+    </div>`;
+}
+window.dTab = t => { UI.dtab = t; render(); };
+window.endDay = () => { const v = V(); if (v.d.ap > 0) return modal(`<h2>End the day?</h2><p>You still have ${v.d.ap} hour${v.d.ap > 1 ? 's' : ''}. Unused hours don't carry over.</p><div class="choices"><button class="btn red" onclick="doAct({type:'endday'})">Go home</button><button class="btn" onclick="closeModal()">Keep working</button></div>`); doAct({ type: 'endday' }); };
+
+function sceneCard(v, sc) {
+  const d = v.d, clues = d.clues.filter(c => c.scene === sc.id), ap = d.ap;
+  return `<div class="dcard"><span class="vnum">#${sc.n}</span><h3>${esc(sc.victim.name)}</h3><div class="sub">${sc.victim.age}, ${esc(sc.victim.occ)} · week ${sc.week}<br>Found ${esc(sc.loc)}, ${esc(sc.district)}<br>Cause: ${esc(sc.method)}</div>
+    ${clues.length ? clues.map(clueHTML).join('') : '<p class="small" style="color:var(--cmuted);margin:4px 0">No evidence logged yet.</p>'}
+    <div class="acts">
+      <button class="btn" ${ap < 1 || sc.exhausted ? 'disabled' : ''} onclick="doAct({type:'process',scene:'${sc.id}'})">${sc.exhausted ? 'Scene exhausted' : 'Process scene'} <small>1h</small></button>
+      <button class="btn" ${ap < 1 || sc.canvassed ? 'disabled' : ''} onclick="doAct({type:'canvass',scene:'${sc.id}'})">${sc.canvassed ? 'Canvassed' : 'Knock on doors'} <small>1h</small></button>
+      <button class="btn" ${ap < 1 || sc.autopsy ? 'disabled' : ''} onclick="doAct({type:'autopsy',scene:'${sc.id}'})">${sc.autopsy ? 'Autopsy done' : 'Autopsy'} <small>1h</small></button>
+    </div></div>`;
+}
+function clueHTML(c) {
+  const src = { forensic: 'Forensics', autopsy: 'Autopsy', witness: c.who ? 'Witness: ' + c.who : 'Witness', stakeout: 'Stakeout' }[c.src] || c.src;
+  return `<div class="clue ${c.sure ? '' : 'unsure'} ${c.staged ? 'staged' : ''}"><span class="src">${esc(src)}${c.sure ? '' : ' · could be wrong'}</span>${esc(c.text)}</div>`;
+}
+const HID = { shoe: 'Shoe size', blood: 'Blood type', hand: 'Handedness', habit: 'Habit' };
+function known(v, p, t) {
+  const rec = v.d.records.find(r => r.pid === p.id && r.trait === t && r.val != null);
+  if (rec) return { val: rec.val, how: 'record' };
+  const iv = v.d.interviews.filter(x => x.pid === p.id && x.trait === t).pop();
+  if (iv) return { val: iv.claim, how: 'claim' };
+  return null;
+}
+function suspectCard(v, p) {
+  const d = v.d, ap = d.ap, mark = d.marks[p.id] || '';
+  const hid = Object.entries(HID).map(([t, l]) => { const k = known(v, p, t), pend = d.records.find(r => r.pid === p.id && r.trait === t && r.val == null);
+    return `<dt>${l}</dt><dd>${k ? `${esc(E.fmtVal(t, k.val))} <span style="color:var(--cmuted)">${k.how === 'record' ? '(records)' : '(says)'}</span>` : pend ? '<span style="color:var(--cmuted)">records due tomorrow</span>' : '<span style="color:var(--cmuted)">?</span>'}</dd>`; }).join('');
+  const ivs = d.interviews.filter(x => x.pid === p.id), chk = d.checks.filter(x => x.pid === p.id), so = d.stakeoutReport.filter(x => x.pid === p.id);
+  return `<div class="dcard ${mark}"><span class="vnum">${p.id + 1}</span><h3>${esc(p.name)}</h3><div class="sub">${p.age}, ${esc(p.occ)} · ${esc(p.district)}</div>
+    <dl><dt>Looks</dt><dd>${esc(p.height)}, ${esc(p.build)}, ${esc(p.hair)} hair</dd><dt>Drives</dt><dd>${esc(p.vehicle)}</dd>${hid}</dl>
+    <div class="small" style="color:var(--cmuted)">${esc(p.flag)}</div>
+    ${ivs.length ? `<div class="blk"><b>Interviews</b>${ivs.map(x => `<div>Wk ${x.w}, asked about ${HID[x.trait].toLowerCase()}: “${esc(E.fmtVal(x.trait, x.claim))}.” <i style="color:var(--cmuted)">${esc(x.react)}</i></div>`).join('')}</div>` : ''}
+    ${chk.length ? `<div class="blk"><b>Alibis</b>${chk.map(x => { const sc = v.scenes.find(s => s.id === x.scene); return `<div><span class="${x.kind === 'solid' ? 'good' : x.kind === 'none' ? 'bad' : ''}">${sc ? esc(sc.victim.name) : ''}:</span> ${esc(x.t)}</div>`; }).join('')}</div>` : ''}
+    ${so.length ? `<div class="blk"><b>Stakeouts</b>${so.map(x => `<div class="${x.caught ? 'bad' : x.cleared ? 'good' : ''}">${esc(x.t)}</div>`).join('')}</div>` : ''}
+    ${d.stakeout === p.id ? `<div class="blk good">Unmarked car outside tonight.</div>` : ''}
+    <div class="acts">
+      <button class="btn" ${ap < 1 ? 'disabled' : ''} onclick="askModal(${p.id},'interview')">Interview <small>1h</small></button>
+      <button class="btn" ${ap < 2 ? 'disabled' : ''} onclick="askModal(${p.id},'background')">Records <small>2h</small></button>
+      <button class="btn" ${ap < 1 || !v.scenes.length ? 'disabled' : ''} onclick="alibiModal(${p.id})">Alibi <small>1h</small></button>
+      <button class="btn" ${ap < 2 || d.stakeout != null || v.week >= v.weeks ? 'disabled' : ''} onclick="doAct({type:'stakeout',pid:${p.id}})">Stakeout <small>2h</small></button>
+    </div>
+    <div class="acts"><button class="btn ${mark === 'sus' ? 'on' : ''}" onclick="doAct({type:'mark',pid:${p.id},mark:'${mark === 'sus' ? '' : 'sus'}'})">Suspect</button><button class="btn ${mark === 'clr' ? 'on' : ''}" onclick="doAct({type:'mark',pid:${p.id},mark:'${mark === 'clr' ? '' : 'clr'}'})">Cleared</button></div></div>`;
+}
+window.askModal = (pid, kind) => {
+  const v = V(), p = v.people[pid];
+  modal(`<h2>${kind === 'interview' ? 'Interview' : 'Pull records on'} ${esc(p.name)}</h2><p class="small">${kind === 'interview' ? 'One hour. They might not tell you the truth.' : 'Two hours, and the clerk gets it to you tomorrow. Records don’t lie.'}</p>
+    <div class="choices">${Object.entries(HID).map(([t, l]) => `<button class="btn" ${kind === 'background' && v.d.records.some(r => r.pid === pid && r.trait === t) ? 'disabled' : ''} onclick="doAct({type:'${kind}',pid:${pid},trait:'${t}'})">${l}</button>`).join('')}<button class="btn red" onclick="closeModal()">Cancel</button></div>`);
+};
+window.alibiModal = pid => {
+  const v = V(), p = v.people[pid];
+  modal(`<h2>Where was ${esc(p.name)}?</h2><p class="small">One hour. Pick the night.</p><div class="choices">${v.scenes.map(sc => `<button class="btn" ${v.d.checks.some(c => c.pid === pid && c.scene === sc.id) ? 'disabled' : ''} onclick="doAct({type:'alibicheck',pid:${pid},scene:'${sc.id}'})">${esc(sc.victim.name)} (wk ${sc.week})</button>`).join('')}<button class="btn red" onclick="closeModal()">Cancel</button></div>`);
+};
+window.accuseModal = () => {
+  const v = V();
+  modal(`<h2>Make an arrest</h2><p class="small">You get one. If it's the wrong person, the killer walks and the game is over.</p><div class="choices">${v.people.map(p => `<button class="btn ${v.d.marks[p.id] === 'sus' ? 'red' : ''}" onclick="confirmArrest(${p.id})">${esc(p.name)}</button>`).join('')}</div><div class="choices"><button class="btn" onclick="closeModal()">Not yet</button></div>`);
+};
+window.confirmArrest = pid => { const p = V().people[pid]; modal(`<h2>Arrest ${esc(p.name)}?</h2><p>There's no going back from this.</p><div class="choices"><button class="btn red" onclick="doAct({type:'accuse',pid:${pid}})">Make the arrest</button><button class="btn" onclick="accuseModal()">Back</button></div>`); };
+
+function boardHTML(v) {
+  const clues = v.d.clues.filter(c => c.trait);
+  if (!clues.length) return `<div class="notice">The board fills in as you collect evidence. Each column is a clue. Each row is a suspect: ✓ fits, ✗ doesn’t, ? unknown.</div>`;
+  const cell = (p, c) => {
+    let have, how = 'see';
+    if (c.trait === 'field') have = p.field;
+    else if (c.trait === 'age') have = E.decade(p.age);
+    else if (E.HIDDEN.includes(c.trait)) { const k = known(v, p, c.trait); if (!k) return '<td class="q">?</td>'; have = k.val; how = k.how; }
+    else have = p[c.trait];
+    const ok = String(have) === String(c.val);
+    return `<td class="${ok ? 'y' : 'n'}" title="${esc(E.fmtVal(c.trait, have))}">${ok ? '✓' : '✗'}${how === 'claim' ? '<sup>says</sup>' : ''}</td>`;
+  };
+  const head = clues.map(c => `<th title="${esc(c.text)}">${esc(E.TL[c.trait])}<br><span style="font-weight:400">${esc(c.trait === 'field' ? c.val : E.fmtVal(c.trait, c.val))}</span>${c.sure ? '' : '<br><i>witness</i>'}${c.staged ? '<br><span class="bad">staged?</span>' : ''}</th>`).join('');
+  return `<p class="small" style="color:var(--cmuted)">Columns are clues, scene by scene. A witness can be wrong. “Says” means it came from the suspect’s own mouth.</p>
+    <div class="board"><table><thead><tr><th>Suspect</th>${head}</tr></thead><tbody>${v.people.map(p => `<tr class="${v.d.marks[p.id] || ''}"><td class="nm">${esc(p.name)}</td>${clues.map(c => cell(p, c)).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ================= game over ================= */
+function endScreen(v) {
+  document.body.className = '';
+  stopPoll();
+  const r = v.result, k = v.people[r.killer], acc = r.accused != null ? v.people[r.accused] : null, me = myRole();
+  const youWon = G.mode === 'online' ? r.winner === G.role : null;
+  const title = r.winner === 'detective' ? 'The Detective wins' : 'The Killer wins';
+  const why = r.why === 'caught' ? `${k.name} was arrested in week ${r.week}, after ${r.bodies} ${r.bodies === 1 ? 'victim' : 'victims'}.` : r.why === 'wrong' ? `The detective arrested ${acc.name}. The killer was ${k.name} all along.` : `${k.name} reached ${r.bodies} victims and was never caught.`;
+  $('#app').innerHTML = `<div class="endwrap">
+    <div class="verdict"><div class="small muted" style="letter-spacing:.14em;text-transform:uppercase;font-weight:700">${youWon === null ? 'Final edition' : youWon ? 'You won' : 'You lost'}</div><h1 style="color:${r.winner === 'detective' ? 'var(--tape)' : 'var(--teal)'}">${title}</h1><p>${esc(why)}</p></div>
+    ${paperHTML(v, v.papers[v.papers.length - 1])}
+    <div class="truth"><h3>The killer</h3><p style="margin:0">${esc(k.name)}, ${k.age}, ${esc(k.occ)} from ${esc(k.district)}. ${esc(ucf(k.height))}, ${esc(k.build)}, ${esc(k.hair)} hair, drives a ${esc(k.vehicle)}. Shoe size ${k.shoe}, blood type ${esc(k.blood)}, ${esc(k.hand)}-handed, ${esc(k.habit)}.</p>
+      ${v.scenes.map(sc => `<h3>${esc(sc.victim.name)} · week ${sc.week} · ${E.CARE[sc.care].label}</h3>
+        ${sc.items.map(i => `<div class="trace"><span>${esc(ucf(E.traceName(i)))}${i.kind === 'planted' ? `, pointing at ${esc(v.people[i.target].name)}` : ''} <span class="muted">(${esc(i.kind === 'seen' ? i.val : E.fmtVal(i.trait, i.val))})</span></span><span class="tag ${i.found ? 'found' : i.gone ? 'gone' : 'there'}">${i.found ? 'Found' : i.gone === 'cleaned' ? 'Cleaned up' : i.gone ? 'Washed away' : 'Never found'}</span></div>`).join('')}
+        <div class="small muted">Witness ${esc(sc.witness.who)} ${sc.witness.right ? 'was right' : 'got it wrong'}${sc.witness.done ? '' : ' (never asked)'}. ${sc.alibis[r.killer].bought ? 'The killer had bought an alibi for this night.' : ''}</div>`).join('') || '<p class="muted">No one died.</p>'}
+    </div>
+    <div class="truth"><h3>What happened, night by night</h3><div class="log" style="max-height:none">${v.events.map(e => `<div><span class="w">Wk ${e.w} ${e.who === 'k' ? 'Killer' : e.who === 'd' ? 'Detective' : ''}</span>${esc(e.t)}</div>`).join('')}</div></div>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="${G.mode === 'local' ? 'newLocal()' : 'toLobby()'}">${G.mode === 'local' ? 'Play again' : 'Back to my games'}</button>${G.mode === 'local' ? '<button class="btn ghost" onclick="toLobby()">Menu</button>' : ''}</div>
+  </div>`;
+}
+
+/* ================= boot ================= */
+lobby();
+netInit();
+window.__kvd = { E, get G() { return G; } };
+</script>
+</body>
+</html>
