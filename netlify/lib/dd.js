@@ -1,0 +1,200 @@
+// Shared helpers for Dead Drop functions.
+const crypto = require("crypto");
+
+const COLLECTION = "dd_cases";
+let _db;
+
+function getDb() {
+  if (globalThis.__DD_TEST_DB) return globalThis.__DD_TEST_DB;
+  if (_db) return _db;
+  const admin = require("firebase-admin");
+  if (!admin.apps.length) {
+    // Works with either setup:
+    //  A) FIREBASE_SERVICE_ACCOUNT = the whole downloaded key file (JSON)
+    //  B) FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY
+    let cred;
+    if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+      const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+      cred = { projectId: sa.project_id, clientEmail: sa.client_email, privateKey: sa.private_key };
+    } else {
+      cred = {
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY,
+      };
+    }
+    cred.privateKey = (cred.privateKey || "").replace(/\\n/g, "\n");
+    admin.initializeApp({ credential: admin.credential.cert(cred) });
+  }
+  _db = admin.firestore();
+  return _db;
+}
+
+async function getCase(id) {
+  if (!id || !/^[a-z0-9-]{3,80}$/.test(id)) return null;
+  const snap = await getDb().collection(COLLECTION).doc(id).get();
+  return snap.exists ? { ...snap.data(), id: snap.id } : null;
+}
+
+async function listCases() {
+  const snap = await getDb().collection(COLLECTION).get();
+  const out = [];
+  snap.forEach((d) => out.push({ ...d.data(), id: d.id }));
+  return out;
+}
+
+/* ---------- responses ---------- */
+function json(statusCode, body, extraHeaders = {}) {
+  return {
+    statusCode,
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...extraHeaders },
+    body: JSON.stringify(body),
+  };
+}
+
+/* ---------- admin session (signed cookie) ---------- */
+const COOKIE = "dd_admin";
+
+function sign(obj) {
+  const p = Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const s = crypto.createHmac("sha256", process.env.DD_SESSION_SECRET).update(p).digest("base64url");
+  return p + "." + s;
+}
+
+function verify(token) {
+  try {
+    if (!token || !process.env.DD_SESSION_SECRET) return null;
+    const [p, s] = token.split(".");
+    if (!p || !s) return null;
+    const expect = crypto.createHmac("sha256", process.env.DD_SESSION_SECRET).update(p).digest("base64url");
+    if (expect.length !== s.length || !crypto.timingSafeEqual(Buffer.from(expect), Buffer.from(s))) return null;
+    const o = JSON.parse(Buffer.from(p, "base64url").toString());
+    if (!o.exp || o.exp < Date.now()) return null;
+    return o;
+  } catch (e) {
+    return null;
+  }
+}
+
+function parseCookies(event) {
+  const raw = (event.headers && (event.headers.cookie || event.headers.Cookie)) || "";
+  const out = {};
+  raw.split(";").forEach((part) => {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  });
+  return out;
+}
+
+function adminIds() {
+  return (process.env.DD_ADMIN_DISCORD_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+function getAdmin(event) {
+  const o = verify(parseCookies(event)[COOKIE]);
+  if (!o) return null;
+  return adminIds().includes(String(o.id)) ? o : null;
+}
+
+function sessionCookie(user) {
+  const tok = sign({ id: user.id, name: user.name, exp: Date.now() + 7 * 864e5 });
+  return `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${7 * 86400}`;
+}
+const clearCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+
+function siteUrl(event) {
+  if (process.env.DD_SITE_URL) return process.env.DD_SITE_URL.replace(/\/$/, "");
+  if (process.env.URL) return process.env.URL.replace(/\/$/, "");
+  const h = event.headers || {};
+  return `https://${h.host}`;
+}
+
+/* ---------- case logic ---------- */
+const norm = (s) => String(s == null ? "" : s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+function dropOpen(d, preview) {
+  return !!preview || (d.release && Date.parse(d.release) <= Date.now());
+}
+
+// What players are allowed to see: no answers, no solution, nothing from locked drops.
+function publicCase(c, { preview = false } = {}) {
+  return {
+    id: c.id,
+    remote: true,
+    draft: c.status !== "published",
+    number: c.number || "",
+    title: c.title || "Untitled",
+    tagline: c.tagline || "",
+    location: c.location || "",
+    intro: c.intro || "",
+    art: c.art || "folder",
+    suspects: (c.suspects || []).map(({ id, name, role, init, bio }) => ({ id, name, role, init, bio })),
+    drops: (c.drops || []).map((d) => {
+      const open = dropOpen(d, preview);
+      const base = { n: d.n, title: d.title, release: d.release, final: !!d.final, open, remote: true };
+      if (!open) return base;
+      base.blurb = d.blurb || "";
+      base.docs = (d.docs || []).map(({ id, title, sub, type, style, html }) => ({ id, title, sub, type, style, html }));
+      if (d.final) {
+        const a = d.accusation || {};
+        base.accusation = { motives: a.motives || [], weapons: a.weapons || [], hints: a.hints || [] };
+      } else {
+        const o = d.objective || {};
+        base.objective = { prompt: o.prompt, placeholder: o.placeholder || "Your answer", numeric: !!o.numeric, hints: o.hints || [] };
+      }
+      return base;
+    }),
+  };
+}
+
+function validateCase(c) {
+  const errs = [];
+  if (!c.title) errs.push("Case needs a title.");
+  const sus = c.suspects || [];
+  if (sus.length < 2) errs.push("Add at least 2 suspects.");
+  const ids = sus.map((s) => s.id);
+  if (new Set(ids).size !== ids.length) errs.push("Suspect IDs must be unique.");
+  sus.forEach((s, i) => { if (!s.id || !s.name) errs.push(`Suspect ${i + 1} needs an ID and a name.`); });
+  const drops = c.drops || [];
+  if (!drops.length) errs.push("Add at least one drop.");
+  let last = 0;
+  drops.forEach((d, i) => {
+    const label = `Drop ${i + 1}`;
+    if (d.n !== i + 1) errs.push(`${label} is numbered ${d.n}; drops must be numbered in order.`);
+    const t = Date.parse(d.release);
+    if (!t) errs.push(`${label} needs a release date.`);
+    else if (t < last) errs.push(`${label} releases before the drop ahead of it.`);
+    else last = t;
+    if (!(d.docs || []).length) errs.push(`${label} has no documents.`);
+    (d.docs || []).forEach((doc, j) => { if (!doc.html || !doc.title) errs.push(`${label}, document ${j + 1} needs a title and content.`); });
+    const isLast = i === drops.length - 1;
+    if (isLast && !d.final) errs.push("The last drop must be the final accusation drop.");
+    if (!isLast && d.final) errs.push(`${label} is marked final but isn't the last drop.`);
+    if (d.final) {
+      const a = d.accusation || {};
+      if (!ids.includes(a.killer)) errs.push("The killer must be one of the suspects.");
+      if (!(a.motives || []).some((m) => m.id === a.motive)) errs.push("Pick the correct motive from the motive list.");
+      if (!(a.weapons || []).some((w) => w.id === a.weapon)) errs.push("Pick the correct weapon from the weapon list.");
+      if (!a.solution) errs.push("The final drop needs a solution write-up.");
+    } else {
+      const o = d.objective || {};
+      if (!o.prompt) errs.push(`${label} objective needs a question.`);
+      if (!(o.answers || []).filter((x) => norm(x)).length) errs.push(`${label} objective needs at least one accepted answer.`);
+    }
+  });
+  return errs;
+}
+
+async function readBody(event) {
+  try {
+    const raw = event.isBase64Encoded ? Buffer.from(event.body || "", "base64").toString() : event.body || "{}";
+    return JSON.parse(raw);
+  } catch (e) {
+    return {};
+  }
+}
+
+module.exports = {
+  COLLECTION, getDb, getCase, listCases, json, sign, verify, parseCookies, getAdmin, adminIds,
+  sessionCookie, clearCookie, siteUrl, norm, dropOpen, publicCase, validateCase, readBody,
+};
