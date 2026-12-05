@@ -207,20 +207,41 @@ function saveSettings(){ ls(AIKEY,$("#set-key").value.trim()); ls(AIMODEL,$("#se
 async function testKey(){
   ls(AIKEY,$("#set-key").value.trim()); ls(AIMODEL,$("#set-model").value.trim()||DEFAULT_MODEL);
   const m=$("#key-msg"); m.innerHTML=`<span class="spin"></span> Testing…`;
-  try{ const t=await claude("Reply with the single word READY.","Status check.",20); m.innerHTML=`<div class="ok">Key works. Claude replied: ${esc(t.trim())}</div>`; }
+  try{ const t=await claude("Reply with the single word READY.","Status check.",200,{allowCut:true}); m.innerHTML=`<div class="ok">Key works. Claude replied: ${esc(t.trim())}</div>`; }
   catch(e){ m.innerHTML=`<div class="err">${esc(e.message)}</div>`; }
 }
 
 /* ---------- Claude API ---------- */
-async function claude(system, user, maxTokens=16000){
+// Streams the reply so long cases don't time out. opts: {allowCut, onProgress(chars)}
+async function claude(system, user, maxTokens=32000, opts={}){
   const key=ls(AIKEY); if(!key) throw new Error("Add your Anthropic API key first (AI key button at the top).");
   const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
     "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:ls(AIMODEL)||DEFAULT_MODEL,max_tokens:maxTokens,system,messages:[{role:"user",content:user}]})});
+    body:JSON.stringify({model:ls(AIMODEL)||DEFAULT_MODEL,max_tokens:maxTokens,stream:true,system,messages:[{role:"user",content:user}]})});
   if(!r.ok){ let t=""; try{ const j=await r.json(); t=(j.error&&j.error.message)||JSON.stringify(j);}catch(e){} throw new Error(`Claude API error ${r.status}: ${t}`); }
-  const j=await r.json();
-  if(j.stop_reason==="max_tokens") throw new Error("Claude's answer was cut off because it was too long. Try again, or use fewer drops.");
-  return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+  let text="", stop=null, buf="";
+  const handle=(ev)=>{
+    if(ev.type==="content_block_delta" && ev.delta && ev.delta.type==="text_delta"){ text+=ev.delta.text; if(opts.onProgress) opts.onProgress(text.length); }
+    else if(ev.type==="message_delta" && ev.delta && ev.delta.stop_reason) stop=ev.delta.stop_reason;
+    else if(ev.type==="error") throw new Error("Claude API error: "+((ev.error&&ev.error.message)||"stream error"));
+  };
+  const ctype=r.headers.get("content-type")||"";
+  if(!ctype.includes("event-stream")){ // non-streamed fallback
+    const j=await r.json(); text=(j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join(""); stop=j.stop_reason;
+  } else {
+    const reader=r.body.getReader(), dec=new TextDecoder();
+    for(;;){
+      const {value,done}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      let i; while((i=buf.indexOf("\n\n"))>=0){
+        const chunk=buf.slice(0,i); buf=buf.slice(i+2);
+        const data=chunk.split("\n").filter(l=>l.startsWith("data:")).map(l=>l.slice(5).trim()).join("");
+        if(data) handle(JSON.parse(data));
+      }
+    }
+  }
+  if(stop==="max_tokens" && !opts.allowCut) throw new Error("Claude's answer was cut off because it was too long. Try again, or use fewer drops.");
+  return text;
 }
 function parseJSON(text){
   let t=String(text).trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
@@ -228,10 +249,10 @@ function parseJSON(text){
   if(a<0||b<0) throw new Error("No JSON in Claude's reply");
   return JSON.parse(t.slice(a,b+1));
 }
-async function claudeJSON(system,user,maxTokens){
+async function claudeJSON(system,user,maxTokens,onProgress){
   let lastErr;
   for(let i=0;i<2;i++){
-    try{ return parseJSON(await claude(system, i?user+"\n\nIMPORTANT: Your previous reply was not valid JSON. Return ONLY one valid JSON object, no commentary.":user, maxTokens)); }
+    try{ return parseJSON(await claude(system, i?user+"\n\nIMPORTANT: Your previous reply was not valid JSON. Return ONLY one valid JSON object, no commentary.":user, maxTokens, {onProgress})); }
     catch(e){ lastErr=e; if(/API error|API key|cut off/.test(e.message)) throw e; }
   }
   throw new Error("Claude's reply couldn't be read as a case ("+lastErr.message+"). Try again.");
@@ -357,12 +378,14 @@ function startBlank(){
 function genView(){
   const g=gen;
   return `<div class="wrap"><h2>Writing your case</h2><p class="muted small">Keep this tab open. Each step takes about a minute.</p>
-  <div class="card"><ul class="steps">${g.steps.map(s=>`<li><span class="ic">${s.state==="done"?"✓":s.state==="run"?'<span class="spin"></span>':s.state==="err"?"✕":"·"}</span><span style="${s.state==="wait"?"color:var(--muted)":""}">${esc(s.label)}</span></li>`).join("")}</ul>
+  <div class="card"><ul class="steps">${g.steps.map(s=>`<li><span class="ic">${s.state==="done"?"✓":s.state==="run"?'<span class="spin"></span>':s.state==="err"?"✕":"·"}</span><span style="${s.state==="wait"?"color:var(--muted)":""}">${esc(s.label)}${s.state==="run"?` <span id="gen-prog" class="small muted"></span>`:""}</span></li>`).join("")}</ul>
   ${g.error?`<div class="err" style="margin-top:12px">${esc(g.error)}</div><div class="row" style="margin-top:10px"><button class="btn red" onclick="startGenerate(true)">Try again</button><button class="btn" onclick="view='wizard';render()">Back to the form</button></div>`:""}
   ${g.plan&&!g.error?`<div class="secret card" style="margin-top:14px"><div class="tag">Case plan</div><h3 style="font-family:Oswald;text-transform:uppercase;margin:6px 0">${esc(g.plan.title)}</h3><div class="small muted">${esc(g.plan.tagline||"")}</div></div>`:""}
   </div></div>`;
 }
-function setStep(i,state){ gen.steps[i].state=state; if(view==="generating") render(); }
+function setStep(i,state){ gen.steps[i].state=state; gen.prog=0; if(view==="generating") render(); }
+let _pt=0;
+function prog(n){ gen.prog=n; if(Date.now()-_pt<700) return; _pt=Date.now(); const el=document.getElementById("gen-prog"); if(el) el.textContent=`~${Math.round(n/5).toLocaleString()} words written`; }
 
 async function startGenerate(retry){
   const f = retry && gen ? gen.form : readForm();
@@ -381,7 +404,7 @@ ${f.killer?"Direction about the killer from the case designer: "+f.killer:""}`;
   let step=0;
   try{
     setStep(0,"run");
-    const plan = gen.plan || await claudeJSON(SYS_PLAN, userBrief, 16000);
+    const plan = gen.plan || await claudeJSON(SYS_PLAN, userBrief, 32000, prog);
     if(!plan.drops || !plan.suspects) throw new Error("The plan came back incomplete. Try again.");
     plan.drops = plan.drops.slice(0,f.drops);
     plan.drops.forEach((d,i)=>{ d.n=i+1; d.final = i===plan.drops.length-1; });
@@ -391,11 +414,11 @@ ${f.killer?"Direction about the killer from the case designer: "+f.killer:""}`;
     for(let i=0;i<plan.drops.length;i++){
       step=i+1; setStep(step,"run");
       const d=plan.drops[i];
-      const res = await claudeJSON(SYS_DOCS, `SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.`, 16000);
+      const res = await claudeJSON(SYS_DOCS, `SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.`, 32000, prog);
       docsByDrop.push(res.docs||[]); setStep(step,"done");
     }
     step=plan.drops.length+1; setStep(step,"run");
-    const fin = await claudeJSON(SYS_FINAL, `SECRET CASE PLAN:\n${JSON.stringify(plan)}`, 6000);
+    const fin = await claudeJSON(SYS_FINAL, `SECRET CASE PLAN:\n${JSON.stringify(plan)}`, 8000, prog);
     setStep(step,"done");
 
     step++; setStep(step,"run");
@@ -622,7 +645,7 @@ async function regenDrop(i){
     const d=cur.drops[i];
     const plan=cur.bible&&cur.bible.drops?cur.bible:null;
     if(!plan) throw new Error("This case has no AI plan to work from. Write the documents by hand.");
-    const res=await claudeJSON(SYS_DOCS,`SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.${d.final?"":"\nThe current accepted answers for this drop's objective are: "+(d.objective.answers||[]).join(" / ")+". Keep the documents consistent with them."}`,16000);
+    const res=await claudeJSON(SYS_DOCS,`SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.${d.final?"":"\nThe current accepted answers for this drop's objective are: "+(d.objective.answers||[]).join(" / ")+". Keep the documents consistent with them."}`,32000);
     const o=(plan.drops[i]||{}).objective||{};
     d.docs=(res.docs||[]).map((x,j)=>{ let html=sanitize(x.html||""); if(o.type==="cipher"&&o.cipher) html=html.split("{{CIPHER}}").join(caesar(o.cipher.plaintext,o.cipher.shift)); return {id:`${cur.id}-d${d.n}-${Date.now().toString(36)}${j}`,title:x.title,sub:x.sub||"",style:x.style==="hand"?"hand":"typed",type:x.style==="hand"?"letter":(x.kind||"report"),html}; });
     markDirty(); toast("New documents written. Review them, then Save.");
