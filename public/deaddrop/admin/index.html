@@ -213,15 +213,30 @@ async function testKey(){
 
 /* ---------- Claude API ---------- */
 // Streams the reply so long cases don't time out. opts: {allowCut, onProgress(chars)}
-async function claude(system, user, maxTokens=32000, opts={}){
+let NO_THINK_FLAG = true; // turned off automatically if the chosen model rejects it
+async function claude(system, user, maxTokens=64000, opts={}){
   const key=ls(AIKEY); if(!key) throw new Error("Add your Anthropic API key first (AI key button at the top).");
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
-    "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:ls(AIMODEL)||DEFAULT_MODEL,max_tokens:maxTokens,stream:true,system,messages:[{role:"user",content:user}]})});
+  const model=ls(AIMODEL)||DEFAULT_MODEL;
+  let r, tries=0;
+  for(;;){
+    const body={model,max_tokens:maxTokens,stream:true,system,messages:[{role:"user",content:user}]};
+    // Sonnet 5.x thinks up front by default; that hidden thinking eats the length budget. Skip it for writing.
+    if(NO_THINK_FLAG && /sonnet-5/.test(model)) body.thinking={type:"between_tools"};
+    r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+      "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify(body)});
+    if(r.ok || tries>=2) break;
+    let t=""; try{ const j=await r.clone().json(); t=(j.error&&j.error.message)||""; }catch(e){}
+    if(r.status===400 && /thinking/i.test(t) && body.thinking){ NO_THINK_FLAG=false; tries++; continue; }
+    const m=t.match(/max_tokens[^0-9]*\d+[^0-9]+(\d{3,6})/i);
+    if(r.status===400 && /max_tokens/i.test(t) && m && Number(m[1])<maxTokens){ maxTokens=Number(m[1]); tries++; continue; }
+    break;
+  }
   if(!r.ok){ let t=""; try{ const j=await r.json(); t=(j.error&&j.error.message)||JSON.stringify(j);}catch(e){} throw new Error(`Claude API error ${r.status}: ${t}`); }
   let text="", stop=null, buf="";
   const handle=(ev)=>{
     if(ev.type==="content_block_delta" && ev.delta && ev.delta.type==="text_delta"){ text+=ev.delta.text; if(opts.onProgress) opts.onProgress(text.length); }
+    else if(ev.type==="content_block_delta" && ev.delta && ev.delta.type==="thinking_delta"){ if(opts.onProgress) opts.onProgress(-1); }
     else if(ev.type==="message_delta" && ev.delta && ev.delta.stop_reason) stop=ev.delta.stop_reason;
     else if(ev.type==="error") throw new Error("Claude API error: "+((ev.error&&ev.error.message)||"stream error"));
   };
@@ -292,7 +307,7 @@ Return ONLY a JSON object, no markdown, with this shape:
  "suspects": [{"id":"lowercase-slug","name":"","role":"short role","init":"2 initials","bio":"1-2 public sentences, no spoilers","secret":"what they are hiding","alibi":"what they claim","clearedBy":"the evidence that clears them, or for the killer, the evidence that breaks their alibi"}],
  "drops": [
    {"n":1,"title":"2-3 words","blurb":"one sentence describing what's inside","purpose":"what this drop reveals",
-    "docs":[{"title":"","sub":"short descriptor like 'Typed · Port Calder PD'","style":"typed or hand","kind":"letter|report|transcript|ledger|log|receipt|card|statement|notes","contents":"VERY specific description of exactly what this document says, including every name, time, amount and clue it must carry"}],
+    "docs":[{"title":"","sub":"short descriptor like 'Typed · Port Calder PD'","style":"typed or hand","kind":"letter|report|transcript|ledger|log|receipt|card|statement|notes","contents":"2-4 sentences: what this document is and the exact clues it must carry (names, times, amounts, addresses). The documents get written in full later, so don't write them here."}],
     "objective":{"type":"cipher|sum|time|name|word|code","prompt":"question shown to the player","answer":"the exact answer","altAnswers":["other acceptable phrasings"],"numeric":false,"cipher":{"plaintext":"","shift":0},"sumValues":[],"howToSolve":"step-by-step","hints":["","",""],"debrief":""}
    },
    ... ,
@@ -300,7 +315,7 @@ Return ONLY a JSON object, no markdown, with this shape:
     "accusation":{"motives":[{"id":"slug","t":"text"}],"motive":"correct id","weapons":[{"id":"slug","t":"text"}],"weapon":"correct id","hints":["","",""]}}
  ]
 }
-Leave "cipher" null unless the type is cipher. Leave "sumValues" empty unless the type is sum. Give each drop 5-8 documents.`;
+Leave "cipher" null unless the type is cipher. Leave "sumValues" empty unless the type is sum. Give each drop 4-6 documents. Keep the plan compact and do not write out document text here.`;
 
 const SYS_DOCS = `You write the in-world evidence documents for one drop of a "Dead Drop" murder mystery case. You receive the secret case plan and must write each planned document as HTML, carrying EXACTLY the clues the plan says (same names, times, amounts, addresses), no more and no fewer. Documents must feel real: letterheads, case numbers, timestamps, bureaucratic phrasing, handwritten asides. Never state who the killer is.
 
@@ -324,6 +339,7 @@ const SYS_FINAL = `You write the solution reveal for a "Dead Drop" murder myster
 const SYS_REWRITE = `You revise one evidence document in a "Dead Drop" murder mystery. Keep it consistent with the secret case plan and the other documents. Follow the same HTML rules: allowed tags are p, b, i, u, em, strong, br, hr, table, thead, tbody, tr, th, td, div, span, h3, h4, small, ul, ol, li, blockquote. Use the classes hdr, scrawl, tight, q, stampbox, redact, r and sig. Keep any {{CIPHER}} token or the existing ciphertext exactly as it is. Return ONLY JSON: {"title":"","sub":"","html":""}`;
 
 /* ---------- wizard ---------- */
+function todayStr(){ const d=new Date(); const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
 function nextSat(){ const d=new Date(); d.setDate(d.getDate()+((6-d.getDay()+7)%7||7)); return d.toISOString().slice(0,10); }
 function newCase(){ view="wizard"; render(); }
 function wizardView(){
@@ -343,14 +359,24 @@ function wizardView(){
   <div class="grid2"><div><label class="f">Drops</label><select id="w-drops">${[3,4,5].map(n=>`<option ${String(f.drops||3)==n?"selected":""}>${n}</option>`).join("")}</select></div>
   <div><label class="f">Difficulty</label><select id="w-diff">${["Easy","Medium","Hard"].map(n=>`<option ${(f.diff||"Medium")===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
   <h3 class="sec">Schedule</h3>
-  <div class="grid2"><div><label class="f">First drop date</label><input type="date" id="w-start" value="${nextSat()}"></div>
-  <div><label class="f">Days between drops</label><input type="number" id="w-gap" value="${esc(f.gap||7)}" min="0"></div></div>
-  <p class="small muted">Drops unlock at midnight in your timezone. You can change every date later.</p>
+  <label class="f">How drops unlock</label>
+  <select id="w-mode" onchange="wizMode()"><option value="timed" ${f.mode!=="nodelay"?"selected":""}>Timed: one drop at a time</option><option value="nodelay" ${f.mode==="nodelay"?"selected":""}>No delay: all drops unlock together</option></select>
+  <div class="grid2"><div><label class="f" id="w-start-lbl">${f.mode==="nodelay"?"Unlock date":"First drop date"}</label><input type="date" id="w-start" value="${f.mode==="nodelay"?todayStr():nextSat()}"></div>
+  <div id="w-gap-box" style="${f.mode==="nodelay"?"display:none":""}"><label class="f">Days between drops</label><input type="number" id="w-gap" value="${esc(f.gap==null?7:f.gap)}" min="0"></div></div>
+  <p class="small muted" id="w-mode-note">${f.mode==="nodelay"?"Every drop opens at once. Pick today and the case is playable as soon as you publish it.":"Drops unlock at midnight in your timezone. You can change every date later."}</p>
   <div class="row" style="margin-top:16px"><button class="btn red" onclick="startGenerate()">✦ Write the case with Claude</button><button class="btn" onclick="startBlank()">Start blank instead</button></div>
   <p class="small muted">Writing a case usually takes 2–5 minutes and a few cents of API credit. Keep this tab open while it runs.</p></div></div>`;
 }
+function wizMode(){
+  const nd=$("#w-mode").value==="nodelay";
+  $("#w-gap-box").style.display=nd?"none":"";
+  $("#w-start-lbl").textContent=nd?"Unlock date":"First drop date";
+  $("#w-start").value=nd?todayStr():nextSat();
+  if(!nd && Number($("#w-gap").value)===0) $("#w-gap").value=7;
+  $("#w-mode-note").textContent=nd?"Every drop opens at once. Pick today and the case is playable as soon as you publish it.":"Drops unlock at midnight in your timezone. You can change every date later.";
+}
 function readForm(){
-  const f={name:$("#w-name").value.trim(),age:$("#w-age").value.trim(),who:$("#w-who").value.trim(),found:$("#w-found").value.trim(),theme:$("#w-theme").value.trim(),setting:$("#w-setting").value.trim(),killer:$("#w-killer").value.trim(),drops:Number($("#w-drops").value),diff:$("#w-diff").value,start:$("#w-start").value,gap:Number($("#w-gap").value||7)};
+  const f={mode:$("#w-mode").value,name:$("#w-name").value.trim(),age:$("#w-age").value.trim(),who:$("#w-who").value.trim(),found:$("#w-found").value.trim(),theme:$("#w-theme").value.trim(),setting:$("#w-setting").value.trim(),killer:$("#w-killer").value.trim(),drops:Number($("#w-drops").value),diff:$("#w-diff").value,start:$("#w-start").value,gap:$("#w-mode").value==="nodelay"?0:Number($("#w-gap").value||7)};
   ls("dd_last_form",JSON.stringify({...f,start:undefined}));
   return f;
 }
@@ -385,7 +411,7 @@ function genView(){
 }
 function setStep(i,state){ gen.steps[i].state=state; gen.prog=0; if(view==="generating") render(); }
 let _pt=0;
-function prog(n){ gen.prog=n; if(Date.now()-_pt<700) return; _pt=Date.now(); const el=document.getElementById("gen-prog"); if(el) el.textContent=`~${Math.round(n/5).toLocaleString()} words written`; }
+function prog(n){ gen.prog=n; if(Date.now()-_pt<700) return; _pt=Date.now(); const el=document.getElementById("gen-prog"); if(el) el.textContent= n<0 ? "thinking…" : `~${Math.round(n/5).toLocaleString()} words written`; }
 
 async function startGenerate(retry){
   const f = retry && gen ? gen.form : readForm();
@@ -404,7 +430,7 @@ ${f.killer?"Direction about the killer from the case designer: "+f.killer:""}`;
   let step=0;
   try{
     setStep(0,"run");
-    const plan = gen.plan || await claudeJSON(SYS_PLAN, userBrief, 32000, prog);
+    const plan = gen.plan || await claudeJSON(SYS_PLAN, userBrief, 64000, prog);
     if(!plan.drops || !plan.suspects) throw new Error("The plan came back incomplete. Try again.");
     plan.drops = plan.drops.slice(0,f.drops);
     plan.drops.forEach((d,i)=>{ d.n=i+1; d.final = i===plan.drops.length-1; });
@@ -414,11 +440,11 @@ ${f.killer?"Direction about the killer from the case designer: "+f.killer:""}`;
     for(let i=0;i<plan.drops.length;i++){
       step=i+1; setStep(step,"run");
       const d=plan.drops[i];
-      const res = await claudeJSON(SYS_DOCS, `SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.`, 32000, prog);
+      const res = await claudeJSON(SYS_DOCS, `SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.`, 64000, prog);
       docsByDrop.push(res.docs||[]); setStep(step,"done");
     }
     step=plan.drops.length+1; setStep(step,"run");
-    const fin = await claudeJSON(SYS_FINAL, `SECRET CASE PLAN:\n${JSON.stringify(plan)}`, 8000, prog);
+    const fin = await claudeJSON(SYS_FINAL, `SECRET CASE PLAN:\n${JSON.stringify(plan)}`, 16000, prog);
     setStep(step,"done");
 
     step++; setStep(step,"run");
@@ -527,7 +553,7 @@ function overviewTab(){
 
   <h3 class="sec">Release schedule</h3>
   <div class="card"><div class="grid2"><div><label class="f">First drop</label><input type="date" id="sch-start" value="${cur.drops[0]&&cur.drops[0].release?toLocalInput(cur.drops[0].release).slice(0,10):nextSat()}"></div><div><label class="f">Days between drops</label><input type="number" id="sch-gap" value="7" min="0"></div></div>
-  <button class="btn sm" style="margin-top:10px" onclick="applySchedule()">Apply to all drops</button>
+  <div class="row" style="margin-top:10px"><button class="btn sm" onclick="applySchedule()">Apply to all drops</button><button class="btn sm" onclick="noDelay()">No delay: unlock all today</button></div>
   <div class="small muted" style="margin-top:10px">${cur.drops.map(d=>`Drop ${d.n}: ${d.release?new Date(d.release).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"no date"}`).join("<br>")}</div></div>
 
   <h3 class="sec">Secret case file</h3>
@@ -537,6 +563,7 @@ function overviewTab(){
   ${tr.proof?`<b class="small">How players prove it</b><p class="small">${esc(tr.proof)}</p>`:""}`:`<p class="small muted">Write the truth of the case here so AI rewrites stay consistent.</p>`}
   <details><summary class="small muted" style="cursor:pointer">Edit raw plan (JSON)</summary><textarea class="code" id="bible-raw">${esc(JSON.stringify(cur.bible||{},null,2))}</textarea><button class="btn sm" style="margin-top:6px" onclick="saveBible()">Apply JSON</button></details></div>`;
 }
+function noDelay(){ const r=releases(todayStr(),0,cur.drops.length); cur.drops.forEach((d,i)=>d.release=r[i]); markDirty(); rerender(); toast("Every drop now unlocks today. Save to keep it."); }
 function applySchedule(){ const r=releases($("#sch-start").value,Number($("#sch-gap").value||7),cur.drops.length); cur.drops.forEach((d,i)=>d.release=r[i]); markDirty(); rerender(); toast("Dates updated. Save to keep them."); }
 function saveBible(){ try{ cur.bible=JSON.parse($("#bible-raw").value); markDirty(); toast("Plan updated"); rerender(); }catch(e){ toast("That JSON isn't valid"); } }
 
@@ -632,7 +659,7 @@ async function rewriteDoc(i,j,btn){
   try{
     const doc=cur.drops[i].docs[j];
     const others=cur.drops.flatMap(d=>d.docs.filter(x=>x!==doc).map(x=>`[Drop ${d.n}] ${x.title}: ${x.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,600)}`)).join("\n");
-    const r=await claudeJSON(SYS_REWRITE,`SECRET CASE PLAN:\n${JSON.stringify(cur.bible||{})}\n\nOTHER DOCUMENTS (summaries):\n${others}\n\nDOCUMENT TO REVISE (drop ${cur.drops[i].n}):\nTitle: ${doc.title}\nSubtitle: ${doc.sub}\nStyle: ${doc.style}\nHTML:\n${doc.html}\n\nCHANGE REQUESTED: ${ins}`,8000);
+    const r=await claudeJSON(SYS_REWRITE,`SECRET CASE PLAN:\n${JSON.stringify(cur.bible||{})}\n\nOTHER DOCUMENTS (summaries):\n${others}\n\nDOCUMENT TO REVISE (drop ${cur.drops[i].n}):\nTitle: ${doc.title}\nSubtitle: ${doc.sub}\nStyle: ${doc.style}\nHTML:\n${doc.html}\n\nCHANGE REQUESTED: ${ins}`,16000);
     if(r.html){ doc.html=sanitize(r.html); if(r.title) doc.title=r.title; if(r.sub) doc.sub=r.sub; markDirty(); toast("Rewritten. Review it, then Save."); }
   }catch(e){ toast(e.message,5000); }
   rerender(); const det=document.querySelectorAll(".doc")[j]; if(det) det.open=true;
@@ -645,7 +672,7 @@ async function regenDrop(i){
     const d=cur.drops[i];
     const plan=cur.bible&&cur.bible.drops?cur.bible:null;
     if(!plan) throw new Error("This case has no AI plan to work from. Write the documents by hand.");
-    const res=await claudeJSON(SYS_DOCS,`SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.${d.final?"":"\nThe current accepted answers for this drop's objective are: "+(d.objective.answers||[]).join(" / ")+". Keep the documents consistent with them."}`,32000);
+    const res=await claudeJSON(SYS_DOCS,`SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.${d.final?"":"\nThe current accepted answers for this drop's objective are: "+(d.objective.answers||[]).join(" / ")+". Keep the documents consistent with them."}`,64000);
     const o=(plan.drops[i]||{}).objective||{};
     d.docs=(res.docs||[]).map((x,j)=>{ let html=sanitize(x.html||""); if(o.type==="cipher"&&o.cipher) html=html.split("{{CIPHER}}").join(caesar(o.cipher.plaintext,o.cipher.shift)); return {id:`${cur.id}-d${d.n}-${Date.now().toString(36)}${j}`,title:x.title,sub:x.sub||"",style:x.style==="hand"?"hand":"typed",type:x.style==="hand"?"letter":(x.kind||"report"),html}; });
     markDirty(); toast("New documents written. Review them, then Save.");
