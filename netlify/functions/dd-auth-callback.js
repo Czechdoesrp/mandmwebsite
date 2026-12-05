@@ -1,5 +1,5 @@
 // Discord sends you back here after login. Only IDs in DD_ADMIN_DISCORD_IDS get an admin session.
-const { siteUrl, parseCookies, adminIds, sessionCookie } = require("../lib/dd");
+import { siteUrl, parseCookies, adminIds, sessionCookie } from "../lib/dd.js";
 
 function page(msg) {
   return {
@@ -9,7 +9,7 @@ function page(msg) {
   };
 }
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const q = event.queryStringParameters || {};
   const cookies = parseCookies(event);
   if (!q.code || !q.state || q.state !== cookies.dd_state) return page("Login expired or was interrupted. Try again from the admin page.");

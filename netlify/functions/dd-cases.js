@@ -1,8 +1,8 @@
 // Public: published cases, with locked drops, answers and solutions removed.
 // Admins can add ?preview=1 to see drafts and every drop.
-const { listCases, getAdmin, publicCase, json } = require("../lib/dd");
+import { listCases, getAdmin, publicCase, json } from "../lib/dd.js";
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   try {
     const q = event.queryStringParameters || {};
     const preview = q.preview === "1" && !!getAdmin(event);

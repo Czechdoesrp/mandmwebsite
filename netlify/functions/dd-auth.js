@@ -1,8 +1,8 @@
 // Starts Discord login for the Dead Drop admin panel.
-const crypto = require("crypto");
-const { siteUrl } = require("../lib/dd");
+import crypto from "crypto";
+import { siteUrl } from "../lib/dd.js";
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const state = crypto.randomBytes(16).toString("hex");
   const redirect = `${siteUrl(event)}/.netlify/functions/dd-auth-callback`;
   const url = new URL("https://discord.com/oauth2/authorize");

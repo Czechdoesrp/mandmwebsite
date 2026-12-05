@@ -1,7 +1,7 @@
 // Admin API for the Dead Drop panel. Every action except whoami/logout needs a Discord admin session.
-const { getDb, COLLECTION, getCase, listCases, getAdmin, json, readBody, validateCase, clearCookie } = require("../lib/dd");
+import { getDb, COLLECTION, getCase, listCases, getAdmin, json, readBody, validateCase, clearCookie } from "../lib/dd.js";
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
   const body = await readBody(event);
   const me = getAdmin(event);
@@ -10,7 +10,7 @@ exports.handler = async (event) => {
   if (body.action === "logout") return json(200, { ok: true }, { "set-cookie": clearCookie });
   if (!me) return json(401, { error: "Not logged in" });
 
-  const col = getDb().collection(COLLECTION);
+  const col = (await getDb()).collection(COLLECTION);
   try {
     switch (body.action) {
       case "list": {

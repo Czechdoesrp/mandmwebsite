@@ -1,14 +1,15 @@
 // Shared helpers for Dead Drop functions.
-const crypto = require("crypto");
+import crypto from "crypto";
 
-const COLLECTION = "dd_cases";
+export const COLLECTION = "dd_cases";
 let _db;
 
-function getDb() {
+export async function getDb() {
   if (globalThis.__DD_TEST_DB) return globalThis.__DD_TEST_DB;
   if (_db) return _db;
-  const admin = require("firebase-admin");
-  if (!admin.apps.length) {
+  const { initializeApp, getApps, cert } = await import("firebase-admin/app");
+  const { getFirestore } = await import("firebase-admin/firestore");
+  if (!getApps().length) {
     // Works with either setup:
     //  A) FIREBASE_SERVICE_ACCOUNT = the whole downloaded key file (JSON)
     //  B) FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY
@@ -24,27 +25,27 @@ function getDb() {
       };
     }
     cred.privateKey = (cred.privateKey || "").replace(/\\n/g, "\n");
-    admin.initializeApp({ credential: admin.credential.cert(cred) });
+    initializeApp({ credential: cert(cred) });
   }
-  _db = admin.firestore();
+  _db = getFirestore();
   return _db;
 }
 
-async function getCase(id) {
+export async function getCase(id) {
   if (!id || !/^[a-z0-9-]{3,80}$/.test(id)) return null;
-  const snap = await getDb().collection(COLLECTION).doc(id).get();
+  const snap = await (await getDb()).collection(COLLECTION).doc(id).get();
   return snap.exists ? { ...snap.data(), id: snap.id } : null;
 }
 
-async function listCases() {
-  const snap = await getDb().collection(COLLECTION).get();
+export async function listCases() {
+  const snap = await (await getDb()).collection(COLLECTION).get();
   const out = [];
   snap.forEach((d) => out.push({ ...d.data(), id: d.id }));
   return out;
 }
 
 /* ---------- responses ---------- */
-function json(statusCode, body, extraHeaders = {}) {
+export function json(statusCode, body, extraHeaders = {}) {
   return {
     statusCode,
     headers: { "content-type": "application/json", "cache-control": "no-store", ...extraHeaders },
@@ -55,13 +56,13 @@ function json(statusCode, body, extraHeaders = {}) {
 /* ---------- admin session (signed cookie) ---------- */
 const COOKIE = "dd_admin";
 
-function sign(obj) {
+export function sign(obj) {
   const p = Buffer.from(JSON.stringify(obj)).toString("base64url");
   const s = crypto.createHmac("sha256", process.env.DD_SESSION_SECRET).update(p).digest("base64url");
   return p + "." + s;
 }
 
-function verify(token) {
+export function verify(token) {
   try {
     if (!token || !process.env.DD_SESSION_SECRET) return null;
     const [p, s] = token.split(".");
@@ -76,7 +77,7 @@ function verify(token) {
   }
 }
 
-function parseCookies(event) {
+export function parseCookies(event) {
   const raw = (event.headers && (event.headers.cookie || event.headers.Cookie)) || "";
   const out = {};
   raw.split(";").forEach((part) => {
@@ -86,23 +87,23 @@ function parseCookies(event) {
   return out;
 }
 
-function adminIds() {
+export function adminIds() {
   return (process.env.DD_ADMIN_DISCORD_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
 }
 
-function getAdmin(event) {
+export function getAdmin(event) {
   const o = verify(parseCookies(event)[COOKIE]);
   if (!o) return null;
   return adminIds().includes(String(o.id)) ? o : null;
 }
 
-function sessionCookie(user) {
+export function sessionCookie(user) {
   const tok = sign({ id: user.id, name: user.name, exp: Date.now() + 7 * 864e5 });
   return `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${7 * 86400}`;
 }
-const clearCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+export const clearCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 
-function siteUrl(event) {
+export function siteUrl(event) {
   if (process.env.DD_SITE_URL) return process.env.DD_SITE_URL.replace(/\/$/, "");
   if (process.env.URL) return process.env.URL.replace(/\/$/, "");
   const h = event.headers || {};
@@ -110,14 +111,14 @@ function siteUrl(event) {
 }
 
 /* ---------- case logic ---------- */
-const norm = (s) => String(s == null ? "" : s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+export const norm = (s) => String(s == null ? "" : s).toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-function dropOpen(d, preview) {
+export function dropOpen(d, preview) {
   return !!preview || (d.release && Date.parse(d.release) <= Date.now());
 }
 
 // What players are allowed to see: no answers, no solution, nothing from locked drops.
-function publicCase(c, { preview = false } = {}) {
+export function publicCase(c, { preview = false } = {}) {
   return {
     id: c.id,
     remote: true,
@@ -147,7 +148,7 @@ function publicCase(c, { preview = false } = {}) {
   };
 }
 
-function validateCase(c) {
+export function validateCase(c) {
   const errs = [];
   if (!c.title) errs.push("Case needs a title.");
   const sus = c.suspects || [];
@@ -185,7 +186,7 @@ function validateCase(c) {
   return errs;
 }
 
-async function readBody(event) {
+export async function readBody(event) {
   try {
     const raw = event.isBase64Encoded ? Buffer.from(event.body || "", "base64").toString() : event.body || "{}";
     return JSON.parse(raw);
@@ -193,8 +194,3 @@ async function readBody(event) {
     return {};
   }
 }
-
-module.exports = {
-  COLLECTION, getDb, getCase, listCases, json, sign, verify, parseCookies, getAdmin, adminIds,
-  sessionCookie, clearCookie, siteUrl, norm, dropOpen, publicCase, validateCase, readBody,
-};

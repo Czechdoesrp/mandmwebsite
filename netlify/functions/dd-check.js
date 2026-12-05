@@ -1,7 +1,7 @@
 // Public: checks objective answers and accusations on the server so answers never reach the browser.
-const { getCase, getAdmin, dropOpen, norm, json, readBody } = require("../lib/dd");
+import { getCase, getAdmin, dropOpen, norm, json, readBody } from "../lib/dd.js";
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
   const body = await readBody(event);
   const admin = !!getAdmin(event);
