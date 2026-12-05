@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dead Drop Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Libre+Franklin:wght@400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0b0b;--panel:#161414;--panel2:#1f1c1b;--line:#2e2a28;--text:#e9e3dc;--muted:#9a918a;--red:#c8312b;--red2:#8f1f1a;--amber:#d9a441;--green:#5fa36a;--paper:#efe6d2;--ink:#2a2420}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Libre Franklin',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 100px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(12,11,11,.95);backdrop-filter:blur(8px);z-index:20}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.brand .mark{width:30px;height:30px;flex:none;border:2px solid var(--red);display:grid;place-items:center;transform:rotate(45deg)}
+.brand .mark span{transform:rotate(-45deg);font-family:Oswald;font-weight:700;color:var(--red);font-size:12px}
+.brand h1{font-family:Oswald;font-weight:700;letter-spacing:.1em;font-size:17px;margin:0;text-transform:uppercase;white-space:nowrap}
+.brand small{display:block;font-size:10px;letter-spacing:.2em;color:var(--amber);text-transform:uppercase}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 13px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;display:inline-block}
+.btn:hover{border-color:#4a433f}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+h2{font-family:Oswald;text-transform:uppercase;letter-spacing:.04em;font-size:26px;margin:20px 0 6px}
+h3.sec{font-family:Oswald;text-transform:uppercase;letter-spacing:.1em;font-size:14px;color:var(--muted);margin:24px 0 10px;display:flex;align-items:center;gap:10px}
+h3.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 5px}
+label.f .opt{font-weight:400;text-transform:none;letter-spacing:0}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=datetime-local],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px 11px;border-radius:6px;font:inherit;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+textarea{resize:vertical;min-height:70px;line-height:1.45}
+textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;min-height:180px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.badge{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:4px;text-transform:uppercase}
+.badge.published{background:var(--green);color:#fff}
+.badge.draft{background:var(--panel2);color:var(--amber);border:1px solid var(--amber)}
+.case-row{display:flex;align-items:center;gap:12px;cursor:pointer}
+.case-row h4{margin:0;font-family:Oswald;font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto;scrollbar-width:none;position:sticky;top:57px;background:var(--bg);z-index:10}
+.tabs button{background:none;border:none;color:var(--muted);padding:10px 12px;font-family:Oswald;letter-spacing:.06em;text-transform:uppercase;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--red)}
+.doc{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--panel2)}
+.doc>summary{padding:11px 12px;cursor:pointer;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+.doc>summary::-webkit-details-marker{display:none}
+.doc>summary:before{content:"▸";color:var(--muted)}
+.doc[open]>summary:before{content:"▾"}
+.doc .inner{padding:0 12px 12px}
+.list-item{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.list-item input[type=text]{flex:1}
+.list-item input.id{flex:0 0 110px}
+.warn{background:rgba(217,164,65,.08);border-left:3px solid var(--amber);padding:10px 12px;font-size:14px;margin:6px 0;border-radius:0 6px 6px 0}
+.err{background:rgba(200,49,43,.08);border-left:3px solid var(--red);padding:10px 12px;font-size:14px;margin:6px 0;border-radius:0 6px 6px 0}
+.ok{background:rgba(95,163,106,.1);border-left:3px solid var(--green);padding:10px 12px;font-size:14px;border-radius:0 6px 6px 0}
+.secret{border:1px dashed var(--red2);background:rgba(200,49,43,.04)}
+.secret .tag{color:var(--red);font-family:Oswald;letter-spacing:.15em;font-size:12px;text-transform:uppercase}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.steps .ic{width:22px;text-align:center}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.savebar{display:flex;gap:8px;align-items:center}
+.dirty{font-size:12px;color:var(--amber)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;z-index:99;max-width:90vw}
+.login{max-width:420px;margin:12vh auto;text-align:center}
+.discord{background:#5865F2;border-color:#5865F2;color:#fff;font-size:16px;padding:12px 20px}
+/* paper preview (matches player site) */
+.paper{background:var(--paper);color:var(--ink);padding:24px 22px;border-radius:2px;line-height:1.55;font-size:15px;margin-top:10px}
+.paper.typed{font-family:'Special Elite';font-size:14px}
+.paper.hand{font-family:'Caveat';font-size:22px;line-height:1.35;background-color:#f4efe2;background-image:repeating-linear-gradient(180deg,transparent 0 31px,#c9d6e8 31px 32px);padding-top:30px}
+.paper h3{margin:0 0 4px;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+.paper .hdr{border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.paper .hdr small{display:block;font-size:12px;opacity:.75}
+.paper table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+.paper th,.paper td{border:1px solid #b5a98f;padding:5px 7px;text-align:left;vertical-align:top}
+.paper th{background:rgba(42,36,32,.08);font-size:12px;text-transform:uppercase}
+.paper .r{text-align:right}
+.paper .scrawl{font-family:'Caveat';color:#2b3f8f;font-size:21px;line-height:1.25}
+.paper .redact{background:#111;color:#111;padding:0 4px}
+.paper .stampbox{float:right;border:3px solid #a3261f;color:#a3261f;font-family:'Special Elite';padding:4px 10px;transform:rotate(7deg);opacity:.8;font-size:14px}
+.paper .q{font-weight:700}
+.paper p{margin:0 0 10px}
+.paper .tight p{margin:0 0 6px}
+.result-html{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:8px;line-height:1.55;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   DEAD DROP ADMIN
+   - Login: Discord (server checks DD_ADMIN_DISCORD_IDS)
+   - Storage: Firebase via /.netlify/functions/dd-admin
+   - AI writing: Claude API called from this browser with YOUR key,
+     which is stored only on this device (localStorage).
+   ===================================================================== */
+const FN = "/.netlify/functions/";
+const PLAYER = "/deaddrop/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s==null?"":s).toUpperCase().replace(/[^A-Z0-9]/g,"");
+function toast(t,ms=2600){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),ms); }
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null} }
+
+/* ---------- HTML sanitizer (same rules as the player site) ---------- */
+const OK_TAGS = new Set("p b i u em strong br hr table thead tbody tr th td div span h3 h4 small ul ol li blockquote sup sub".split(" "));
+const OK_ATTR = new Set(["class","style","colspan","rowspan"]);
+function sanitize(html){
+  const t=document.createElement("template"); t.innerHTML=String(html||"");
+  (function walk(node){
+    [...node.childNodes].forEach(n=>{
+      if(n.nodeType===1){
+        const tag=n.tagName.toLowerCase();
+        if(!OK_TAGS.has(tag)){
+          if(["script","style","iframe","object","embed","link","meta","img","svg","form","input","button","a","video","audio"].includes(tag)){ n.remove(); return; }
+          walk(n); n.replaceWith(...n.childNodes); return;
+        }
+        [...n.attributes].forEach(a=>{
+          const name=a.name.toLowerCase();
+          if(!OK_ATTR.has(name)) n.removeAttribute(a.name);
+          else if(name==="style" && /url\s*\(|expression|javascript:|@import|position\s*:\s*fixed/i.test(a.value)) n.removeAttribute(a.name);
+        });
+        walk(n);
+      } else if(n.nodeType!==3) n.remove();
+    });
+  })(t.content);
+  return t.innerHTML;
+}
+
+/* ---------- server API ---------- */
+async function api(action, data={}){
+  const r = await fetch(FN+"dd-admin",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({action,...data})});
+  let j={}; try{ j=await r.json(); }catch(e){}
+  if(r.status===401){ me=null; render(); throw new Error("Logged out"); }
+  if(!r.ok){ const e=new Error(j.error||("Server error "+r.status)); e.errors=j.errors; throw e; }
+  return j;
+}
+
+/* ---------- state ---------- */
+let me=null, view="loading", cases=[], cur=null, curTab="overview", dirty=false, gen=null;
+const AIKEY="dd_ai_key", AIMODEL="dd_ai_model", DEFAULT_MODEL="claude-sonnet-5-5";
+
+function header(){
+  return `<header class="top"><div class="brand" onclick="goList()"><div class="mark"><span>DD</span></div><div><h1>Dead Drop</h1><small>Admin</small></div></div>
+  <div class="row">${me?`<button class="btn sm ghost" onclick="showSettings()">AI key</button><button class="btn sm ghost" onclick="logout()">Log out</button>`:""}</div></header>`;
+}
+
+function render(){
+  const app=$("#app");
+  if(view==="loading"){ app.innerHTML=header()+`<div class="login"><span class="spin"></span></div>`; return; }
+  if(!me){ app.innerHTML=header()+loginView(); return; }
+  if(view==="list") app.innerHTML=header()+listView();
+  else if(view==="settings") app.innerHTML=header()+settingsView();
+  else if(view==="wizard") app.innerHTML=header()+wizardView();
+  else if(view==="generating") app.innerHTML=header()+genView();
+  else if(view==="editor") app.innerHTML=header()+editorView();
+}
+
+/* ---------- login ---------- */
+function loginView(){
+  return `<div class="login"><h2>Admin login</h2><p class="muted">Only approved Discord accounts can open the Dead Drop admin panel.</p>
+  <a class="btn discord" href="${FN}dd-auth">Log in with Discord</a><p class="small muted" style="margin-top:20px"><a href="${PLAYER}">← Back to Dead Drop</a></p></div>`;
+}
+async function logout(){ try{ await api("logout"); }catch(e){} me=null; render(); }
+
+/* ---------- list ---------- */
+async function goList(){
+  if(dirty && !confirmLeave()) return;
+  dirty=false; view="list"; render();
+  try{ const j=await api("list"); cases=j.cases; render(); }catch(e){ if(me) toast(e.message); }
+}
+function fmt(iso){ if(!iso) return "no date"; return new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function listView(){
+  const hasKey=!!ls(AIKEY);
+  return `<div class="wrap"><div class="row" style="margin-top:10px"><h2 style="margin:0">Cases</h2><span class="spacer"></span><button class="btn red" onclick="newCase()">+ New case</button></div>
+  <p class="muted small">Logged in as ${esc(me.name)}. The built-in demo case "Low Tide at Reyes Marine" always shows on the player site and isn't listed here.</p>
+  ${hasKey?"":`<div class="warn">Add your Anthropic API key under <b>AI key</b> to have Claude write cases. You can still build cases by hand without one.</div>`}
+  ${cases.length?cases.map(c=>`<div class="card case-row" onclick="openCase('${c.id}')"><div style="flex:1;min-width:0"><div class="muted small">${esc(c.number||"")} · ${c.drops} drops · first drop ${fmt(c.firstRelease)}</div><h4>${esc(c.title||"Untitled")}</h4></div><span class="badge ${c.status}">${c.status}</span></div>`).join(""):`<div class="card muted">No cases yet. Tap <b>New case</b> to make your first one.</div>`}
+  </div>`;
+}
+
+/* ---------- settings ---------- */
+function showSettings(){ if(dirty && !confirmLeave()) return; view="settings"; render(); }
+function settingsView(){
+  const k=ls(AIKEY)||"";
+  return `<div class="wrap"><h2>AI key</h2>
+  <div class="card"><p class="small muted" style="margin-top:0">Claude writes cases using your Anthropic API key. The key is saved <b>only in this browser on this device</b>. It never goes to your Netlify site or Firebase. Get one at console.anthropic.com, and set a monthly spend limit there.</p>
+  <label class="f">Anthropic API key</label><input type="password" id="set-key" value="${esc(k)}" placeholder="sk-ant-...">
+  <label class="f">Model <span class="opt">(leave as is unless you know you want another)</span></label><input type="text" id="set-model" value="${esc(ls(AIMODEL)||DEFAULT_MODEL)}">
+  <div class="row" style="margin-top:14px"><button class="btn red" onclick="saveSettings()">Save</button><button class="btn" onclick="testKey()">Test key</button>${k?`<button class="btn ghost" onclick="ls(AIKEY,null);render();toast('Key removed from this device')">Remove key</button>`:""}<span class="spacer"></span><button class="btn ghost" onclick="goList()">Back</button></div>
+  <div id="key-msg" class="small" style="margin-top:10px"></div></div></div>`;
+}
+function saveSettings(){ ls(AIKEY,$("#set-key").value.trim()); ls(AIMODEL,$("#set-model").value.trim()||DEFAULT_MODEL); toast("Saved on this device"); goList(); }
+async function testKey(){
+  ls(AIKEY,$("#set-key").value.trim()); ls(AIMODEL,$("#set-model").value.trim()||DEFAULT_MODEL);
+  const m=$("#key-msg"); m.innerHTML=`<span class="spin"></span> Testing…`;
+  try{ const t=await claude("Reply with the single word READY.","Status check.",20); m.innerHTML=`<div class="ok">Key works. Claude replied: ${esc(t.trim())}</div>`; }
+  catch(e){ m.innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ---------- Claude API ---------- */
+async function claude(system, user, maxTokens=16000){
+  const key=ls(AIKEY); if(!key) throw new Error("Add your Anthropic API key first (AI key button at the top).");
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+    "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:ls(AIMODEL)||DEFAULT_MODEL,max_tokens:maxTokens,system,messages:[{role:"user",content:user}]})});
+  if(!r.ok){ let t=""; try{ const j=await r.json(); t=(j.error&&j.error.message)||JSON.stringify(j);}catch(e){} throw new Error(`Claude API error ${r.status}: ${t}`); }
+  const j=await r.json();
+  if(j.stop_reason==="max_tokens") throw new Error("Claude's answer was cut off because it was too long. Try again, or use fewer drops.");
+  return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+}
+function parseJSON(text){
+  let t=String(text).trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
+  const a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a<0||b<0) throw new Error("No JSON in Claude's reply");
+  return JSON.parse(t.slice(a,b+1));
+}
+async function claudeJSON(system,user,maxTokens){
+  let lastErr;
+  for(let i=0;i<2;i++){
+    try{ return parseJSON(await claude(system, i?user+"\n\nIMPORTANT: Your previous reply was not valid JSON. Return ONLY one valid JSON object, no commentary.":user, maxTokens)); }
+    catch(e){ lastErr=e; if(/API error|API key|cut off/.test(e.message)) throw e; }
+  }
+  throw new Error("Claude's reply couldn't be read as a case ("+lastErr.message+"). Try again.");
+}
+
+/* ---------- puzzle safety helpers ---------- */
+function caesar(text,shift){ shift=((Number(shift)%26)+26)%26; return String(text).toUpperCase().replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+shift)%26+65)); }
+function money(n){ return Number(n).toLocaleString("en-US"); }
+
+/* ---------- AI prompts ---------- */
+const SYS_PLAN = `You design fair-play murder mystery cases for "Dead Drop", a web game inspired by Hunt A Killer subscription boxes. Each case is released in sealed "drops" (like boxes) on a schedule. Players read in-world evidence documents (letters, police reports, interview transcripts, ledgers, phone/alarm/GPS logs, receipts, witness statements, notes) and solve one objective per drop. The final drop ends with an accusation: killer, motive, weapon.
+
+Design rules:
+- Everything is fictional: invented people, invented businesses, invented small towns. No real people or real crimes.
+- Tone like a true-crime documentary or a Hunt A Killer box: grounded and atmospheric. Violence is described plainly and briefly, never gory.
+- Exactly 5 suspects. The killer is one of them. At least 2 suspects have strong red-herring motives. Every innocent suspect is cleared by a specific, checkable piece of evidence in some document (an alibi with timestamps, a receipt, a log). The killer's own alibi has to break against a checkable fact.
+- FAIR PLAY: everything a player needs is in the documents, and the killer can be proven by cross-referencing at least 3 independent clues (for example a timeline contradiction, access or means, a physical clue, a financial or personal link). No clue may depend on outside knowledge.
+- Clues are spread across the drops. Early drops set up the scene and the first questions. The middle drops deepen motives and reveal lies. The final drop has the alibis and the evidence that lets you close the case. Don't reveal the killer outright in any document.
+- Every non-final drop has ONE objective with a short, unambiguous typed answer (a word, a short phrase, a name, a time like 9:44, or a number) that can only be worked out from documents in that drop or earlier. Vary the puzzle types across drops. Good types:
+  * "cipher": a Caesar-shifted message. Give the plaintext (letters, spaces, digits only, 2–6 words) and a shift of 1–25. The shift key MUST be discoverable from a clue in one of that drop's documents (for example "move every letter forward by the number of boats he owned"), never stated as "shift 7". Players decode by shifting BACK.
+  * "sum": a total worked out from records (amounts that need cross-referencing, such as only the payments that landed in one account). List every value that must be added in sumValues. Include at least one tempting value that should NOT be added.
+  * "time": an exact time worked out by cross-referencing two or more logs or statements.
+  * "name" or "word": a person, place or object identified by combining clues.
+  * "code": a number (locker, PIN, slip number) assembled from clues.
+- Each objective has 3 hints that go from a gentle nudge to almost the answer, and a short "debrief": an in-world message the player gets on solving it that sets up the next drop.
+- The final drop has 5 motive options and 5 weapon/cause options (one correct each, all plausible), plus 3 hints.
+
+Return ONLY a JSON object, no markdown, with this shape:
+{
+ "title": "case title, 2-5 words",
+ "tagline": "one-line hook",
+ "location": "fictional town, region",
+ "intro": "2-3 sentences shown on the case page, no spoilers",
+ "art": "harbor | lighthouse | folder",
+ "victim": {"name":"","age":0,"occupation":"","summary":""},
+ "truth": {"killer":"suspect id","motive":"","method":"","weapon":"","timeline":[{"time":"","event":""}],"proof":"the reasoning chain a player follows to prove it, naming the documents"},
+ "suspects": [{"id":"lowercase-slug","name":"","role":"short role","init":"2 initials","bio":"1-2 public sentences, no spoilers","secret":"what they are hiding","alibi":"what they claim","clearedBy":"the evidence that clears them, or for the killer, the evidence that breaks their alibi"}],
+ "drops": [
+   {"n":1,"title":"2-3 words","blurb":"one sentence describing what's inside","purpose":"what this drop reveals",
+    "docs":[{"title":"","sub":"short descriptor like 'Typed · Port Calder PD'","style":"typed or hand","kind":"letter|report|transcript|ledger|log|receipt|card|statement|notes","contents":"VERY specific description of exactly what this document says, including every name, time, amount and clue it must carry"}],
+    "objective":{"type":"cipher|sum|time|name|word|code","prompt":"question shown to the player","answer":"the exact answer","altAnswers":["other acceptable phrasings"],"numeric":false,"cipher":{"plaintext":"","shift":0},"sumValues":[],"howToSolve":"step-by-step","hints":["","",""],"debrief":""}
+   },
+   ... ,
+   {"n":LAST,"final":true,"title":"","blurb":"","purpose":"","docs":[...],
+    "accusation":{"motives":[{"id":"slug","t":"text"}],"motive":"correct id","weapons":[{"id":"slug","t":"text"}],"weapon":"correct id","hints":["","",""]}}
+ ]
+}
+Leave "cipher" null unless the type is cipher. Leave "sumValues" empty unless the type is sum. Give each drop 5-8 documents.`;
+
+const SYS_DOCS = `You write the in-world evidence documents for one drop of a "Dead Drop" murder mystery case. You receive the secret case plan and must write each planned document as HTML, carrying EXACTLY the clues the plan says (same names, times, amounts, addresses), no more and no fewer. Documents must feel real: letterheads, case numbers, timestamps, bureaucratic phrasing, handwritten asides. Never state who the killer is.
+
+HTML rules (anything else is stripped):
+- Allowed tags: p, b, i, u, em, strong, br, hr, table, thead, tbody, tr, th, td, div, span, h3, h4, small, ul, ol, li, blockquote. No images, links, scripts, or SVG.
+- Allowed attributes: class, style (simple text styling only), colspan, rowspan.
+- Typed documents (style "typed") start with a header: <div class="hdr"><h3>Agency or document name</h3><small>Subtitle — case #, date</small></div>
+- Use <table> with <th> for records, logs and ledgers. Add class="r" to right-aligned number cells.
+- Handwritten margin notes go in <p class="scrawl">…</p>.
+- For interview transcripts, wrap in <div class="tight"> and write each line as <p><span class="q">NAME:</span> words</p>.
+- A rubber stamp: <div class="stampbox">CLOSED</div> (first element only).
+- Blacked-out text: <span class="redact">xxxxxx</span>.
+- Handwritten documents (style "hand"): plain <p> paragraphs in the writer's voice, signature in <p class="sig">— Name</p>.
+- If the objective is a cipher, write the encoded message as exactly {{CIPHER}} wherever it appears in a document. The game replaces it with the real ciphertext. Do NOT write the encoded text yourself.
+- If the objective is a sum, every value in sumValues must appear in the documents written as digits (for example $6,200).
+
+Return ONLY JSON: {"docs":[{"title":"","sub":"","style":"typed|hand","kind":"","html":"..."}]}`;
+
+const SYS_FINAL = `You write the solution reveal for a "Dead Drop" murder mystery. You receive the secret case plan. Write 4-6 short HTML paragraphs (<p>, <b> only) that explain who did it and why, walk through the exact clues and documents that prove it in the order a detective would connect them, and end with one paragraph saying how each innocent suspect is cleared. Bold the key facts. Return ONLY JSON: {"solution":"<p>…</p>"}`;
+
+const SYS_REWRITE = `You revise one evidence document in a "Dead Drop" murder mystery. Keep it consistent with the secret case plan and the other documents. Follow the same HTML rules: allowed tags are p, b, i, u, em, strong, br, hr, table, thead, tbody, tr, th, td, div, span, h3, h4, small, ul, ol, li, blockquote. Use the classes hdr, scrawl, tight, q, stampbox, redact, r and sig. Keep any {{CIPHER}} token or the existing ciphertext exactly as it is. Return ONLY JSON: {"title":"","sub":"","html":""}`;
+
+/* ---------- wizard ---------- */
+function nextSat(){ const d=new Date(); d.setDate(d.getDate()+((6-d.getDay()+7)%7||7)); return d.toISOString().slice(0,10); }
+function newCase(){ view="wizard"; render(); }
+function wizardView(){
+  const f=ls("dd_last_form")?JSON.parse(ls("dd_last_form")):{};
+  const v=k=>esc(f[k]||"");
+  return `<div class="wrap"><button class="btn ghost sm" onclick="goList()">← Cases</button><h2>New case</h2>
+  <p class="muted small">Describe the victim and the situation. Claude plans the whole mystery (killer, timeline, clues and puzzles), writes every document, and saves it as a draft for you to edit.</p>
+  <div class="card"><h3 class="sec" style="margin-top:0">The victim</h3>
+  <div class="grid2"><div><label class="f">Name</label><input type="text" id="w-name" value="${v("name")}" placeholder="e.g. Evelyn Marsh"></div>
+  <div><label class="f">Age</label><input type="number" id="w-age" value="${v("age")}" placeholder="e.g. 46"></div></div>
+  <label class="f">Who they were <span class="opt">(job, reputation, anything important)</span></label><input type="text" id="w-who" value="${v("who")}" placeholder="e.g. Owner of the only funeral home in town, about to retire">
+  <label class="f">How they were found <span class="opt">(optional)</span></label><input type="text" id="w-found" value="${v("found")}" placeholder="e.g. At the bottom of the stairs in her own embalming room">
+  <h3 class="sec">The situation</h3>
+  <label class="f">Theme / situation</label><textarea id="w-theme" placeholder="e.g. A small-town funeral home where bodies have been buried with fake jewelry. Set in coastal Louisiana in the fall. Family secrets and an inheritance fight.">${v("theme")}</textarea>
+  <label class="f">Setting <span class="opt">(optional, Claude picks if blank)</span></label><input type="text" id="w-setting" value="${v("setting")}" placeholder="e.g. Bayou Teche, Louisiana — 1990s">
+  <label class="f">Anything about the killer? <span class="opt">(optional)</span></label><input type="text" id="w-killer" value="${v("killer")}" placeholder="e.g. Make it the person who reports the body. Or leave blank.">
+  <div class="grid2"><div><label class="f">Drops</label><select id="w-drops">${[3,4,5].map(n=>`<option ${String(f.drops||3)==n?"selected":""}>${n}</option>`).join("")}</select></div>
+  <div><label class="f">Difficulty</label><select id="w-diff">${["Easy","Medium","Hard"].map(n=>`<option ${(f.diff||"Medium")===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
+  <h3 class="sec">Schedule</h3>
+  <div class="grid2"><div><label class="f">First drop date</label><input type="date" id="w-start" value="${nextSat()}"></div>
+  <div><label class="f">Days between drops</label><input type="number" id="w-gap" value="${esc(f.gap||7)}" min="0"></div></div>
+  <p class="small muted">Drops unlock at midnight in your timezone. You can change every date later.</p>
+  <div class="row" style="margin-top:16px"><button class="btn red" onclick="startGenerate()">✦ Write the case with Claude</button><button class="btn" onclick="startBlank()">Start blank instead</button></div>
+  <p class="small muted">Writing a case usually takes 2–5 minutes and a few cents of API credit. Keep this tab open while it runs.</p></div></div>`;
+}
+function readForm(){
+  const f={name:$("#w-name").value.trim(),age:$("#w-age").value.trim(),who:$("#w-who").value.trim(),found:$("#w-found").value.trim(),theme:$("#w-theme").value.trim(),setting:$("#w-setting").value.trim(),killer:$("#w-killer").value.trim(),drops:Number($("#w-drops").value),diff:$("#w-diff").value,start:$("#w-start").value,gap:Number($("#w-gap").value||7)};
+  ls("dd_last_form",JSON.stringify({...f,start:undefined}));
+  return f;
+}
+function releases(start,gap,n){
+  const out=[]; const [y,m,d]=(start||nextSat()).split("-").map(Number);
+  for(let i=0;i<n;i++){ const dt=new Date(y,m-1,d+i*gap,0,0,0); out.push(dt.toISOString()); }
+  return out;
+}
+function slug(t){ return (String(t||"case").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"case")+"-"+Math.random().toString(36).slice(2,6); }
+function nextNumber(){ const nums=cases.map(c=>parseInt(String(c.number||"").replace(/\D/g,""))||0); return "Case "+String(Math.max(1,...nums)+1).padStart(3,"0"); }
+
+function startBlank(){
+  const f=readForm(); const rel=releases(f.start,f.gap,f.drops);
+  const title=f.name?`The ${f.name.split(" ").slice(-1)[0]} File`:"Untitled Case";
+  cur={ id:slug(title), number:nextNumber(), title, tagline:"", location:f.setting||"", intro:"", art:"folder", status:"draft",
+    bible:{victim:{name:f.name,age:f.age,occupation:f.who},theme:f.theme},
+    suspects:[{id:"suspect-1",name:"",role:"",init:"",bio:""},{id:"suspect-2",name:"",role:"",init:"",bio:""}],
+    drops:rel.map((r,i)=>i===rel.length-1?{n:i+1,final:true,title:"The Truth",blurb:"",release:r,docs:[],accusation:{killer:"",motives:[],motive:"",weapons:[],weapon:"",hints:["","",""],solution:""}}
+      :{n:i+1,title:"",blurb:"",release:r,docs:[],objective:{prompt:"",placeholder:"Your answer",numeric:false,answers:[],hints:["","",""],debrief:""}}),
+    genNotes:[] };
+  dirty=true; curTab="overview"; view="editor"; render();
+}
+
+/* ---------- generation ---------- */
+function genView(){
+  const g=gen;
+  return `<div class="wrap"><h2>Writing your case</h2><p class="muted small">Keep this tab open. Each step takes about a minute.</p>
+  <div class="card"><ul class="steps">${g.steps.map(s=>`<li><span class="ic">${s.state==="done"?"✓":s.state==="run"?'<span class="spin"></span>':s.state==="err"?"✕":"·"}</span><span style="${s.state==="wait"?"color:var(--muted)":""}">${esc(s.label)}</span></li>`).join("")}</ul>
+  ${g.error?`<div class="err" style="margin-top:12px">${esc(g.error)}</div><div class="row" style="margin-top:10px"><button class="btn red" onclick="startGenerate(true)">Try again</button><button class="btn" onclick="view='wizard';render()">Back to the form</button></div>`:""}
+  ${g.plan&&!g.error?`<div class="secret card" style="margin-top:14px"><div class="tag">Case plan</div><h3 style="font-family:Oswald;text-transform:uppercase;margin:6px 0">${esc(g.plan.title)}</h3><div class="small muted">${esc(g.plan.tagline||"")}</div></div>`:""}
+  </div></div>`;
+}
+function setStep(i,state){ gen.steps[i].state=state; if(view==="generating") render(); }
+
+async function startGenerate(retry){
+  const f = retry && gen ? gen.form : readForm();
+  if(!retry && !f.theme){ toast("Describe the situation first"); return; }
+  if(!ls(AIKEY)){ toast("Add your Anthropic API key first"); showSettings(); return; }
+  gen={form:f,error:null,plan:retry&&gen?gen.plan:null,steps:[{label:"Planning the mystery: killer, timeline, clues",state:"wait"}]};
+  for(let i=1;i<=f.drops;i++) gen.steps.push({label:`Writing drop ${i} documents`,state:"wait"});
+  gen.steps.push({label:"Writing the solution reveal",state:"wait"},{label:"Checking puzzles & saving draft",state:"wait"});
+  view="generating"; render();
+  const userBrief = `Create a ${f.drops}-drop case (the last drop is the final accusation drop, so there are ${f.drops-1} drops with objectives before it). Difficulty: ${f.diff}.
+Victim: ${f.name||"(invent a name)"}${f.age?", age "+f.age:""}. ${f.who?"Who they were: "+f.who+".":""}
+${f.found?"How they were found: "+f.found+".":""}
+Theme / situation: ${f.theme}
+${f.setting?"Setting: "+f.setting:"Setting: pick a fitting fictional small town."}
+${f.killer?"Direction about the killer from the case designer: "+f.killer:""}`;
+  let step=0;
+  try{
+    setStep(0,"run");
+    const plan = gen.plan || await claudeJSON(SYS_PLAN, userBrief, 16000);
+    if(!plan.drops || !plan.suspects) throw new Error("The plan came back incomplete. Try again.");
+    plan.drops = plan.drops.slice(0,f.drops);
+    plan.drops.forEach((d,i)=>{ d.n=i+1; d.final = i===plan.drops.length-1; });
+    gen.plan=plan; setStep(0,"done");
+
+    const docsByDrop=[];
+    for(let i=0;i<plan.drops.length;i++){
+      step=i+1; setStep(step,"run");
+      const d=plan.drops[i];
+      const res = await claudeJSON(SYS_DOCS, `SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.`, 16000);
+      docsByDrop.push(res.docs||[]); setStep(step,"done");
+    }
+    step=plan.drops.length+1; setStep(step,"run");
+    const fin = await claudeJSON(SYS_FINAL, `SECRET CASE PLAN:\n${JSON.stringify(plan)}`, 6000);
+    setStep(step,"done");
+
+    step++; setStep(step,"run");
+    cur = assemble(plan, docsByDrop, fin.solution||"", f);
+    await api("save",{case:cur});
+    dirty=false; setStep(step,"done");
+    toast("Draft saved"); curTab="publish"; view="editor"; render();
+  }catch(e){
+    gen.error=e.message; if(gen.steps[step]) gen.steps[step].state="err"; render();
+  }
+}
+
+function assemble(plan, docsByDrop, solution, f){
+  const notes=[]; const rel=releases(f.start,f.gap,plan.drops.length);
+  const id=slug(plan.title);
+  const drops=plan.drops.map((d,i)=>{
+    const docs=(docsByDrop[i]||[]).map((x,j)=>({id:`${id}-d${d.n}-${j+1}`,title:x.title||`Document ${j+1}`,sub:x.sub||"",style:x.style==="hand"?"hand":"typed",type:x.style==="hand"?"letter":(x.kind||"report"),html:sanitize(x.html||"")}));
+    if(d.final){
+      const a=d.accusation||{};
+      return {n:d.n,final:true,title:d.title,blurb:d.blurb||"",release:rel[i],docs,accusation:{killer:plan.truth&&plan.truth.killer||"",motives:a.motives||[],motive:a.motive||"",weapons:a.weapons||[],weapon:a.weapon||"",hints:a.hints||["","",""],solution:sanitize(solution)}};
+    }
+    const o=d.objective||{};
+    let answers=[o.answer,...(o.altAnswers||[])].filter(Boolean).map(String);
+    // cipher: compute the ciphertext ourselves so it's always correct
+    if(o.type==="cipher" && o.cipher && o.cipher.plaintext){
+      const ct=caesar(o.cipher.plaintext,o.cipher.shift);
+      let found=false;
+      docs.forEach(doc=>{ if(doc.html.includes("{{CIPHER}}")){ found=true; doc.html=doc.html.split("{{CIPHER}}").join(ct); } });
+      if(!found){ notes.push(`Drop ${d.n}: the cipher text didn't get placed in a document. Add "${ct}" to the right document (it decodes to "${o.cipher.plaintext.toUpperCase()}" with a shift of ${o.cipher.shift}).`); }
+      answers=[o.cipher.plaintext.toUpperCase(),...answers];
+    }
+    docs.forEach(doc=>{ if(doc.html.includes("{{CIPHER}}")) doc.html=doc.html.split("{{CIPHER}}").join("[cipher missing]"); });
+    // sum: recompute the total and confirm each value is in the documents
+    if(o.type==="sum" && Array.isArray(o.sumValues) && o.sumValues.length){
+      const vals=o.sumValues.map(v=>Number(String(v).replace(/[^0-9.\-]/g,""))).filter(v=>!isNaN(v));
+      const total=Math.round(vals.reduce((a,b)=>a+b,0)*100)/100;
+      if(norm(o.answer)!==norm(total) && norm(o.answer)!==norm(money(total))) notes.push(`Drop ${d.n}: Claude's total was ${o.answer} but the listed values add up to ${money(total)}. The answer was changed to ${money(total)}.`);
+      answers=[String(total),money(total),...answers.filter(a=>norm(a)===norm(total))];
+      const text=docs.map(x=>x.html).join(" ").replace(/<[^>]+>/g," ");
+      vals.forEach(v=>{ if(!text.includes(money(v)) && !text.includes(String(v))) notes.push(`Drop ${d.n}: the value ${money(v)} needed for the total isn't in any document. Add it or the puzzle can't be solved.`); });
+    }
+    answers=[...new Map(answers.map(a=>[norm(a),a])).values()].filter(a=>norm(a));
+    return {n:d.n,title:d.title,blurb:d.blurb||"",release:rel[i],docs,objective:{prompt:o.prompt||"",placeholder:o.numeric||o.type==="sum"?"Number":"Your answer",numeric:!!(o.numeric||o.type==="sum"),answers,hints:o.hints||["","",""],debrief:o.debrief||"",howToSolve:o.howToSolve||"",type:o.type||""}};
+  });
+  const sus=(plan.suspects||[]).map(s=>({id:String(s.id||"").toLowerCase().replace(/[^a-z0-9-]/g,"-"),name:s.name,role:s.role,init:s.init||(s.name||"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase(),bio:s.bio}));
+  const fd=drops[drops.length-1];
+  if(fd && fd.final && !sus.some(s=>s.id===fd.accusation.killer)) notes.push("The killer in the plan doesn't match a suspect ID. Pick the killer on the final drop tab.");
+  return { id, number:nextNumber(), title:plan.title, tagline:plan.tagline||"", location:plan.location||"", intro:plan.intro||"", art:["harbor","lighthouse","folder"].includes(plan.art)?plan.art:"folder", status:"draft",
+    bible:{victim:plan.victim,truth:plan.truth,suspects:plan.suspects,drops:plan.drops,theme:f.theme}, suspects:sus, drops, genNotes:notes };
+}
+
+/* ---------- editor ---------- */
+async function openCase(id){
+  try{ const j=await api("get",{id}); cur=j.case; dirty=false; curTab="overview"; view="editor"; render(); }catch(e){ toast(e.message); }
+}
+function confirmLeave(){ if(window._lv && Date.now()-window._lv<4000){ window._lv=0; return true; } window._lv=Date.now(); toast("Unsaved changes. Tap again to leave without saving."); return false; }
+window.addEventListener("beforeunload",e=>{ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+
+function getPath(o,p){ return p.split(".").reduce((a,k)=>a==null?a:a[k],o); }
+function setPath(o,p,v){ const ks=p.split("."); let a=o; for(let i=0;i<ks.length-1;i++){ if(a[ks[i]]==null) a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{}; a=a[ks[i]]; } a[ks[ks.length-1]]=v; }
+function toLocalInput(iso){ if(!iso) return ""; const d=new Date(iso); const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+// binding: data-p="path" data-t="text|lines|bool|date|num"
+document.addEventListener("input",onBind); document.addEventListener("change",onBind);
+function onBind(e){
+  const el=e.target; if(!el.dataset||!el.dataset.p||!cur) return;
+  const t=el.dataset.t||"text"; let v=el.value;
+  if(t==="lines") v=v.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(t==="bool") v=el.checked;
+  if(t==="num") v=Number(v);
+  if(t==="date") v=v?new Date(v).toISOString():"";
+  setPath(cur,el.dataset.p,v); markDirty();
+  if(el.dataset.rerender && e.type==="change") rerender();
+  if(el.dataset.preview){ const box=document.getElementById(el.dataset.preview); if(box) box.innerHTML=sanitize(v); }
+}
+function markDirty(){ if(!dirty){ dirty=true; const d=$("#dirty"); if(d) d.textContent="Unsaved changes"; } }
+function rerender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+function inp(p,ph="",t="text"){ return `<input type="text" data-p="${p}" data-t="${t}" value="${esc(getPath(cur,p))}" placeholder="${esc(ph)}">`; }
+function ta(p,ph="",cls="",extra=""){ const v=getPath(cur,p); return `<textarea class="${cls}" data-p="${p}" placeholder="${esc(ph)}" ${extra}>${esc(v)}</textarea>`; }
+
+function editorView(){
+  const c=cur;
+  const tabs=[["overview","Overview"],["suspects","Suspects"],...c.drops.map((d,i)=>["drop"+i,d.final?`Drop ${d.n} · Final`:`Drop ${d.n}`]),["publish","Check & publish"]];
+  let body="";
+  if(curTab==="overview") body=overviewTab();
+  else if(curTab==="suspects") body=suspectsTab();
+  else if(curTab==="publish") body=publishTab();
+  else body=dropTab(Number(curTab.slice(4)));
+  return `<div class="wrap"><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="goList()">← Cases</button><span class="spacer"></span><span class="badge ${c.status||"draft"}">${c.status||"draft"}</span></div>
+  <h2 style="margin-top:10px">${esc(c.title||"Untitled")}</h2>
+  <div class="savebar"><button class="btn red" onclick="saveCase()">Save</button><a class="btn" href="${PLAYER}?case=${encodeURIComponent(c.id)}&preview=1" target="_blank" rel="noopener">Preview as player</a><span id="dirty" class="dirty">${dirty?"Unsaved changes":""}</span></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${curTab===k?"on":""}" onclick="curTab='${k}';rerenderTop()">${esc(l)}</button>`).join("")}</div>
+  ${body}</div>`;
+}
+function rerenderTop(){ render(); const t=$(".tabs"); if(t) window.scrollTo(0,Math.max(0,t.offsetTop-70)); }
+
+function overviewTab(){
+  const b=cur.bible||{}, tr=b.truth||{};
+  const killer=(cur.suspects||[]).find(s=>s.id===(cur.drops.find(d=>d.final)||{accusation:{}}).accusation.killer);
+  return `<div class="card"><div class="grid2"><div><label class="f">Case number</label>${inp("number","Case 002")}</div><div><label class="f">Cover art</label><select data-p="art">${["folder","harbor","lighthouse"].map(a=>`<option ${cur.art===a?"selected":""}>${a}</option>`).join("")}</select></div></div>
+  <label class="f">Title</label>${inp("title")}
+  <label class="f">Tagline</label>${inp("tagline")}
+  <label class="f">Location</label>${inp("location")}
+  <label class="f">Intro <span class="opt">(shown at the top of the case page)</span></label>${ta("intro")}
+  <label class="f">Case ID <span class="opt">(used in links; can't change after the first save)</span></label><input type="text" value="${esc(cur.id)}" disabled></div>
+
+  <h3 class="sec">Release schedule</h3>
+  <div class="card"><div class="grid2"><div><label class="f">First drop</label><input type="date" id="sch-start" value="${cur.drops[0]&&cur.drops[0].release?toLocalInput(cur.drops[0].release).slice(0,10):nextSat()}"></div><div><label class="f">Days between drops</label><input type="number" id="sch-gap" value="7" min="0"></div></div>
+  <button class="btn sm" style="margin-top:10px" onclick="applySchedule()">Apply to all drops</button>
+  <div class="small muted" style="margin-top:10px">${cur.drops.map(d=>`Drop ${d.n}: ${d.release?new Date(d.release).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"no date"}`).join("<br>")}</div></div>
+
+  <h3 class="sec">Secret case file</h3>
+  <div class="card secret"><div class="tag">Only you see this</div>
+  ${tr.motive||killer?`<p style="margin:8px 0"><b>Killer:</b> ${esc(killer?killer.name:tr.killer||"?")}<br><b>Motive:</b> ${esc(tr.motive||"")}<br><b>Method:</b> ${esc(tr.method||"")}</p>
+  ${(tr.timeline||[]).length?`<b class="small">Timeline</b><ul class="small" style="margin:4px 0 10px;padding-left:18px">${tr.timeline.map(t=>`<li><b>${esc(t.time)}</b> ${esc(t.event)}</li>`).join("")}</ul>`:""}
+  ${tr.proof?`<b class="small">How players prove it</b><p class="small">${esc(tr.proof)}</p>`:""}`:`<p class="small muted">Write the truth of the case here so AI rewrites stay consistent.</p>`}
+  <details><summary class="small muted" style="cursor:pointer">Edit raw plan (JSON)</summary><textarea class="code" id="bible-raw">${esc(JSON.stringify(cur.bible||{},null,2))}</textarea><button class="btn sm" style="margin-top:6px" onclick="saveBible()">Apply JSON</button></details></div>`;
+}
+function applySchedule(){ const r=releases($("#sch-start").value,Number($("#sch-gap").value||7),cur.drops.length); cur.drops.forEach((d,i)=>d.release=r[i]); markDirty(); rerender(); toast("Dates updated. Save to keep them."); }
+function saveBible(){ try{ cur.bible=JSON.parse($("#bible-raw").value); markDirty(); toast("Plan updated"); rerender(); }catch(e){ toast("That JSON isn't valid"); } }
+
+function suspectsTab(){
+  return `<p class="small muted">Players see the name, role and bio. The ID is used inside the game; keep it short and lowercase.</p>
+  ${cur.suspects.map((s,i)=>`<div class="card"><div class="grid2"><div><label class="f">Name</label>${inp(`suspects.${i}.name`)}</div><div><label class="f">Role</label>${inp(`suspects.${i}.role`)}</div>
+  <div><label class="f">ID</label>${inp(`suspects.${i}.id`)}</div><div><label class="f">Initials</label>${inp(`suspects.${i}.init`)}</div></div>
+  <label class="f">Bio</label>${ta(`suspects.${i}.bio`)}
+  <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn sm ghost" onclick="cur.suspects.splice(${i},1);markDirty();rerender()">Remove</button></div></div>`).join("")}
+  <button class="btn" onclick="cur.suspects.push({id:'suspect-'+(cur.suspects.length+1),name:'',role:'',init:'',bio:''});markDirty();rerender()">+ Add suspect</button>`;
+}
+
+function dropTab(i){
+  const d=cur.drops[i], P=`drops.${i}`;
+  const planD=((cur.bible||{}).drops||[])[i]||{};
+  return `<div class="card"><div class="grid2"><div><label class="f">Drop title</label>${inp(P+".title")}</div><div><label class="f">Unlocks</label><input type="datetime-local" data-p="${P}.release" data-t="date" value="${toLocalInput(d.release)}"></div></div>
+  <label class="f">Blurb <span class="opt">(one line shown when it opens)</span></label>${inp(P+".blurb")}</div>
+  <h3 class="sec">Documents (${d.docs.length})</h3>
+  ${d.docs.map((doc,j)=>docEditor(i,j)).join("")}
+  <div class="row"><button class="btn" onclick="addDoc(${i})">+ Add document</button>${ls(AIKEY)?`<button class="btn ghost" id="regen-${i}" onclick="regenDrop(${i})">✦ Rewrite all of this drop's documents</button>`:""}</div>
+  ${d.final?finalEditor(i):objectiveEditor(i,planD)}`;
+}
+function docEditor(i,j){
+  const P=`drops.${i}.docs.${j}`, doc=cur.drops[i].docs[j], pid=`pv-${i}-${j}`;
+  return `<details class="doc"><summary>${esc(doc.title||"Untitled document")} <span class="muted small" style="font-weight:400">· ${esc(doc.sub||"")}</span></summary><div class="inner">
+  <div class="grid2"><div><label class="f">Title</label>${inp(P+".title")}</div><div><label class="f">Subtitle</label>${inp(P+".sub")}</div></div>
+  <label class="f">Paper style</label><select data-p="${P}.style" data-rerender="1">${[["typed","Typed (typewriter)"],["hand","Handwritten (lined paper)"]].map(([v,l])=>`<option value="${v}" ${doc.style===v?"selected":""}>${l}</option>`).join("")}</select>
+  <label class="f">Content (HTML)</label>${ta(P+".html","","code",`data-preview="${pid}"`)}
+  <label class="f">Preview</label><div class="paper ${doc.style==="hand"?"hand":"typed"}" id="${pid}">${sanitize(doc.html)}</div>
+  ${ls(AIKEY)?`<label class="f">Rewrite with Claude</label><div class="row"><input type="text" id="rw-${i}-${j}" placeholder="e.g. Make the alibi weaker, add a timestamp at 9:40" style="flex:1"><button class="btn sm" onclick="rewriteDoc(${i},${j},this)">✦ Rewrite</button></div>`:""}
+  <div class="row" style="margin-top:12px"><button class="btn sm ghost" onclick="moveDoc(${i},${j},-1)" ${j===0?"disabled":""}>↑ Up</button><button class="btn sm ghost" onclick="moveDoc(${i},${j},1)" ${j===cur.drops[i].docs.length-1?"disabled":""}>↓ Down</button><span class="spacer"></span><button class="btn sm ghost" onclick="delDoc(${i},${j})">Delete</button></div>
+  </div></details>`;
+}
+function addDoc(i){ const d=cur.drops[i]; d.docs.push({id:`${cur.id}-d${d.n}-${Date.now().toString(36)}`,title:"New document",sub:"",style:"typed",type:"report",html:'<div class="hdr"><h3>Title</h3><small>Subtitle</small></div><p>Text…</p>'}); markDirty(); rerender(); }
+function moveDoc(i,j,dir){ const a=cur.drops[i].docs; const [x]=a.splice(j,1); a.splice(j+dir,0,x); markDirty(); rerender(); }
+function delDoc(i,j){ if(window._dd!==`${i}-${j}`){ window._dd=`${i}-${j}`; toast("Tap Delete again to remove this document"); return; } window._dd=null; cur.drops[i].docs.splice(j,1); markDirty(); rerender(); }
+
+function objectiveEditor(i,planD){
+  const P=`drops.${i}.objective`, o=cur.drops[i].objective;
+  return `<h3 class="sec">Objective</h3><div class="card">
+  <label class="f">Question players answer</label>${ta(P+".prompt")}
+  <label class="f">Accepted answers <span class="opt">(one per line; capitals, spaces and punctuation are ignored)</span></label><textarea data-p="${P}.answers" data-t="lines">${esc((o.answers||[]).join("\n"))}</textarea>
+  <div class="grid2"><div><label class="f">Input placeholder</label>${inp(P+".placeholder")}</div><div><label class="chk"><input type="checkbox" data-p="${P}.numeric" data-t="bool" ${o.numeric?"checked":""}> Number keypad on phones</label></div></div>
+  ${[0,1,2].map(h=>`<label class="f">Hint ${h+1}</label>${ta(`${P}.hints.${h}`)}`).join("")}
+  <label class="f">Debrief <span class="opt">(shown once it's solved)</span></label>${ta(P+".debrief")}
+  ${o.howToSolve?`<div class="secret card" style="margin:12px 0 0"><div class="tag">How it's solved</div><p class="small" style="margin:6px 0 0">${esc(o.howToSolve)}</p></div>`:""}</div>`;
+}
+function finalEditor(i){
+  const P=`drops.${i}.accusation`, a=cur.drops[i].accusation;
+  const listEd=(key,correctKey,label)=>`<label class="f">${label} <span class="opt">(tap the circle next to the correct one)</span></label>
+    ${(a[key]||[]).map((x,k)=>`<div class="list-item"><input type="radio" name="${key}" ${a[correctKey]===x.id?"checked":""} onchange="cur.drops[${i}].accusation.${correctKey}='${esc(x.id)}';markDirty()"><input type="text" class="id" data-p="${P}.${key}.${k}.id" value="${esc(x.id)}" data-rerender="1"><input type="text" data-p="${P}.${key}.${k}.t" value="${esc(x.t)}"><button class="btn sm ghost" onclick="cur.drops[${i}].accusation.${key}.splice(${k},1);markDirty();rerender()">✕</button></div>`).join("")}
+    <button class="btn sm" onclick="(cur.drops[${i}].accusation.${key}=cur.drops[${i}].accusation.${key}||[]).push({id:'option-'+Date.now().toString(36).slice(-4),t:''});markDirty();rerender()">+ Add</button>`;
+  return `<h3 class="sec">Final accusation</h3><div class="card">
+  <label class="f">Killer</label><select data-p="${P}.killer"><option value="">Choose…</option>${cur.suspects.map(s=>`<option value="${esc(s.id)}" ${a.killer===s.id?"selected":""}>${esc(s.name||s.id)}</option>`).join("")}</select>
+  ${listEd("motives","motive","Motive options")}
+  ${listEd("weapons","weapon","Weapon / cause options")}
+  ${[0,1,2].map(h=>`<label class="f">Hint ${h+1}</label>${ta(`${P}.hints.${h}`)}`).join("")}
+  <label class="f">Solution reveal (HTML)</label>${ta(P+".solution","","code",`data-preview="pv-sol"`)}
+  <div class="result-html" id="pv-sol">${sanitize(a.solution)}</div></div>`;
+}
+
+function publishTab(){
+  return `<div class="card"><h3 class="sec" style="margin-top:0">Status: ${esc(cur.status||"draft")}</h3>
+  <p class="small muted" style="margin-top:0">Published cases show up on the player site. Each drop unlocks on its date. Drafts are only visible to you, through Preview.</p>
+  <div id="val"><span class="spin"></span> Checking…</div>
+  ${(cur.genNotes||[]).length?`<h3 class="sec">Notes from the AI check</h3>${cur.genNotes.map((n,k)=>`<div class="warn">${esc(n)} <button class="btn sm ghost" onclick="cur.genNotes.splice(${k},1);markDirty();rerender()">Dismiss</button></div>`).join("")}`:""}
+  <div class="row" style="margin-top:14px">${cur.status==="published"?`<button class="btn" onclick="setStatus('unpublish')">Unpublish</button>`:`<button class="btn green" onclick="setStatus('publish')">Publish</button>`}
+  <a class="btn" href="${PLAYER}?case=${encodeURIComponent(cur.id)}&preview=1" target="_blank" rel="noopener">Preview as player</a><span class="spacer"></span><button class="btn ghost sm" onclick="delCase()">Delete case</button></div></div>`;
+}
+async function runValidate(){
+  const box=$("#val"); if(!box) return;
+  try{ const j=await api("validate",{case:cur}); box.innerHTML=j.errors.length?j.errors.map(e=>`<div class="err">${esc(e)}</div>`).join(""):`<div class="ok">Everything checks out. Ready to publish.</div>`; }
+  catch(e){ box.innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+async function saveCase(silent){
+  try{ const j=await api("save",{case:cur}); cur.status=j.status; dirty=false; if(!silent) toast("Saved"); rerender(); return true; }
+  catch(e){ toast(e.message+(e.errors?" "+e.errors.join(" "):""),5000); return false; }
+}
+async function setStatus(action){
+  if(dirty && !(await saveCase(true))) return;
+  try{ await api(action,{id:cur.id}); cur.status=action==="publish"?"published":"draft"; toast(action==="publish"?"Published. It's live on the player site.":"Unpublished"); rerender(); }
+  catch(e){ const box=$("#val"); if(box&&e.errors) box.innerHTML=e.errors.map(x=>`<div class="err">${esc(x)}</div>`).join(""); toast(e.message); }
+}
+async function delCase(){
+  if(!window._dc || Date.now()-window._dc>4000){ window._dc=Date.now(); toast("Tap Delete case again to permanently delete it"); return; }
+  try{ await api("delete",{id:cur.id}); dirty=false; toast("Deleted"); goList(); }catch(e){ toast(e.message); }
+}
+
+/* ---------- AI edits ---------- */
+async function rewriteDoc(i,j,btn){
+  const ins=$(`#rw-${i}-${j}`).value.trim(); if(!ins){ toast("Say what to change"); return; }
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+  try{
+    const doc=cur.drops[i].docs[j];
+    const others=cur.drops.flatMap(d=>d.docs.filter(x=>x!==doc).map(x=>`[Drop ${d.n}] ${x.title}: ${x.html.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,600)}`)).join("\n");
+    const r=await claudeJSON(SYS_REWRITE,`SECRET CASE PLAN:\n${JSON.stringify(cur.bible||{})}\n\nOTHER DOCUMENTS (summaries):\n${others}\n\nDOCUMENT TO REVISE (drop ${cur.drops[i].n}):\nTitle: ${doc.title}\nSubtitle: ${doc.sub}\nStyle: ${doc.style}\nHTML:\n${doc.html}\n\nCHANGE REQUESTED: ${ins}`,8000);
+    if(r.html){ doc.html=sanitize(r.html); if(r.title) doc.title=r.title; if(r.sub) doc.sub=r.sub; markDirty(); toast("Rewritten. Review it, then Save."); }
+  }catch(e){ toast(e.message,5000); }
+  rerender(); const det=document.querySelectorAll(".doc")[j]; if(det) det.open=true;
+}
+async function regenDrop(i){
+  if(window._rg!==i){ window._rg=i; toast("Tap again to replace every document in this drop"); return; }
+  window._rg=null;
+  const btn=$("#regen-"+i); btn.disabled=true; btn.innerHTML='<span class="spin"></span> Writing… (about a minute)';
+  try{
+    const d=cur.drops[i];
+    const plan=cur.bible&&cur.bible.drops?cur.bible:null;
+    if(!plan) throw new Error("This case has no AI plan to work from. Write the documents by hand.");
+    const res=await claudeJSON(SYS_DOCS,`SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.${d.final?"":"\nThe current accepted answers for this drop's objective are: "+(d.objective.answers||[]).join(" / ")+". Keep the documents consistent with them."}`,16000);
+    const o=(plan.drops[i]||{}).objective||{};
+    d.docs=(res.docs||[]).map((x,j)=>{ let html=sanitize(x.html||""); if(o.type==="cipher"&&o.cipher) html=html.split("{{CIPHER}}").join(caesar(o.cipher.plaintext,o.cipher.shift)); return {id:`${cur.id}-d${d.n}-${Date.now().toString(36)}${j}`,title:x.title,sub:x.sub||"",style:x.style==="hand"?"hand":"typed",type:x.style==="hand"?"letter":(x.kind||"report"),html}; });
+    markDirty(); toast("New documents written. Review them, then Save.");
+  }catch(e){ toast(e.message,5000); }
+  rerender();
+}
+
+/* after each render on the publish tab, run validation */
+const _render=render;
+render=function(){ _render(); if(view==="editor" && curTab==="publish") runValidate(); };
+
+/* ---------- boot ---------- */
+(async function(){
+  try{ const r=await fetch(FN+"dd-admin",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"whoami"})}); const j=await r.json(); me=j.admin; }catch(e){ me=null; }
+  if(me) goList(); else { view="login"; render(); }
+})();
+</script>
+</body>
+</html>
