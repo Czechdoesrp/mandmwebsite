@@ -328,6 +328,235 @@ body.blackout #cs .cslight{opacity:.12!important;animation:none!important}
 .bsec.leg .bt.lock{opacity:.7}
 .lb-row:has(.btn.mini){grid-template-columns:2em 30px 1fr auto auto}.btn.mini{min-height:28px;padding:2px 8px;font-size:.75rem;margin:0}.rset{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 10px}
 .kidname{display:block;margin:12px 0 4px;font-weight:600}.kidname .field,.kidedit .field{text-transform:none;letter-spacing:0;background:#fffdf6;color:#1a1210;border:2px solid #5a4b44;font:inherit;font-weight:400}.kidname .field{display:block;width:100%;max-width:280px;margin-top:6px;padding:8px 10px}.kidedit .field{width:9em;min-height:28px;padding:2px 6px}button.lnk{background:none;border:0;padding:0 2px;font:inherit;font-size:.85em;color:#8a1c24;text-decoration:underline;cursor:pointer}button.lnk:focus-visible{outline:2px solid #8a1c24}
+
+/* ===== visual overhaul (test build) ===== */
+.ic{flex:none;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:.82rem;color:var(--muted);margin:8px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend.sm{font-size:.76rem;gap:4px 12px;margin:8px 0 0}
+.legend .g{color:var(--ok)}.legend .r{color:var(--blood)}
+.legend .lu-tip{margin-left:auto;font-style:italic}
+.legend .sw{width:14px;height:10px;display:inline-block;border:2px solid}
+.sw.h{background:#f4f1e6;border-color:#8f0d17}.sw.w{background:#efe2a8;border-color:#c9a227;border-style:dashed}.sw.l{background:#e4d9bd;border-color:#7a5aa0;border-style:dotted}
+.legend .str{width:22px;height:0;border-top:2px solid;display:inline-block}.str.r{border-color:#e0202c}.str.a{border-color:#f0b400}
+.legend .pinr,.legend .ping{width:18px;height:18px;border-radius:50%;background:#c1121f;color:#fff;font:700 10px/18px Arial,sans-serif;text-align:center;font-style:normal;border:1px solid #f5eee2}
+.legend .ping{background:#2f8f5b}.legend .hatch{width:16px;height:12px;display:inline-block;background:repeating-linear-gradient(45deg,rgba(193,18,31,.45) 0 3px,transparent 3px 7px);border:1px solid #5a3a36}
+/* lineup */
+.lineup{position:relative;background:#141010 repeating-linear-gradient(180deg,transparent 0 31px,#3a2826 31px 32px);border:2px solid var(--line);box-shadow:inset 0 0 40px #000,0 6px 18px #000;padding:16px 6px 0 40px}
+.lu-scale{position:absolute;left:6px;top:8px;height:200px;display:flex;flex-direction:column;justify-content:space-between;font-family:"Special Elite",monospace;font-size:.7rem;color:#8a7a70}
+.lu-row{display:flex;gap:2px;align-items:flex-end;min-height:290px}
+.lu{flex:1 1 0;min-width:0;background:none;border:0;padding:0 0 8px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .2s,opacity .25s;border-radius:2px}
+.lu:hover{transform:translateY(-5px)}
+.lu.on{outline:3px solid #f0c419;outline-offset:2px;background:rgba(240,196,25,.06)}
+.lu.out{opacity:.38}.lu.out:hover{opacity:.7}
+.lu-fig{position:relative;display:block}
+.lu.sus .fig path,.lu.sus .fig ellipse{stroke:#e0202c}
+.lu-x{position:absolute;left:-8px;right:-8px;top:42%;transform:rotate(-14deg);border:2px solid #ff4040;color:#ff4040;background:rgba(12,8,8,.88);font-family:"Special Elite",monospace;font-size:.62rem;text-align:center;text-transform:uppercase;padding:1px 0}
+.lu-eye,.lu-star{position:absolute;top:-6px;right:-10px;background:#e2b100;color:#14110f;border-radius:50%;padding:3px}
+.lu-star{right:auto;left:-10px;background:#e0202c;color:#fff}
+.lu-nm{display:block;width:100%;background:#ece7d9;color:#14110f;font-family:"Permanent Marker",cursive;font-size:.62rem;line-height:1.15;padding:3px 2px;margin-top:6px;min-height:2.6em;overflow-wrap:anywhere;text-align:center}
+.lu-ct{display:flex;gap:6px;font:700 .75rem Arial,sans-serif;margin-top:4px}.lu-ct b{color:var(--ok)}.lu-ct em{color:var(--blood);font-style:normal}
+/* folder */
+.folder.vz{margin-top:6px}
+.fhead{display:flex;gap:14px;align-items:flex-start}
+.fhead .pt{width:86px;transform:rotate(-2deg)}
+.fhead h2{font-family:"Permanent Marker",cursive;font-size:1.7rem;color:#1b1209;margin:0 0 2px}
+.fhead .flag{font-size:.82rem;font-style:italic;margin:6px 0 0;color:#4a3a22}
+.tcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:14px 0}
+.tc{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid rgba(42,29,14,.35);background:rgba(255,255,255,.12);position:relative;min-height:44px}
+.tc span{min-width:0;flex:1}.tc small{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:#5b4626}.tc b{display:block;font-size:.84rem;line-height:1.15;overflow-wrap:anywhere}
+.tc.y{background:rgba(20,99,63,.18);border-color:#14633f}.tc.x{background:rgba(155,28,46,.16);border-color:#9b1c2e}
+.tc.wy,.tc.wx{border:1px dashed #8a6a00}.tc.q{opacity:.55}.tc.q b{font-weight:400;font-style:italic;font-size:.74rem}
+.tc .mk{font-style:normal;font:700 .8rem Arial,sans-serif;width:20px;text-align:center}.mk.g{color:#14633f}.mk.r{color:#9b1c2e}.mk.a{color:#8a6a00}.mk.k{color:#5b4626}
+.rss{display:grid;gap:6px;margin:0 0 12px}
+.rs{display:flex;gap:8px;align-items:flex-start;background:rgba(42,29,14,.1);padding:7px 9px;font-size:.86rem;line-height:1.35}
+.rs.good{background:rgba(20,99,63,.16)}.rs.bad{background:rgba(155,28,46,.14)}
+.fbody .good{color:#14633f}.fbody .bad{color:#9b1c2e}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:78px;padding:9px 10px;background:#ddc690;border:2px solid #2a1d0e;color:#2a1d0e;font:inherit;text-align:left;cursor:pointer;transition:background .15s,transform .1s}
+.tile:hover:not(:disabled){background:#efdca8}.tile:active:not(:disabled){transform:scale(.97)}
+.tile b{font-size:.84rem;line-height:1.15}.tile small{position:absolute;top:8px;right:9px;font-family:"Special Elite",monospace;font-size:.8rem}
+.tile:disabled{cursor:default;opacity:.8;background:#cdb47c}
+.tile.on{background:#2a1d0e;color:#ddc690}
+.tstamp{position:absolute;right:5px;bottom:5px;transform:rotate(-7deg);border:2px solid currentColor;padding:0 5px;font-family:"Special Elite",monospace;font-size:.66rem;text-transform:uppercase;background:inherit}
+.tstamp.g{color:#14633f}.tstamp.r{color:#9b1c2e}
+@media (prefers-reduced-motion:no-preference){.tstamp{animation:slam .35s cubic-bezier(.2,1.6,.4,1)}}
+.tile.sm{background:var(--card);color:var(--ink);border-color:var(--muted);min-height:70px;min-width:104px}
+.tile.sm:hover:not(:disabled){background:var(--ink);color:var(--card)}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.fbtns{display:flex;flex-wrap:wrap;gap:6px}
+.fbody .btn{background:#f4efe2;color:#1d1712;border-color:#1d1712}.fbody .btn.on{background:#1d1712;color:#f4efe2}.fbody .btn.red{background:#8f0d17;color:#fff;border-color:#8f0d17}
+.pc{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;font-weight:700}
+.pc i{width:14px;height:14px;border:2px solid #2a1d0e;display:inline-block;transform:rotate(45deg);margin:0 2px}.pc i.on{background:#2a1d0e}
+.pc.bad{color:#9b1c2e}
+/* wanted poster */
+.wanted .wposter{background:#ddd6c4;color:#14110f;padding:10px 12px 12px;box-shadow:0 6px 16px #000;transform:rotate(-.6deg)}
+.wtitle{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:2rem;line-height:1;text-align:center;letter-spacing:.06em}
+.wsub{text-align:center;font-family:"Special Elite",monospace;font-size:.82rem;border-bottom:2px solid #14110f;padding:2px 0 6px}
+.wsketch{position:relative;height:250px;margin-top:8px;background:#e9e3d3 repeating-linear-gradient(180deg,transparent 0 24px,#bfb59f 24px 25px);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.wsketch .fig{transition:width .5s,height .5s}
+.wscale{position:absolute;left:5px;top:4px;height:200px;display:flex;flex-direction:column;justify-content:space-between;font-family:"Special Elite",monospace;font-size:.62rem;color:#6d6352}
+.wq{position:absolute;top:22px;left:0;right:0;text-align:center;font-family:"Permanent Marker",cursive;font-size:1.5rem;color:#8f0d17}
+.wbeh{font-size:.82rem;margin:10px 0 0;display:flex;gap:6px;align-items:flex-start}.wbeh .ic{margin-top:2px}
+.wtags{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px}
+.wt{display:flex;align-items:center;gap:7px;padding:5px 7px;border:2px dashed var(--line);min-height:40px;color:#6b5a52}
+.wt span{min-width:0}.wt small{display:block;font-size:.62rem;line-height:1.1;color:var(--muted)}.wt b{display:block;font-size:.78rem;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+.wt.u b{color:#6b5a52}
+.wt.h{border:2px solid #86cda1;color:#86cda1}.wt.w{border-color:#e2b100;color:#e2b100}.wt.l{border:2px dotted #a98fd0;color:#a98fd0}
+.wfit{display:flex;align-items:center;gap:10px;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.wn{text-align:center;flex:none;width:58px}.wn b{display:block;font-family:"Special Elite",monospace;font-size:2rem;line-height:1;font-weight:400}.wn small{font-size:.64rem;color:var(--muted);line-height:1.1;display:block}
+.wn.hot b{color:var(--blood)}
+.wminis{display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;justify-content:space-between}
+.wminis span{transition:opacity .4s}.wminis .gone{opacity:.15}
+.ws-tab{display:none;margin-bottom:16px}
+@media (max-width:900px){.ws-side{display:none}.ws-tab{display:block}}
+/* evidence tags */
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ev{color:#14110f;box-shadow:0 3px 8px rgba(0,0,0,.7);background:#f4f1e6;border-top:6px solid #8f0d17}
+.ev.w{background:#efe2a8;border-top-color:#c9a227}.ev.l{background:#e4d9bd;border-top-color:#7a5aa0}
+.ev summary{list-style:none;display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;min-height:64px}
+.ev summary::-webkit-details-marker{display:none}
+.ev summary span{min-width:0}.ev small{display:flex;gap:4px;align-items:center;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:#5c4f3c}
+.ev b{display:block;font-size:1rem;line-height:1.15;overflow-wrap:anywhere}.ev .evl{font-style:normal;font-weight:400;font-size:.78rem;color:#5c4f3c}
+.ev p{margin:0;padding:0 12px 10px;font-size:.84rem;line-height:1.4;border-top:1px dashed rgba(0,0,0,.25);padding-top:8px}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.85);opacity:0}}
+@media (prefers-reduced-motion:no-preference){.ev.flip{animation:flipin .5s ease-out both}.ev.flip:nth-child(2){animation-delay:.12s}.ev.flip:nth-child(3){animation-delay:.24s}}
+.evempty{border:2px dashed var(--line);padding:26px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px}
+/* how it works */
+.howi{margin:0 0 18px;max-width:68ch}
+.howh{font-family:"Special Elite",monospace;font-size:1.05rem;margin-bottom:8px}.howh .sub{font-size:.76rem;margin-left:8px}
+.hwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.hw{background:var(--card);border:1px solid var(--line)}
+.hw summary{list-style:none;display:flex;gap:8px;align-items:center;padding:8px;cursor:pointer;font-size:.78rem;line-height:1.15;min-height:48px}
+.hw summary::-webkit-details-marker{display:none}
+.hw[open]{grid-column:1/-1;border-color:var(--muted)}
+.hw p{margin:0;padding:0 10px 10px 42px;font-size:.84rem;color:var(--muted)}
+/* result card */
+.notice.vzn{display:flex;align-items:center;gap:12px;padding-right:96px}
+.notice .nic{flex:none;width:42px;height:42px;border-radius:50%;background:var(--tape);color:#fff;display:flex;align-items:center;justify-content:center}
+.notice .nst{position:absolute;right:12px;top:50%;margin-top:-14px;transform:rotate(-8deg);border:3px solid currentColor;padding:1px 8px;font-family:"Special Elite",monospace;font-size:.9rem;text-transform:uppercase;color:#e2b100;background:var(--card);--r:-8deg}
+.notice .nst.g{color:var(--ok)}.notice .nst.r{color:var(--blood)}
+@keyframes noteup{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:no-preference){.notice.fresh{animation:noteup .3s ease-out}.notice .nst.slam{animation:slam .4s .15s cubic-bezier(.2,1.6,.4,1) both}}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(226,177,0,.6)}}
+.tabs button.pulse{color:#e2b100}
+@media (prefers-reduced-motion:no-preference){.tabs button.pulse{animation:pulse 1.2s ease-in-out 3}}
+/* crime scene */
+.csx{z-index:30;padding:10px}
+.csx-box{background:#120c0c;border:2px solid var(--line);box-shadow:0 14px 40px #000;width:100%;max-width:920px;max-height:calc(100vh - 20px);overflow:auto;padding:14px}
+.csx-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:10px}
+.csx-top .kick{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.csx-top h2{font-family:"Permanent Marker",cursive;font-size:1.5rem;color:var(--blood);text-shadow:2px 2px 0 #000;text-transform:none}
+.csx-bat{display:flex;gap:4px}.csx-bat i{color:#4a2d2b;display:block}.csx-bat i.on{color:#e2b100}
+.csx-stage{position:relative;width:100%;aspect-ratio:8/5;border:2px solid var(--line);overflow:hidden;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.csx-stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.csx-dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle var(--r,110px) at var(--lx,50%) var(--ly,60%),rgba(3,2,2,0) 0,rgba(3,2,2,0) 58%,rgba(3,2,2,.94) 100%);transition:background .6s}
+.csx-stage.lit .csx-dark{background:rgba(3,2,2,.12)}
+.spot{position:absolute;width:9%;min-width:44px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent;border:0;padding:0;cursor:pointer}
+.spot:hover:not(:disabled),.spot:focus-visible,.spot.aim{box-shadow:0 0 0 3px #e2b100,0 0 16px #e2b100}
+.spot:disabled{cursor:default}
+.glint{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;border-radius:50%;pointer-events:none;box-shadow:0 0 8px 3px rgba(255,240,200,.8);opacity:0}
+@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:scale(1.2)}}
+@media (prefers-reduced-motion:no-preference){.glint{animation:glint 2.4s infinite}.glint:nth-of-type(3n){animation-delay:.8s}}
+@media (prefers-reduced-motion:reduce){.glint{opacity:.7}}
+.tent{position:absolute;width:30px;height:28px;margin:-40px 0 0 -15px;pointer-events:none}
+.tent b{position:absolute;left:0;right:0;top:10px;text-align:center;font:700 12px Arial,sans-serif;color:#14110f}
+@keyframes drop{from{transform:translateY(-26px) scale(.6);opacity:0}}
+@media (prefers-reduced-motion:no-preference){.tent.drop{animation:drop .35s cubic-bezier(.2,1.5,.4,1)}}
+.csx-foot{margin-top:10px}
+.csx-msg{margin:0 0 8px;padding:8px 10px;border-left:6px solid var(--line);background:var(--card);font-size:.9rem}
+.csx-msg.ok{border-color:#86cda1}.csx-msg.sig{border-color:var(--blood)}
+.csx-bag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.bagt{display:inline-flex;gap:6px;align-items:center;background:#f4f1e6;color:#14110f;padding:5px 9px;border-left:5px solid #8f0d17;font-weight:700;font-size:.86rem}
+.csx-sum{margin:0 0 8px;padding:8px 10px;border:2px solid #c9a227;background:var(--card)}
+@keyframes popin{from{transform:translateY(8px);opacity:0}}
+@media (prefers-reduced-motion:no-preference){.pop{animation:popin .3s ease-out}}
+/* phones */
+@media (max-width:700px){
+ .lineup{padding:12px 0 0 30px}
+ .lu-row{overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;padding:0 4px;min-height:280px;-webkit-overflow-scrolling:touch}
+ .lu{flex:0 0 76px;scroll-snap-align:start}
+ .lu:hover{transform:none}
+ .legend .lu-tip{margin-left:0;width:100%}
+ .fhead .pt{width:70px}.fhead h2{font-size:1.4rem}
+ .tcs{grid-template-columns:1fr 1fr}
+ .tiles{grid-template-columns:1fr 1fr}
+ .notice.vzn{padding-right:12px;flex-wrap:wrap}.notice .nst{position:static;margin:0}
+ .csx{padding:0;align-items:stretch}
+ .csx-box{max-height:100vh;height:100%;border:0;padding:10px}
+ .csx-top h2{font-size:1.15rem}
+ .evs{grid-template-columns:1fr 1fr}
+ .ev summary{padding:8px;gap:7px}.ev b{font-size:.9rem}
+ .hwg{grid-template-columns:1fr 1fr}
+ .tile.sm{min-width:0;flex:1}
+ .wsketch{height:190px}.wscale{height:150px}.wsketch .fig{transform:scale(.78);transform-origin:50% 100%}.wtitle{font-size:1.6rem}
+}
+/* ---------- phone shell ---------- */
+button,.spot,.lu{touch-action:manipulation}
+.csx-rot{display:none}
+@media (max-width:700px){
+ header.mh{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--tape);border-bottom:2px solid #000;padding:6px 10px 7px}
+ .mh1{display:flex;align-items:center;gap:6px}
+ .mh1 h1{font-family:"Permanent Marker",cursive;font-size:1.15rem;flex:1;color:var(--tape-ink);text-transform:uppercase;margin:0}
+ .mh .btn{min-height:34px;padding:3px 9px;font-size:.78rem}
+ .mh2{display:flex;align-items:center;gap:10px;margin-top:5px;color:var(--tape-ink);font-size:.78rem}
+ .mh2>span{display:inline-flex;align-items:center;gap:3px}
+ .mh2 b{font-family:"Special Elite",monospace;font-size:1.05rem;font-weight:400}
+ .mh2 .pips{gap:2px}.mh2 .pips i{width:5px;height:12px}
+ .mpan>i{display:block;width:44px;height:8px;border:1.5px solid var(--tape-ink)}.mpan>i>i{display:block;height:100%;background:var(--tape-ink)}
+ .mh2 .btn.dark{margin-left:auto}
+ body.vz-game .wrap>.banner{display:none}
+ body.vz-game .wrap{padding:0 10px 96px}
+ body.vz-game .layout{margin-top:10px;gap:14px}
+ body.vz-game .tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;margin:0;border:0;border-top:2px solid var(--tape);background:#120b0b;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 0 env(safe-area-inset-bottom,0px);overflow:visible;box-shadow:0 -6px 16px rgba(0,0,0,.7)}
+ body.vz-game .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;min-height:56px;font-family:"Courier Prime",monospace;font-size:.6rem;color:var(--muted);background:none}
+ body.vz-game .tabs button[aria-selected="true"]{color:var(--tape-ink);background:var(--tape)}
+ body.vz-game .tabs button.pulse{color:#e2b100}
+ .tabs .tb{position:absolute;top:4px;left:50%;margin-left:6px;min-width:15px;height:15px;border-radius:8px;background:#e2b100;color:#14110f;font:700 .6rem/15px Arial,sans-serif;font-style:normal;padding:0 3px}
+ .tabs .tb.dot{min-width:8px;width:8px;height:8px;padding:0}
+ body.vz-game .layout:not(.mt-tonight) aside.side{display:none}
+ body.vz-game .layout.mt-tonight main>*:not(.tabs){display:none}
+ body.vz-game .layout.mt-tonight aside.side{display:grid}
+ body.vz-game .layout.mt-tonight .ws-side{display:block}
+ body.vz-game .notice{bottom:calc(66px + env(safe-area-inset-bottom,0px));left:8px;right:8px;padding:8px 10px;font-size:.84rem;max-height:34vh;overflow:auto;transition:opacity .4s,transform .4s;z-index:8}
+ body.vz-game .notice.gone{opacity:0;transform:translateY(20px);pointer-events:none}
+ body.vz-game .notice .nic{width:32px;height:32px}
+ body.vz-game .notice small{display:none}
+ body.vz-game .brief h2{font-size:1.8rem}
+ .lu-row{min-height:250px}
+ .lu{flex:0 0 68px}
+ .lineup{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .csx-box{display:flex;flex-direction:column}
+ .csx-stage{flex:none}
+ .csx-rot{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--muted);margin:8px 0 0}
+}
+@media (max-height:520px) and (orientation:landscape){
+ .csx{padding:0}
+ .csx-box{max-width:none;height:100vh;max-height:100vh;border:0;padding:8px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 12px}
+ .csx-top{grid-column:1/-1;margin:0}.csx-top h2{font-size:1.05rem}.csx-top .kick{display:none}
+ .csx-stage{height:calc(100vh - 56px);width:auto;aspect-ratio:8/5}
+ .csx-foot{margin:0;overflow:auto}
+ .csx-rot{display:none}
+}
+
+@media (max-width:700px){
+ .folder.vz .fbody{display:flex;flex-direction:column;padding:12px}
+ .folder.vz .fhead{order:1}.folder.vz .tiles{order:2;margin-top:12px}.folder.vz .frow{order:3}.folder.vz .rss{order:4;margin:12px 0 0}.folder.vz .tcs{order:5;margin:12px 0 0}.folder.vz .fbody>p{order:6}
+ .folder.vz .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .folder.vz .tile{min-height:66px;padding:7px}.folder.vz .tile b{font-size:.74rem}.folder.vz .tile small{top:6px;right:6px;font-size:.7rem}
+ .folder.vz .tcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .folder.vz .tc{padding:5px;gap:5px;min-height:40px}.folder.vz .tc .ic{width:16px;height:16px}.folder.vz .tc b{font-size:.72rem}.folder.vz .tc small{font-size:.56rem}.folder.vz .tc .mk{width:14px}
+ .folder.vz .fhead .flag{font-size:.74rem}
+ .folder.vz .tstamp{position:static;margin-top:auto;align-self:flex-end;font-size:.56rem;padding:0 3px}
+ .frow{gap:8px}.fbtns{width:100%}.fbtns .btn{flex:1;min-height:44px;font-size:.8rem;padding:6px}
+ body.vz-game .notice.vzn{flex-wrap:nowrap;gap:8px}
+ body.vz-game .notice .nst{position:static;margin:0 0 0 auto;font-size:.66rem;border-width:2px;padding:0 4px;flex:none}
+ body.vz-game .layout.mt-tonight .ws-side{display:none}
+}
+
+.csx-ret{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(226,177,0,.85);border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.csx-ret::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#e2b100;border-radius:50%}
+.csx-here{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:8px 18px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -595,7 +824,7 @@ let nextDiff=store.get("mm_diff",0);if(!DIFF[nextDiff])nextDiff=0;
 const maxHours=()=>Math.max(3,8+D().h-(hasMut("nightshift")?1:0)+(rank()>=1?1:0)+(rank()>=4?1:0)-(P.panic>=60?1:0)-(P.panic>=80?1:0)+(P.career&&K?(K.partner&&K.partner.close>=50?1:0)-(K.stress>=70?1:0)-(K.health<35?1:0):0));
 function newSeed(){let s;const a=new Uint32Array(1);do{crypto.getRandomValues(a);s=a[0]}while(stats.seeds.includes(s));return s}
 function startCase(seed,diff,career,opts){opts=opts||{};sel=null;if(!stats.seeds.includes(seed)){stats.seeds.push(seed);if(stats.seeds.length>5000)stats.seeds.shift();store.set("nta_stats",stats)}
-  C=generate(seed);P={day:1,hours:8,vs:[0,1],nxt:2,saved:[],panic:25,done:{},clues:[],letters:[],tags:{},dug:{},alibi:{},talked:{},sus:{},watched:{},searched:{},stake:null,patrol:null,press:0,profile:false,over:null,tab:"victims",confirm:null,notice:""};if(career)P.career=1;P.muts=career&&K?caseMuts(K.muts):(opts.muts||[]);P.challenge=opts.challenge||null;if(opts.preview)P.preview=1;if(opts.custom&&(opts.custom.blurb||opts.custom.nick||opts.custom.sname))P.custom=opts.custom;applyCaseMuts(C,P.muts);applyCustom();
+  C=generate(seed);P={day:1,hours:8,vs:[0,1],nxt:2,saved:[],panic:25,done:{},clues:[],letters:[],tags:{},dug:{},alibi:{},talked:{},sus:{},watched:{},searched:{},stake:null,patrol:null,press:0,profile:false,over:null,tab:"victims",confirm:null,notice:""};if(career)P.career=1;P.muts=career&&K?caseMuts(K.muts):(opts.muts||[]);P.challenge=opts.challenge||null;if(opts.preview)P.preview=1;if(opts.custom&&(opts.custom.blurb||opts.custom.nick||opts.custom.sname||(opts.custom.names||[]).some(Boolean)))P.custom=opts.custom;applyCaseMuts(C,P.muts);applyCustom();
   let df=diff===undefined?nextDiff:diff;if(typeof NET!=="undefined"&&NET.cfg&&NET.cfg.weeklyCode===code(seed)&&NET.cfg.weeklyDiff>=0)df=NET.cfg.weeklyDiff;
   P.diff=DIFF[df]?df:0;P.panic=D().panic;P.hours=maxHours();save();render();window.scrollTo(0,0);csOpen()}
 function save(){if(!C||!P)return;if(P.career){if(K){K.P=P;K.caseSeed=C.seed;saveK()}}else if(!P.preview)store.set("nta2_game",{seed:C.seed,P})}
@@ -1284,7 +1513,7 @@ function careerFront(){
 
 /* ===================== DISCORD, LEADERBOARD, WEEKLY ===================== */
 const NET={online:/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname),user:null,invite:null,board:null,boardErr:null,tab:"careers",loginMsg:"",checked:false,meErr:false,
- admin:{msg:"",status:null,busy:false,type:"case",spoil:null,f:{code:"",seed:"",diff:0,era:0,att:"unlimited",title:"",blurb:"",ann:true,ping:false,muts:[]}}};
+ admin:{msg:"",status:null,busy:false,type:"case",spoil:null,f:{code:"",seed:"",diff:0,era:0,att:"unlimited",title:"",blurb:"",ann:true,ping:false,muts:[],names:[],list:""}}};
 async function api(path,opt={}){const r=await fetch(path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.error)||("Error "+r.status));return j}
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const DISCORD_ICON='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path fill="currentColor" d="M20 5.3A17 17 0 0 0 15.8 4l-.5 1a15.7 15.7 0 0 0-6.6 0l-.5-1A17 17 0 0 0 4 5.3C1.4 9.2.7 13 1 16.8A17 17 0 0 0 6.2 19.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.8l.4-.3a12 12 0 0 0 12 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7A17 17 0 0 0 23 16.8c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>';
@@ -1371,14 +1600,20 @@ function boardCard(){
  ${rows.length?`<div class="lb">${rows.map((r,i)=>`<div class="lb-row ${NET.user&&r.uid===NET.user.id?"me":""}"><span class="rk">${i+1}</span>${r.avatar?`<img src="${escH(r.avatar)}" alt="">`:"<span></span>"}<span class="nm">${escH(r.name)}<small>${escH(r.detail||"")}</small></span><span class="sc">${Number(r.score).toLocaleString()}</span></div>`).join("")}</div>`:`<p class="empty">No scores yet. Be the first.</p>`}
  ${NET.user&&b.me?`<p class="sub">Your best career: <b>${(b.me.bestCareer||0).toLocaleString()}</b> (${b.me.careers||0} played). Your best case: <b>${(b.me.bestCase||0).toLocaleString()}</b> (${b.me.cases||0} played).</p>`:""}</section>`;
 }
-/* a Case of the Week can carry its own nickname for the killer and one named suspect */
+/* a Case of the Week can carry its own nickname for the killer, its own names for any of the twelve suspects
+   (names[i] renames suspect i, in the order the case generates them), or, on older weeks, one named suspect */
 function applyCustom(){const u=P&&P.custom;if(!u||!C)return;
- const walk=(o,a,b)=>{for(const k in o){const v=o[k];if(typeof v==="string"&&v.includes(a))o[k]=v.split(a).join(b);else if(v&&typeof v==="object")walk(v,a,b)}};
+ const walk=(o,a,b,seen)=>{seen=seen||new Set();if(seen.has(o))return;seen.add(o);for(const k in o){const v=o[k];if(typeof v==="string"&&v.includes(a))o[k]=v.split(a).join(b);else if(v&&typeof v==="object")walk(v,a,b,seen)}};
  if(u.nick&&C.mo.moniker!==u.nick){const was=C.mo.moniker;C.letters.forEach(l=>{l.body=String(l.body).split(was).join(u.nick)});C.mo.moniker=u.nick}
- if(u.sname){const ki=C.suspects.findIndex(s=>s.killer),others=C.suspects.map((s,i)=>i).filter(i=>i!==ki),j=u.srole==="killer"?ki:others[Math.floor(rng((C.seed^0x5A1E77)>>>0)()*others.length)],nm0=C.suspects[j].name;
+ const nm=Array.isArray(u.names)?u.names.map(x=>String(x||"").trim().slice(0,40)):[];
+ if(nm.some(Boolean)){
+  /* two passes through placeholders, longest names first, so a new name can't be caught by the next rename */
+  const olds=C.suspects.map(s=>s.name),fin=olds.map((o,i)=>nm[i]||o),tok=i=>"\u0001"+i+"\u0001",ord=olds.map((o,i)=>i).filter(i=>fin[i]!==olds[i]).sort((a,b)=>olds[b].length-olds[a].length);
+  ord.forEach(i=>walk(C,olds[i],tok(i)));ord.forEach(i=>walk(C,tok(i),fin[i]))}
+ else if(u.sname){const ki=C.suspects.findIndex(s=>s.killer),others=C.suspects.map((s,i)=>i).filter(i=>i!==ki),j=u.srole==="killer"?ki:others[Math.floor(rng((C.seed^0x5A1E77)>>>0)()*others.length)],nm0=C.suspects[j].name;
   if(nm0!==u.sname){const clash=C.suspects.find(s=>s.name===u.sname);if(clash)clash.name="\u0000";walk(C.suspects,nm0,u.sname);walk(C.letters,nm0,u.sname);walk(C.victims,nm0,u.sname);C.suspects[j].name=u.sname;if(clash)clash.name=nm0}}}
 function startWeeklyFrom(c,preview){
- const ch={id:preview?"preview":c.id,title:c.title},custom={blurb:c.blurb||"",nick:c.nick||"",sname:c.sname||"",srole:c.srole||"innocent"};
+ const ch={id:preview?"preview":c.id,title:c.title},custom={blurb:c.blurb||"",nick:c.nick||"",names:Array.isArray(c.names)?c.names:[],sname:c.sname||"",srole:c.srole||"innocent"};
  if(c.type==="career"){newCareer({seed:c.seed>>>0,era:c.era,diff:c.diff,muts:c.mutators||[],challenge:preview?null:ch,preview});render();window.scrollTo(0,0);return}
  VIEW=null;startCase(parseInt(c.code,36),c.diff,false,{muts:caseMuts(c.mutators),challenge:preview?null:ch,preview,custom});
 }
@@ -1386,11 +1621,11 @@ function startWeeklyFrom(c,preview){
 /* ---- admin panel ---- */
 function adRead(){const f=NET.admin.f,g=id=>document.getElementById(id);if(!g("a-title"))return f;
  f.code=g("a-code")?g("a-code").value.trim():f.code;f.seed=g("a-seed")?g("a-seed").value.trim():f.seed;f.diff=+g("a-diff").value;f.era=g("a-era")?+g("a-era").value:f.era;f.att=g("a-att").value;
- f.title=g("a-title").value.trim();f.blurb=g("a-blurb").value.trim();if(g("a-nick")){f.nick=g("a-nick").value.trim();f.sname=g("a-sname").value.trim();f.srole=g("a-srole").value}f.ann=g("a-ann").checked;f.ping=g("a-ping").checked;f.muts=[...document.querySelectorAll(".a-mut:checked")].map(x=>x.value).slice(0,4);return f}
+ f.title=g("a-title").value.trim();f.blurb=g("a-blurb").value.trim();if(g("a-nick"))f.nick=g("a-nick").value.trim();const nb=[...document.querySelectorAll(".a-name")];if(nb.length)nb.forEach(x=>{f.names[+x.dataset.n]=x.value.replace(/\s+/g," ").trim()});if(g("a-list"))f.list=g("a-list").value;f.ann=g("a-ann").checked;f.ping=g("a-ping").checked;f.muts=[...document.querySelectorAll(".a-mut:checked")].map(x=>x.value).slice(0,4);return f}
 function adChallenge(){const f=adRead(),t=NET.admin.type,muts=f.muts.filter(m=>MUTS[m]&&(t==="career"||MUTS[m].scope==="case"));
  const auto=muts.map(m=>MUTS[m].name).join(" + ")||(t==="career"?"A straight career":"A straight case");
  const c={type:t,diff:f.diff,mutators:muts,attempts:f.att,title:f.title||auto,blurb:f.blurb,announce:f.ann,ping:f.ping};
- if(t==="career"){c.era=f.era;c.seed=/^\d+$/.test(f.seed)?(+f.seed)>>>0:0}else{c.code=f.code.toUpperCase();c.nick=f.nick||"";c.sname=f.sname||"";c.srole=f.srole==="killer"?"killer":"innocent"}
+ if(t==="career"){c.era=f.era;c.seed=/^\d+$/.test(f.seed)?(+f.seed)>>>0:0}else{c.code=f.code.toUpperCase();c.nick=f.nick||"";c.names=Array.from({length:12},(x,i)=>f.names[i]||"")}
  return c}
 async function adminCall(body,quiet){const Ad=NET.admin;Ad.busy=true;if(!quiet)Ad.msg="Working...";render();
  try{const r=await api("/murder/api/admin",{method:"POST",body:JSON.stringify(body)});
@@ -1403,9 +1638,23 @@ function spoilers(c){
  if(c.type==="career"){if(!c.seed)return `<p class="sub">Leave the seed blank for a random career, or type a number to preview one.</p>`;
   return `<ul>${[1,2,3,4].map(n=>{const C2=applyCaseMuts(generate(careerCaseSeed(c.seed,n)),caseMuts(c.mutators)),k=C2.suspects.find(s=>s.killer);return `<li>Case ${n}: ${C2.mo.moniker}, ${k.name} (${TYPES[C2.mo.type].label})</li>`}).join("")}</ul><p class="sub">The first four killers of this career, in order.</p>`}
  if(!/^[0-9A-Z]{1,7}$/.test(c.code)||parseInt(c.code,36)>4294967295)return `<p class="sub">Type or roll a case code to preview it.</p>`;
- const C2=applyCaseMuts(generate(parseInt(c.code,36)),caseMuts(c.mutators)),k=C2.suspects.find(s=>s.killer),fk=C2.letters.filter(l=>!l.genuine).length;
- return `<p><b>${C2.mo.moniker}</b>: ${k.name}, ${k.occ}, ${C2.city}. ${TYPES[C2.mo.type].label}.</p><p>Kills ${C2.mo.vtype} by ${C2.mo.method}. Next strikes on days ${C2.strike.slice(2,6).join(", ")} in ${C2.victims.slice(2,6).map(v=>v.district).join(", ")}.</p><p class="sub" style="margin:0">Letters: ${C2.letters.length-fk} real, ${fk} fake. On ${DIFF[c.diff].n}, the last allowed death lands on day ${C2.strike[DMAX[c.diff]-1]} if nobody is saved.</p>`;
+ const C2=applyCaseMuts(generate(parseInt(c.code,36)),caseMuts(c.mutators)),ki=C2.suspects.findIndex(s=>s.killer),k=C2.suspects[ki],fk=C2.letters.filter(l=>!l.genuine).length,kn=(c.names&&c.names[ki])||k.name;
+ return `<p><b>${escH(c.nick||C2.mo.moniker)}</b>: ${escH(kn)}${kn!==k.name?` (generated as ${k.name})`:""}, ${k.occ}, ${C2.city}. ${TYPES[C2.mo.type].label}.</p><p>Kills ${C2.mo.vtype} by ${C2.mo.method}. Next strikes on days ${C2.strike.slice(2,6).join(", ")} in ${C2.victims.slice(2,6).map(v=>v.district).join(", ")}.</p><p class="sub" style="margin:0">Letters: ${C2.letters.length-fk} real, ${fk} fake. On ${DIFF[c.diff].n}, the last allowed death lands on day ${C2.strike[DMAX[c.diff]-1]} if nobody is saved.</p>`;
 }
+/* Case of the Week: the admin can rename any or all of the twelve suspects */
+function weekSuspects(){const f=NET.admin.f,cd=String(f.code||"").toUpperCase();if(!/^[0-9A-Z]{1,7}$/.test(cd)||parseInt(cd,36)>4294967295)return null;
+ return applyCaseMuts(generate(parseInt(cd,36)),caseMuts(f.muts.filter(m=>MUTS[m]&&MUTS[m].scope==="case"))).suspects}
+function nameClash(c){if(c.type!=="case"||!(c.names||[]).some(Boolean))return "";const S=weekSuspects();if(!S)return "";
+ const fin=S.map((s,i)=>c.names[i]||s.name),low=fin.map(n=>n.toLowerCase()),d=fin.find((n,i)=>low.indexOf(n.toLowerCase())!==i);return d?`Two suspects would both be called ${d}. Give each suspect a different name.`:""}
+function suspectNamer(){const Ad=NET.admin,f=Ad.f,set=f.names.filter(Boolean).length;
+ if(!Ad.names)return `<div class="acts" style="margin:6px 0">${btn("adNames","",set?`Edit suspect names (${set} of 12 renamed)`:"Choose suspect names")}</div>`;
+ const S=weekSuspects();if(!S)return `<p class="sub">Type or roll a case code above, then press ${btn("adNames","","Load the suspects")} to name them.</p>`;
+ const ki=S.findIndex(s=>s.killer),sp=!!Ad.spoil;
+ return `<h3 style="margin:14px 0 4px">Suspect names</h3><p class="sub" style="margin-top:0">Type a name for any suspect you want to rename. Blank keeps the generated name. Everything else about them (job, alibi, clues) stays the same, so the case plays exactly as generated.${sp?"":" Press Show spoilers to see which one is the killer."}</p>
+  <div class="agrid">${S.map((s,i)=>`<label>${i+1}. ${escH(s.occ)}, ${s.age}${sp&&i===ki?` <b style="color:var(--blood,#c33)">(the killer)</b>`:""}<input class="field a-name" data-n="${i}" maxlength="40" value="${escH(f.names[i]||"")}" placeholder="${escH(s.name)}"></label>`).join("")}</div>
+  <label class="blockl">Or paste a list of names (one per line, or separated by commas)<textarea class="field" id="a-list" rows="3" style="width:100%;text-transform:none">${escH(f.list||"")}</textarea></label>
+  <div class="acts" style="margin:6px 0">${btn("adNamesFill","order","Fill in order")}${btn("adNamesFill","shuffle","Fill in random order")}${btn("adNamesClear","","Clear all names")}${btn("adNames","","Hide")}</div>
+  <p class="sub" style="margin-top:0">Changing the case code or mutators keeps the names in the same slots, but the suspects behind them change. Check the list again before you publish.</p>`}
 function adminScreen(){
  const Ad=NET.admin,st=Ad.status,f=Ad.f,t=Ad.type;
  const muts=Object.entries(MUTS).filter(([,m])=>t==="career"||m.scope==="case");
@@ -1429,10 +1678,8 @@ function adminScreen(){
   ${Ad.spoil?`<div class="panel" style="margin:6px 0 12px">${Ad.spoil}</div>`:""}
   <label class="blockl">Title<input class="field wide" style="width:100%" id="a-title" maxlength="60" value="${escH(f.title)}" placeholder="Leave blank to name it after the mutators"></label>
   <label class="blockl">Description<input class="field wide" style="width:100%" id="a-blurb" maxlength="300" value="${escH(f.blurb)}" placeholder="Optional. Shown at the top of the case and in the announcement"></label>
-  ${t==="case"?`<div class="agrid"><label>Killer's nickname<input class="field" id="a-nick" maxlength="40" value="${escH(f.nick||"")}" placeholder="e.g. The Pine Street Ghost"></label>
-   <label>Custom suspect name<input class="field" id="a-sname" maxlength="40" value="${escH(f.sname||"")}" placeholder="e.g. a server member's name"></label>
-   <label>That suspect is<select class="field" id="a-srole"><option value="innocent" ${f.srole!=="killer"?"selected":""}>Innocent</option><option value="killer" ${f.srole==="killer"?"selected":""}>The killer</option></select></label></div>
-   <p class="sub" style="margin-top:0">Leave these blank to keep the generated names. The custom suspect replaces one of the twelve; players aren't told which role you picked.</p>`:""}
+  ${t==="case"?`<div class="agrid"><label>Killer's nickname<input class="field" id="a-nick" maxlength="40" value="${escH(f.nick||"")}" placeholder="e.g. The Pine Street Ghost"></label></div>
+   ${suspectNamer()}`:""}
   <p><label><input type="checkbox" id="a-ann" ${f.ann?"checked":""}> Announce it in Discord</label> <label style="margin-left:14px"><input type="checkbox" id="a-ping" ${f.ping?"checked":""}> Ping @here</label></p>
   <div class="acts">${btn("adTry","","Try it first (not posted)")}${Ad.busy?`<span class="sub">Working...</span>`:btn("adPublish","","Publish",0,"red")}</div>
   <p class="sub">A case week and a career week run side by side; publishing replaces only the one of the same kind. Rough guide from simulated play: one or two mutators is plenty; Night Shift, Lab Backlog, and Short Fuse together on Nightmare is brutal.</p></section>
@@ -1457,9 +1704,15 @@ Object.assign(A,{
  adType(t){adRead();NET.admin.type=t;NET.admin.spoil=null},
  adRand(){adRead();const s=newSeed(),cs=NET.admin.type==="case",v=cs?code(s):String(s),box=document.getElementById(cs?"a-code":"a-seed");if(box)box.value=v;if(cs)NET.admin.f.code=v;else NET.admin.f.seed=v;NET.admin.spoil=spoilers(adChallenge())},
  adSpoil(){NET.admin.spoil=spoilers(adChallenge())},
- adTry(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}
+ adNames(){adRead();NET.admin.names=!(NET.admin.names&&document.querySelector(".a-name"))},
+ adNamesFill(how){const f=adRead(),L=String(f.list||"").split(/[\n,]/).map(x=>x.replace(/\s+/g," ").trim().slice(0,40)).filter(Boolean).slice(0,12);
+  if(!L.length){NET.admin.msg="Paste some names into the box first.";return}
+  if(how==="shuffle")for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+  f.names=Array.from({length:12},(x,i)=>L[i]||"");NET.admin.msg=L.length<12?`Named ${L.length} suspects. The other ${12-L.length} keep their generated names.`:"All twelve suspects named.";if(NET.admin.spoil)NET.admin.spoil=spoilers(adChallenge())},
+ adNamesClear(){adRead();NET.admin.f.names=[];if(NET.admin.spoil)NET.admin.spoil=spoilers(adChallenge())},
+ adTry(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}if(nameClash(c)){NET.admin.msg=nameClash(c);return}
   if(c.type==="career"&&!c.seed){c.seed=newSeed();NET.admin.f.seed=String(c.seed)}startWeeklyFrom(c,true);return true},
- adPublish(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}
+ adPublish(){const c=adChallenge();if(c.type==="case"&&!/^[0-9A-Z]{1,7}$/.test(c.code)){NET.admin.msg="Type or roll a case code first.";return}if(nameClash(c)){NET.admin.msg=nameClash(c);return}
   if(!confirm(`Publish "${c.title}"${c.announce?" and announce it in Discord":""}? This replaces the current ${c.type==="career"?"career":"case"} of the week.`))return;adminCall({action:"publish",...c});return true},
  adResults(t){adminCall({action:"results",type:t});return true},
  adEnd(t){if(!confirm(`End this week's ${t==="career"?"career":"case"} challenge? Its leaderboard closes.`))return;adminCall({action:"end",type:t});return true},
@@ -1934,6 +2187,294 @@ function memberScreen(){const u=NET.user;return `<div class="wrap gate"><img cla
  <div class="acts">${NET.invite?`<a class="btn discord" href="${escH(NET.invite)}" target="_blank" rel="noopener">${DISCORD_ICON} Join the server</a>`:""}<button class="btn dark" data-a="login">I've joined, let me in</button></div>
  <p class="sub">After you join, press "I've joined" so Discord can confirm it. ${NET.invite?"":"Ask a moderator for an invite link. "}<a href="#" data-a="logout">Log out</a></p></div></div>`}
 const _gateRender=render;render=function(){if(REQUIRE_LOGIN&&NET.online&&(!NET.user||(REQUIRE_MEMBER&&!NET.user.member&&!NET.user.admin))){document.getElementById("app").innerHTML=gateScreen();return}_gateRender()};
+
+/* ===================== VISUAL OVERHAUL (test build) =====================
+   Lineup + suspect folder, wanted sketch + evidence tags, clickable crime scene,
+   result stamps, icon legends. Rendering only: case generation and scoring are untouched. */
+const VZ={lsel:null,light:[50,62],ptype:"mouse",aim:null,lastA:"",seenLog:-1,seenTags:new Set(),lastNotice:""};
+document.addEventListener("pointerdown",e=>{VZ.ptype=e.pointerType||"mouse"},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(b)VZ.lastA=b.dataset.a},true);
+
+/* ---------- icons ---------- */
+const ICP={height:'<path d="M8 2v20M8 5h5M8 9h3M8 13h5M8 17h3M8 21h5"/>',build:'<circle cx="12" cy="5" r="2.6"/><path d="M6 21v-7a6 6 0 0 1 12 0v7"/>',
+hair:'<path d="M4 20c4-4 2-9 7-13s7-3 9-4M8 21c3-3 2-7 6-10s5-2 6-3"/>',shoe:'<ellipse cx="10" cy="8" rx="4" ry="5"/><ellipse cx="11" cy="18" rx="3" ry="3"/>',
+blood:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',hand:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-4L4 12a1.5 1.5 0 0 1 2.5-1.5L8 13"/>',
+habit:'<path d="M2 15h15v3H2zM19 15v3M21 15v3M18 11c0-2 2-2 2-4s-2-2-2-4"/>',field:'<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V4h6v3M12 11v5M9.5 13.5h5"/>',
+vehicle:'<rect x="2" y="7" width="12" height="9"/><path d="M14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+age:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',district:'<path d="M3 11l9-7 9 7v10H3z"/><path d="M10 21v-6h4v6"/>',
+bg:'<path d="M3 6h6l2 2h10v11H3z"/>',alibi:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',talk:'<path d="M4 5h16v11H9l-5 4z"/>',
+stake:'<circle cx="7" cy="16" r="4"/><circle cx="17" cy="16" r="4"/><path d="M11 16h2M4 12l2-7h3l1 7M20 12l-2-7h-3l-1 7"/>',
+warrant:'<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4M9 11h7M9 15h4"/><circle cx="15" cy="18" r="2"/>',
+dna:'<path d="M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9M8 7h8M8 17h8"/>',cam:'<rect x="2" y="7" width="14" height="10" rx="1"/><path d="M16 10l6-3v10l-6-3"/>',
+mark:'<path d="M12 3l2.7 5.6 6.2.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.2-.9z"/>',out:'<circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/>',
+arrest:'<circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><path d="M10 12h4M7 11V7a2 2 0 0 1 4 0M17 11V7a2 2 0 0 0-4 0"/>',
+scene:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',autopsy:'<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/>',
+witness:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',profile:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+patrol:'<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M10 4h4"/>',press:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>',
+letter:'<rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/>',panic:'<path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18v.5"/>',
+night:'<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>',board:'<path d="M9 3h6l-1 6 3 3H7l3-3zM12 12v9"/>',
+hours:'<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',card:'<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M12 9l2 3-2 3-2-3z"/>',
+check:'<path d="M5 12l5 5 9-10"/>',copy:'<rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/>'};
+const ic=(n,s=22)=>`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||ICP.scene}</svg>`;
+const TICON={height:"height",build:"build",hair:"hair",shoe:"shoe",blood:"blood",hand:"hand",habit:"habit",field:"field",vehicle:"vehicle",age:"age",district:"district"};
+
+/* ---------- full-length figure, drawn to scale ---------- */
+const FIGH={short:150,average:176,tall:202},FIGW={slight:38,medium:47,heavyset:58};
+function figSVG(h,b,hair,o={}){
+ const H=(FIGH[h]||176)*(o.sc||1),W=(FIGW[b]||47)*(o.sc||1),fill=o.fill||"#060404",st=o.stroke||"#6b4a46",da=o.dash?` stroke-dasharray="${o.dash}"`:"";
+ return `<svg class="fig" viewBox="0 0 60 160" preserveAspectRatio="none" width="${Math.round(W)}" height="${Math.round(H)}" aria-hidden="true"><path d="M4 160V96Q4 72 30 70Q56 72 56 96V160Z" fill="${fill}" stroke="${st}" stroke-width="1.5"${da}/><rect x="25" y="54" width="10" height="18" fill="${fill}"/><ellipse cx="30" cy="40" rx="15" ry="18" fill="${fill}" stroke="${st}" stroke-width="1.5"${da}/>${hair?`<path d="M14 42Q13 19 30 19Q47 19 46 42Q42 29 30 29Q18 29 14 42Z" fill="${HAIRC[hair]||hair}" stroke="${st}" stroke-width="1"${o.hdash?` stroke-dasharray="${o.hdash}"`:""}/>`:""}</svg>`;
+}
+
+/* ---------- 1. Suspects: lineup + one file folder ---------- */
+function fitCount(i,cl){let f=0,a=0;cl.forEach(c=>{if(!c.sure)return;const m=match(c,i);if(m>0)f++;if(m<0)a++});return[f,a]}
+A.lsel=i=>{VZ.lsel=i;P.confirm=null};
+function lineupHTML(){
+ const cl=boardClues();
+ if(VZ.lsel==null||!C.suspects[VZ.lsel]){const k=C.suspects.findIndex((s,i)=>!isOut(i));VZ.lsel=k<0?0:k}
+ const cells=C.suspects.map((s,i)=>{const[f,a]=fitCount(i,cl),out=isOut(i),on=i===VZ.lsel;
+  return `<button class="lu ${on?"on":""} ${out?"out":""} ${P.tags[i]==="sus"?"sus":""}" data-a="lsel" data-i="${i}" aria-pressed="${on}" aria-label="${escH(s.name)}: ${s.height}, ${s.build}, ${s.hair} hair. ${f} fit, ${a} against${out?". "+out:""}">
+  <span class="lu-fig">${figSVG(s.height,s.build,s.hair)}${out?`<span class="lu-x">${out}</span>`:""}${P.stake===i?`<span class="lu-eye" title="Stakeout tonight">${ic("stake",16)}</span>`:""}${P.tags[i]==="sus"?`<span class="lu-star">${ic("mark",14)}</span>`:""}</span>
+  <span class="lu-nm">${escH(s.name)}</span><span class="lu-ct"><b>+${f}</b><em>&minus;${a}</em></span></button>`}).join("");
+ return `<div class="lineup"><div class="lu-scale" aria-hidden="true"><span>6'6"</span><span>6'0"</span><span>5'6"</span><span>5'0"</span></div><div class="lu-row">${cells}</div></div>
+ <div class="legend"><span><b class="g">+2</b> hard evidence fits</span><span><b class="r">&minus;1</b> evidence against</span><span>${ic("out",16)} ruled out</span><span>${ic("stake",16)} watched tonight</span><span class="lu-tip">Drawn to scale. Tap someone to open their file.</span></div>
+ ${folderHTML(VZ.lsel)}`;
+}
+function traitChips(i){
+ const s=C.suspects[i],hard={},soft={};
+ P.clues.forEach(c=>{if(c.src==="Profile")return;(c.sure?hard:soft)[c.trait]=(c.sure?hard:soft)[c.trait]||c});
+ const geo=P.clues.find(c=>c.trait==="district");
+ const rows=[["height",s.height,0],["build",s.build,0],["hair",s.hair,0],["age",s.age,0],["field",s.occ,0],["district",s.district,0],["shoe","size "+s.shoe,1],["blood","type "+s.blood,1],["hand",s.hand+"-handed",1],["habit",s.habit,1],["vehicle",s.vehicle,1]];
+ return rows.map(([t,val,dig])=>{const hidden=dig&&!P.dug[i];let st="",tip="";
+  const ok=c=>t==="district"?C.geo.includes(s.district):t==="age"?decade(s.age)===c.val:s[t]===c.val;
+  const hc=t==="district"?geo:hard[t],sc=soft[t];
+  if(hidden)st="q";else if(hc){st=ok(hc)?"y":"x";tip=(st==="y"?"Fits: ":"Against: ")+TL[t].toLowerCase()+" "+tv(hc)}else if(sc){st=ok(sc)?"wy":"wx";tip="Witness or letter says "+tv(sc)}
+  return `<div class="tc ${st}" title="${escH(tip)}">${ic(TICON[t],20)}<span><small>${TL[t]}</small><b>${hidden?"needs background check":escH(String(val))}</b></span>${st==="y"?`<i class="mk g">${ic("check",16)}</i>`:st==="x"?`<i class="mk r">${ic("out",16)}</i>`:st==="wy"||st==="wx"?`<i class="mk a">W</i>`:st==="q"?`<i class="mk k">?</i>`:""}</div>`}).join("");
+}
+function folderHTML(i){
+ const s=C.suspects[i],t=P.tags[i]||"",chk=P.alibi[i],has=chk&&P.vs.slice(0,chk).some(v=>s.alibi[v]);
+ const which=has?C.victims[P.vs.slice(0,chk).find(v=>s.alibi[v])].name:"",tk=s.talk,sr=P.searched[i],contra=P.dug[i]&&P.talked[i]&&tk.claim!==s[tk.trait];
+ const need=D().need-(rank()>=3?1:0),c=cause(i),out=isOut(i);
+ const T=(a,label,h,icon,o={})=>`<button class="tile ${o.cls||""}" data-a="${a}" data-i="${i}" ${o.dis||(h&&P.hours<h)?"disabled":""}>${ic(icon,24)}<b>${label}</b>${h?`<small>${h}h</small>`:""}${o.stamp?`<span class="tstamp ${o.sc||""}">${o.stamp}</span>`:""}</button>`;
+ const tiles=[
+  P.dug[i]?T("dig","Background",0,"bg",{dis:1,stamp:"Checked"}):T("dig","Background check",cost("dig"),"bg"),
+  has?T("alibi","Alibi",0,"alibi",{dis:1,stamp:"Alibi holds",sc:"g"}):chk===dead()?T("alibi","Alibi",0,"alibi",{dis:1,stamp:"No alibi",sc:"r"}):T("alibi",chk?"Check next murder":"Check alibi",cost("alibi"),"alibi"),
+  P.talked[i]?T("talk","Interview",0,"talk",{dis:1,stamp:"Done"}):T("talk","Interview",cost("talk"),"talk"),
+  hasDNA()&&!(P.dna&&P.dna[i])&&Object.keys(P.done).some(k=>k[0]==="s")?T("dna","DNA test",3,"dna"):"",
+  P.stake===i?T("stake","Cancel stakeout",0,"stake",{cls:"on",stamp:"Tonight"}):T("stake","Stake out tonight",cost("stake"),"stake"),
+  sr==="found"?T("warrant","Search",0,"warrant",{dis:1,stamp:"Evidence found",sc:"r"}):sr==="clean"?T("warrant","Search",0,"warrant",{dis:1,stamp:"Clean",sc:"g"}):T("warrant","Search warrant",0,"warrant")
+ ].join("");
+ const pips=hasMut("nowarrants")?`<span class="sub">No judge is signing warrants.</span>`:c.bad?`<span class="pc bad">${ic("out",16)} Evidence rules them out</span>`:`<span class="pc" aria-label="Probable cause ${Math.min(c.m,need)} of ${need}">Warrant ${Array.from({length:need},(x,k)=>`<i class="${k<c.m?"on":""}"></i>`).join("")}${c.m>=need?" <b class='good'>a judge will sign</b>":""}</span>`;
+ const res=[];
+ if(P.talked[i])res.push(`<div class="rs talk">${ic("talk",18)}<div><b>Asked about ${TL[tk.trait].toLowerCase()}:</b> "${tk.trait==="hand"?tk.claim+"-handed":escH(String(tk.claim))}" ${contra?`<span class="bad">Records say otherwise. They lied.</span>`:P.dug[i]?`<span class="good">Matches their records.</span>`:`<span class="sub">Not checked against records yet.</span>`}<br><span class="sub">Hearing the held-back detail:</span> ${tk.react}${tk.slip?`<br><span class="bad">They named the held-back detail before you did.</span>`:""}</div></div>`);
+ if(chk&&!has&&chk<dead())res.push(`<div class="rs">${ic("alibi",18)}<div>No alibi for ${chk} of ${dead()} murders checked.</div></div>`);
+ if(has)res.push(`<div class="rs good">${ic("alibi",18)}<div>Verified alibi for the ${which} murder.</div></div>`);
+ if(P.dna&&typeof P.dna[i]==="number")res.push(`<div class="rs">${ic("dna",18)}<div>DNA at the lab. Results tomorrow.</div></div>`);
+ if(P.dna&&P.dna[i]==="match")res.push(`<div class="rs bad">${ic("dna",18)}<div>DNA from the scene matches.</div></div>`);
+ if(P.dna&&P.dna[i]==="clear")res.push(`<div class="rs good">${ic("dna",18)}<div>DNA excludes them.</div></div>`);
+ if(P.watched[i])res.push(`<div class="rs good">${ic("stake",18)}<div>Under your watch the night ${P.watched[i]} died.</div></div>`);
+ if(P.sus[i])res.push(`<div class="rs bad">${ic("stake",18)}<div>Seen prowling at night.</div></div>`);
+ if(sr==="denied")res.push(`<div class="rs">${ic("warrant",18)}<div>${(P.wmsg&&P.wmsg[i])||"Last warrant request refused."}</div></div>`);
+ return `<div class="folder vz" id="vzfolder"><div class="ftab">Suspect file ${String(i+1).padStart(2,"0")}</div><div class="fbody">
+ <div class="fhead">${portrait(s)}<div><h2>${escH(s.name)}</h2><div class="sub">${s.age}, ${s.occ}. Lives in ${s.district}.</div>${stamps(i,has,t)}<p class="flag">${s.flag}</p></div></div>
+ <div class="tcs">${traitChips(i)}</div>
+ ${res.length?`<div class="rss">${res.join("")}</div>`:""}
+ <div class="tiles">${tiles}</div>
+ <div class="frow">${sr==="found"||sr==="clean"?"":pips}
+ <span class="fbtns">${btn("susTog",i,t==="sus"?"★ Suspicious":"Mark suspicious",0,t==="sus"?"on":"")}${btn("clrTog",i,t==="clr"?"Ruled out ✓":"Rule out",0,t==="clr"?"on":"")}
+ ${P.confirm===i?`${btn("arrest",i,"Confirm arrest",0,"red")}${btn("cancel","","Cancel")}`:btn("arrest",i,"Arrest",0,"red")}</span></div>
+ ${P.confirm===i?`<p class="sub">If you're wrong, the real killer walks. There is no second arrest.</p><p class="sub da">The DA has read the file on ${escH(s.name)}: ${daRead(evFor(i).ev)}</p>`:""}
+ </div></div>`;
+}
+suspectsTab=function(){return lineupHTML()};
+
+/* ---------- 2. Wanted sketch + evidence tags ---------- */
+function killerKnown(){const H={},W={},L={};P.clues.forEach(c=>{const b=c.src==="Letter"?L:c.sure?H:W;b[c.trait]=b[c.trait]||c});return{H,W,L}}
+function wantedHTML(cls){
+ const{H,W,L}=killerKnown(),pk=t=>H[t]||W[t];
+ const hh=pk("height"),bb=pk("build"),hr=pk("hair"),solid=H.height&&H.build;
+ const fig=figSVG(hh?hh.val:"average",bb?bb.val:"medium",hr?hr.val:null,{sc:1.15,fill:solid?"#14110f":"rgba(20,17,15,.28)",stroke:solid?"#14110f":hh||bb?"#a37b00":"#6d6352",dash:solid?"":"5 4",hdash:H.hair?"":"3 2"});
+ const ORDER=["height","build","hair","age","field","shoe","blood","hand","habit","vehicle","district"];
+ const tags=ORDER.map(t=>{const h=H[t],w=W[t],l=L[t],c=h||w||l,k=h?"h":w?"w":l?"l":"u";
+  return `<div class="wt ${k}">${ic(TICON[t],18)}<span><small>${TL[t]}${k==="w"?" (witness)":k==="l"?" (letter)":""}</small><b>${c?escH(tv(c)):"?"}</b></span></div>`}).join("");
+ const cl=boardClues(),fit=C.suspects.map((s,i)=>!isOut(i)&&!cl.some(c=>c.sure&&match(c,i)<0)),n=fit.filter(Boolean).length,t=TYPES[C.mo.type];
+ return `<div class="panel wanted ${cls}"><div class="wposter"><div class="wtitle">WANTED</div><div class="wsub">${escH(C.mo.moniker)}</div>
+ <div class="wsketch"><div class="wscale" aria-hidden="true"><span>6'6"</span><span>6'0"</span><span>5'6"</span><span>5'0"</span></div>${fig}${H.hair?"":`<span class="wq">?</span>`}</div></div>
+ ${P.profile&&hasType()?`<p class="wbeh">${ic("profile",16)} <b>${t.label}.</b> ${t.desc}</p>`:""}
+ <div class="wtags">${tags}</div>
+ <div class="wfit"><div class="wn ${n<=2?"hot":""}"><b>${n}</b><small>of 12 still fit</small></div><div class="wminis">${C.suspects.map((s,i)=>`<span class="${fit[i]?"":"gone"}" title="${escH(s.name)}">${figSVG(s.height,s.build,s.hair,{sc:.2})}</span>`).join("")}</div></div>
+ ${cls==="ws-side"?`<div class="legend sm"><span><i class="sw h"></i>hard evidence</span><span><i class="sw w"></i>witness, can be wrong</span><span><i class="sw l"></i>letter, if genuine</span></div>`:""}</div>`;
+}
+const _vzSide=side;
+side=function(){const o=_vzSide(),k=o.indexOf('<div class="panel"><h2>What you know about the killer');
+ const top=(k<0?o.replace("</aside>",""):o.slice(0,k)).replace(/<p class="sub" style="margin:6px 0 0">One press briefing a day\.[^<]*<\/p>/,`<div class="legend sm"><span>${ic("press",16)} one briefing a day</span><span>${ic("panic",16)} tips raise panic, bring a lead</span></div>`);
+ return top+wantedHTML("ws-side")+"</aside>"};
+const SRCI={Forensics:"scene",Autopsy:"autopsy",Witness:"witness",Letter:"letter",Survivor:"witness",Profile:"profile",Footage:"cam",Tip:"press"};
+logTab=function(){
+ const head=wantedHTML("ws-tab");
+ if(!P.clues.length)return head+`<div class="evempty">${ic("scene",28)}<p>No evidence yet. Process a scene, read an autopsy or find a witness on the Victims tab.</p></div>`;
+ const tags=P.clues.map((c,k)=>{const key=C.seed+":"+c.day+c.src+c.trait+c.val+(c.v==null?"":c.v),nw=booted&&!VZ.seenTags.has(key);VZ.seenTags.add(key);
+  const kind=c.sure?"h":c.src==="Letter"?"l":"w";
+  return `<details class="ev ${kind} ${nw?"flip":""}"><summary>${ic(TICON[c.trait]||"scene",26)}<span><small>${ic(SRCI[c.src]||"scene",13)} ${c.src==="Witness"?"Witness":c.src}${c.v!=null&&C.victims[c.v]?` · ${escH(C.victims[c.v].name.split(" ").slice(-1)[0])}`:""} · day ${c.day}</small><b><i class="evl">${TL[c.trait]}</i> ${escH(tv(c))}</b></span></summary><p>${c.text}</p></details>`}).join("");
+ return head+`<div class="legend"><span><i class="sw h"></i>hard evidence</span><span><i class="sw w"></i>witness, can be wrong</span><span><i class="sw l"></i>letter, only if genuine</span><span class="lu-tip">Tap a tag for the full report.</span></div><div class="evs">${tags}</div>`;
+};
+
+/* ---------- 5. Icon legends instead of how-to text ---------- */
+function howHTML(){const need=D().need-(rank()>=3?1:0);
+ const it=[["hours","Actions cost hours","Every action costs hours. End the day when you run out."],["scene","Scenes are facts","Scenes and autopsies give facts you can rely on."],["witness","Witnesses: 3 in 4 right","Witnesses are right about three times in four."],
+ ["bg","Background unlocks details","Background checks show the details evidence can be matched against."],["alibi","One alibi clears","A verified alibi for any one murder rules a suspect out."],["board","Board strings matches","The Board tab pins every clue and suspect to a corkboard and strings together the ones that match."],
+ ["talk","Only the killer slips","A suspect's answer can be checked against their records, and only the killer can let slip the detail you held back."],["letter","Real letters know the secret","A real letter quotes the held-back detail correctly. Cranks get it wrong, so ignore what their letters tell you."],
+ ["stake","Watch one suspect","Watch one suspect overnight. If the killer strikes while you watch someone else, that person is cleared. If you are watching the killer, you catch them in the act."],
+ ["patrol","Guess the next district","Guess the district of the next strike from the pattern of dates and places. Guess right on the right night and the victim lives."],
+ ["warrant",`Warrant: ${need} points`,`A judge wants ${need} points of evidence matching a suspect and none against. Searching the killer's home finds proof.`],
+ ["panic","Panic costs hours",`Panic rises with every death and letter. High panic costs you hours. At 100% you are replaced. ${D().max} deaths or a wrong arrest also ends the case.`]];
+ return `<div class="howi"><div class="howh">How it works <span class="sub">tap an icon</span></div><div class="hwg">${it.map(([i,s,l])=>`<details class="hw"><summary>${ic(i,26)}<span>${s}</span></summary><p>${l}</p></details>`).join("")}</div></div>`}
+const _vzVictims=victimsTab;
+victimsTab=function(){let o=_vzVictims();
+ o=o.replace(/<details class="how"><summary>How this works<\/summary>[\s\S]*?<\/details>/,"");
+ o=o.replace(/<button class="btn ([^"]*)" data-a="(scene|autopsy|witness|cam)" data-i="(\d+)" ([^>]*)>([^<]*?) <small>(\d+)h<\/small><\/button>/g,(m,cls,a,i,dis,label,h)=>`<button class="tile sm ${cls}" data-a="${a}" data-i="${i}" ${dis}>${ic(a,24)}<b>${label.replace("Process the scene","Search the scene").replace("Read the autopsy","Autopsy").replace("Find a witness","Witness").replace("Pull camera footage","Footage")}</b><small>${h}h</small></button>`);
+ o=o.replace(/<p class="sub">Numbers show the order of the attacks;[^<]*<\/p>/,`<div class="legend"><span><i class="pinr">1</i>attack order</span><span><i class="ping">2</i>survived</span><span>${ic("patrol",16)} tap a district: patrols tonight (${cost("patrol")}h)</span>${P.profile?`<span><i class="hatch"></i>profile: killer's home</span>`:""}</div>`);
+ return o};
+const _vzCork=corkTab;
+corkTab=function(){return _vzCork().replace(/<p style="margin:0">Tap a photo or a clue card to trace its strings\.[^<]*<\/p>/,`<div class="legend"><span><i class="str r"></i>hard evidence</span><span><i class="str a"></i>witness or letter</span><span><b class="g">+2</b>/<b class="r">&minus;1</b> fits / against</span><span>${ic("bg",16)} shoe, blood, hand, habit, vehicle connect after a background check</span><span>${ic("out",16)} ruled out: strings cut</span><span class="lu-tip">Tap a photo or a card to trace its strings.</span></div>`)};
+
+/* ---------- 3. Clickable crime scene ---------- */
+const G0=[[150,440],[668,452],[232,480],[600,488]];
+const SCN=[
+ {bg:"arch",duds:[[120,250,"Graffiti","Fresh paint, but just a tag. Kids."],[690,270,"Pigeon nest","Feathers and droppings. Nothing human."],[560,330,"Puddle","Rainwater and oil."]]},
+ {bg:"canal",duds:[[110,220,"Lock gate","Slime and a rusted chain."],[700,250,"Ladder","Rungs too slick to hold a print."],[560,335,"Shopping cart","Been down here for years."]]},
+ {bg:"cinema",duds:[[160,200,"Poster","A faded double feature."],[680,300,"Dumpster","Popcorn tubs and wet cardboard."],[430,240,"Shutter","Padlocked from the inside."]]},
+ {bg:"church",duds:[[180,220,"Collection box","Still locked. Not a robbery."],[620,190,"Hymn board","Last Sunday's numbers."],[700,320,"Umbrella stand","Two umbrellas, both dry."]]},
+ {bg:"garden",duds:[[150,250,"Shed","Seed packets and a broken rake."],[620,260,"Bean canes","Nothing but string."],[700,330,"Watering can","Half full. Rainwater."]]},
+ {bg:"stairs",duds:[[140,210,"Exit sign","Flickering. Nothing else."],[560,180,"Handrail","Wiped clean. Too clean."],[700,320,"Fire hose","Never used."]]},
+ {bg:"drain",duds:[[400,200,"Outfall pipe","Runoff and a dead rat."],[150,300,"Grate","Leaves and a bottle cap."],[690,280,"Fence","Torn, but the rust is old."]]},
+ {bg:"greenhouse",duds:[[180,230,"Broken pane","Broken years ago. Moss on the edges."],[600,230,"Seed trays","Dead seedlings."],[700,330,"Clay pots","Stacked and dusty."]]},
+ {bg:"shelter",duds:[[200,210,"Timetable","The last bus left at 11:40."],[560,250,"Bench","Carved initials, all old."],[700,300,"Litter bin","Wrappers and a newspaper."]]},
+ {bg:"laundry",duds:[[90,215,"Washer","Wet towels. Still warm."],[700,330,"Trash can","Dryer sheets and a lottery ticket."],[140,330,"Folding table","A pair of forgotten socks."]]},
+ {bg:"bridge",duds:[[150,250,"Railing","Cold iron. No prints you can lift."],[640,240,"Lamp post","A missing-cat poster."],[420,180,"Skyline","Nothing out there but the city."]]},
+ {bg:"yard",duds:[[150,220,"Container","Sealed. Customs tag intact."],[640,220,"Container door","Rusted shut."],[700,330,"Pallet","Splinters and a glove from 1970."]]}];
+const BODY={hand:[282,440],hair:[350,384],wound:[430,392],sig:[546,402]};
+const SPOT_TRAIT={blood:"hand",hair:"hair",hand:"wound"};
+function sceneSpots(vi){
+ const v=C.victims[vi],li=Math.max(0,LOCS.indexOf(v.loc)),T=SCN[li],r=rng((C.seed^Math.imul(vi+1,0x2545F491))>>>0),sp=[];
+ const g=G0.slice();for(let k=g.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[g[k],g[j]]=[g[j],g[k]]}
+ v.scene.forEach(c=>{const at=SPOT_TRAIT[c.trait];const p=at?BODY[at]:g.shift();sp.push({x:p[0],y:p[1],label:at?{hand:"Hands",hair:"Collar",wound:"Wounds"}[at]:"Ground",clue:c})});
+ sp.push({x:BODY.sig[0],y:BODY.sig[1],label:"Something on the body",sig:1});
+ const d=T.duds.slice();d.splice(Math.floor(r()*3),1);d.forEach(x=>sp.push({x:x[0],y:x[1],label:x[2],dud:x[3]}));
+ const order=sp.map((x,k)=>k);for(let k=order.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
+ return order.map(k=>sp[k]);
+}
+function sceneBG(li){
+ const b=SCN[li].bg,wall={arch:"#2a2320",canal:"#1d2224",cinema:"#241e22",church:"#2a2420",garden:"#151c22",stairs:"#262626",drain:"#1e2321",greenhouse:"#18211c",shelter:"#141a22",laundry:"#2b2724",bridge:"#10161f",yard:"#1b1e22"}[b]||"#222",floor={garden:"#231c14",drain:"#1d211f",canal:"#1a1f20",bridge:"#2a2622"}[b]||"#201d1b";
+ let s=`<rect width="800" height="320" fill="${wall}"/><rect y="312" width="800" height="188" fill="${floor}"/><path d="M0 360H800M0 410H800M0 470H800M120 312L0 430M300 312L240 500M500 312L560 500M690 312L800 420" stroke="rgba(255,255,255,.04)" stroke-width="2"/>`;
+ const R=(x,y,w,h,f,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+ if(b==="arch")s+=`<path d="M0 0h800v312H0z" fill="url(#brick)"/><path d="M200 312V170a200 170 0 0 1 400 0v142z" fill="#0b0908"/><path d="M160 312V170a240 205 0 0 1 480 0v142" fill="none" stroke="#3a2e28" stroke-width="22"/><path d="M0 300h800" stroke="#4a4038" stroke-width="6"/><path d="M90 250c10-20 40-20 60 0" stroke="#7a3d6a" stroke-width="5" fill="none"/>`;
+ if(b==="canal")s+=`${R(0,0,140,312,"#2c3133")}${R(660,0,140,312,"#2c3133")}<path d="M140 0v312M660 0v312" stroke="#11161a" stroke-width="6"/>${R(60,140,90,172,"#3a2a1c")}<path d="M60 160h90M60 200h90M60 240h90" stroke="#241a10"/>${R(690,150,10,162,"#555")}${R(720,150,10,162,"#555")}<path d="M690 180h40M690 220h40M690 260h40" stroke="#555" stroke-width="4"/><ellipse cx="420" cy="470" rx="200" ry="18" fill="#12191c"/>`;
+ if(b==="cinema")s+=`${R(300,120,260,192,"#3a3a3a")}<path d="M300 140h260M300 160h260M300 180h260M300 200h260M300 220h260M300 240h260M300 260h260M300 280h260" stroke="#2a2a2a" stroke-width="3"/>${R(110,130,110,150,"#4a2a30")}${R(120,140,90,130,"#6e3a2a")}<text x="165" y="210" text-anchor="middle" fill="#e2b100" font-family="Arial" font-size="13" font-weight="700">TONIGHT</text>${R(640,250,110,70,"#2f3a2f")}`;
+ if(b==="church")s+=`<path d="M300 312V120a100 100 0 0 1 200 0v192z" fill="#3b2414"/><path d="M400 30v282" stroke="#2a180c" stroke-width="5"/><path d="M110 260V140a50 50 0 0 1 100 0v120z" fill="#1c2a4a"/><path d="M110 200h100M160 90v170" stroke="#8a1c2a" stroke-width="5"/>${R(580,150,90,30,"#2a1f16")}${R(160,200,40,60,"#3a2a1a")}<path d="M0 312h800" stroke="#4a3a2a" stroke-width="6"/>`;
+ if(b==="garden")s+=`<path d="M0 260h800" stroke="#4a3a24" stroke-width="4"/><path d="M0 230h800M40 210v100M140 210v100M240 210v100M560 210v100M660 210v100M760 210v100" stroke="#4a3a24" stroke-width="5"/>${R(90,180,130,130,"#3a2c1e")}<path d="M80 180l75-50 75 50" fill="#2a2016"/><path d="M590 312V200M620 312V190M650 312V205" stroke="#5a4a2a" stroke-width="4"/><g fill="#1f3a1f"><ellipse cx="600" cy="230" rx="30" ry="18"/><ellipse cx="650" cy="250" rx="28" ry="16"/><ellipse cx="320" cy="300" rx="40" ry="14"/><ellipse cx="470" cy="300" rx="44" ry="14"/></g>`;
+ if(b==="stairs")s+=`<path d="M420 312l300-260h80v260z" fill="#333"/><path d="M450 286h40M480 260h40M510 234h40M540 208h40M570 182h40M600 156h40M630 130h40M660 104h40" stroke="#222" stroke-width="6"/><path d="M420 260l300-260" stroke="#777" stroke-width="5"/>${R(110,190,70,28,"#0c3a1c")}<text x="145" y="210" text-anchor="middle" fill="#7dff9a" font-family="Arial" font-size="15" font-weight="700">EXIT</text>${R(670,280,40,40,"#7a1018")}`;
+ if(b==="drain")s+=`${R(0,0,800,312,"#2b302d")}<path d="M0 60h800M0 130h800M0 200h800M0 270h800" stroke="#222725" stroke-width="3"/><circle cx="400" cy="200" r="95" fill="#0a0c0b" stroke="#3a403d" stroke-width="16"/><path d="M370 295c-10 60-60 120-40 205M430 295c10 60 70 120 60 205" stroke="#1d2b33" stroke-width="10" fill="none"/>${R(110,290,90,16,"#3a3a3a")}<path d="M640 120v190M680 120v190M720 120v190M640 150h100" stroke="#4a4a4a" stroke-width="3"/>`;
+ if(b==="greenhouse")s+=`<path d="M60 312V120L400 30l340 90v192" fill="rgba(140,170,150,.08)" stroke="#5a6a5e" stroke-width="5"/><path d="M160 312V95M260 312V68M400 312V30M540 312V68M640 312V95M60 200h680" stroke="#5a6a5e" stroke-width="4"/><path d="M160 200l60 60-30 20" stroke="#8aa" stroke-width="2" fill="none"/>${R(560,215,90,18,"#4a3a2a")}<g fill="#6a3a24"><path d="M680 300h40l-6 30h-28z"/><path d="M700 280h40l-6 30h-28z"/></g>`;
+ if(b==="shelter")s+=`${R(120,90,520,10,"#555")}<path d="M130 100v212M630 100v212" stroke="#555" stroke-width="8"/>${R(140,110,480,170,"rgba(150,180,210,.07)")}${R(170,170,80,100,"#d8d2b8")}<path d="M180 190h60M180 205h60M180 220h50M180 235h60" stroke="#555" stroke-width="2"/>${R(460,250,180,14,"#4a3a2a")}<path d="M740 40v272" stroke="#444" stroke-width="8"/><circle cx="740" cy="40" r="14" fill="#f0d070" opacity=".6"/>`;
+ if(b==="laundry"){for(let k=0;k<6;k++)s+=`${R(30+k*104,140,96,172,"#9b968c",'stroke="#5c5852" stroke-width="2"')}<circle cx="${78+k*104}" cy="215" r="30" fill="#17222b" stroke="#3d4650" stroke-width="5"/>${R(40+k*104,150,76,10,"#5c5852")}`;s+=`${R(672,50,120,262,"#151a1f")}${R(700,100,64,24,"#7a1018")}<text x="732" y="117" text-anchor="middle" fill="#f5eee2" font-family="Arial" font-size="13" font-weight="700">CLOSED</text>${R(40,320,200,14,"#6e5a43")}<path d="M690 290h62l-6 80h-50z" fill="#3c4a3f"/>`}
+ if(b==="bridge")s+=`<g fill="#e2b100" opacity=".5">${Array.from({length:40},(x,k)=>`<rect x="${(k*97)%800}" y="${150+(k*53)%120}" width="4" height="4"/>`).join("")}</g><path d="M0 230h800M0 300h800" stroke="#5a5048" stroke-width="8"/>${Array.from({length:21},(x,k)=>`<path d="M${k*40} 230v70" stroke="#5a5048" stroke-width="4"/>`).join("")}<path d="M640 300V90" stroke="#444" stroke-width="8"/><circle cx="640" cy="90" r="14" fill="#f0d070" opacity=".6"/>`;
+ if(b==="yard")s+=`${R(40,120,260,110,"#6a2a1c")}${R(40,230,260,82,"#2a4a5a")}${R(520,150,260,162,"#7a6a2a")}<path d="M60 130v90M100 130v90M140 130v90M180 130v90M220 130v90M260 130v90M540 160v140M580 160v140M620 160v140M660 160v140M700 160v140M740 160v140" stroke="rgba(0,0,0,.3)" stroke-width="4"/><path d="M0 495L800 460M0 470L800 440" stroke="#4a4038" stroke-width="5"/>${R(660,300,90,30,"#5a4a30")}`;
+ return `<defs><pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#2e2622"/><path d="M0 19.5h40M20 0v10M0 10h40M40 10v10" stroke="#1d1714" stroke-width="1.5"/></pattern></defs>`+s;
+}
+const BODYSVG=`<path d="M318 418c-6-26 18-42 44-34 30-6 70-6 110 0 34 2 62 8 84 22 6 12-2 24-16 24-30 6-58 4-84 6-34 4-70 6-104 4-18 0-30-8-34-22z" fill="#0c0a09"/><circle cx="352" cy="392" r="22" fill="#0c0a09"/><path d="M382 418c-30 10-56 20-86 22" stroke="#0c0a09" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M308 420c-8-30 20-50 48-40 32-8 76-8 116-2 36 2 66 10 90 26 8 16-2 32-20 32-32 6-62 4-88 6-36 4-74 6-108 4-22 0-34-10-38-26zM262 446c-8 2-14-4-10-9 5-6 15-3 14 3" stroke="#e8e4dc" stroke-width="2.5" stroke-dasharray="7 5" fill="none" opacity=".7"/>`;
+A.scene=function(i){if(P.done["s"+i])return;if(!spend(cost("scene")))return;P.done["s"+i]=1;const n=C.victims[i].scene.length;P.cs={v:i,hit:[],max:n+2,msg:"",ok:0};VZ.aim=null;VZ.light=[50,62];P.notice=""};
+A.csSpot=function(k){const s=P.cs;if(!s||s.end)return;const sp=sceneSpots(s.v)[k];if(!sp||s.hit.includes(k))return;
+ if(VZ.ptype!=="mouse"&&VZ.aim!==k){VZ.aim=k;VZ.light=[sp.x/8,sp.y/5];return}
+ VZ.aim=null;s.hit.push(k);
+ if(sp.clue){if(hasMut("backlog"))P.lab=(P.lab||[]).concat([{c:sp.clue,v:s.v,d:P.day+1}]);else addClue(sp.clue,s.v);s.msg=sp.clue.text;s.ok=1}
+ else if(sp.sig){s.msg=C.mo.sig+" The same mark as the others.";s.ok=2}else{s.msg=sp.dud;s.ok=0}
+ const sps=sceneSpots(s.v),all=sps.every((x,j)=>!x.clue||s.hit.includes(j));if(all||s.hit.length+(s.miss||0)>=s.max)s.end=1};
+A.csEnd=function(){if(P.cs)P.cs.end=1};
+A.csClose=function(){const s=P.cs;if(!s)return;const sps=sceneSpots(s.v),got=sps.filter((x,j)=>x.clue&&s.hit.includes(j)).length,tot=sps.filter(x=>x.clue).length;
+ P.notice=got?(hasMut("backlog")?`Bagged ${got} of ${tot} and sent to the lab. Results tomorrow morning.`:`Scene searched: ${got} of ${tot} pieces of evidence in the case file.`):`You searched the scene and came away with nothing.`;P.cs=null};
+function sceneHTML(){
+ const s=P.cs,v=C.victims[s.v],li=Math.max(0,LOCS.indexOf(v.loc)),sps=sceneSpots(s.v),left=s.max-s.hit.length-(s.miss||0),end=!!s.end;
+ let n=0;const marks=sps.map((x,k)=>{const h=s.hit.includes(k);if(h&&x.clue)n++;const lab=h?(x.clue?String(sps.slice(0,k+1).filter((y,j)=>y.clue&&s.hit.includes(j)).length):x.sig?"!":"–"):end&&x.clue?"?":"";
+  if(!lab)return "";const f=h?(x.clue?"#e2b100":x.sig?"#ff4040":"#8a837a"):"#8a837a";
+  return `<span class="tent ${h?"drop":""}" style="left:${x.x/8}%;top:${x.y/5}%"><svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true"><path d="M3 26L15 2l12 24z" fill="${f}" stroke="#14110f" stroke-width="1.5"/></svg><b>${lab}</b></span>`}).join("");
+ const spots=sps.map((x,k)=>{const h=s.hit.includes(k);return `<button class="spot ${VZ.aim===k?"aim":""}" data-a="csSpot" data-i="${k}" style="left:${x.x/8}%;top:${x.y/5}%" ${h||end?"disabled":""} aria-label="Search: ${escH(x.label)}"></button>${x.clue&&!h?`<i class="glint" style="left:${x.x/8}%;top:${x.y/5}%"></i>`:""}`}).join("");
+ const bag=sps.map((x,k)=>x.clue&&s.hit.includes(k)?`<span class="bagt pop">${ic(TICON[x.clue.trait]||"scene",18)}${TL[x.clue.trait]}: ${escH(tv(x.clue))}</span>`:"").join("");
+ const tot=sps.filter(x=>x.clue).length,miss=tot-n;
+ return `<div class="modal csx" role="dialog" aria-modal="true" aria-label="Search the scene"><div class="csx-box">
+ <div class="csx-top"><div><div class="kick">${escH(v.name)} · ${escH(v.district)}</div><h2>Found ${escH(v.loc)}</h2></div>
+ <div class="csx-bat" aria-label="${left} searches left">${Array.from({length:s.max},(x,k)=>`<i class="${k<left?"on":""}">${ic("scene",18)}</i>`).join("")}</div></div>
+ <div class="csx-stage ${end?"lit":""}" id="csxStage"><svg viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">${sceneBG(li)}${BODYSVG}</svg>${spots}<div class="csx-dark"></div>${VZ.ptype!=="mouse"&&!end?`<i class="csx-ret" style="left:${VZ.light[0]}%;top:${VZ.light[1]}%"></i>`:""}${marks}</div>
+ <p class="csx-rot">${ic("cam",16)} Turn your phone sideways for a bigger scene.</p><div class="csx-foot">${s.msg?`<p class="csx-msg ${s.ok===1?"ok":s.ok===2?"sig":""} pop" role="status">${escH(s.msg)}</p>`:`<p class="csx-msg sub">${VZ.ptype==="mouse"?"Move the flashlight. Click anything that looks wrong.":"Drag your finger. The light shines just above it. Press Search here when something looks wrong."} ${s.max} searches.</p>`}
+ <div class="csx-bag">${bag}</div>
+ ${end?`<p class="csx-sum pop">${n===tot?`Lights on. You bagged all ${tot}. Clean sweep.`:`Lights on. You bagged ${n} of ${tot}. The grey markers show what you walked past.`}</p><div class="acts"><button class="btn dark" data-a="csClose">Back to the case</button></div>`:`<div class="acts">${VZ.ptype!=="mouse"?`<button class="btn dark csx-here" data-a="csHere">${ic("scene",20)} Search here</button>`:""}<button class="btn" data-a="csEnd">Leave the scene</button></div>`}</div></div></div>`;
+}
+function csxWire(){const st=document.getElementById("csxStage");if(!st)return;const dk=st.querySelector(".csx-dark");
+ const set=()=>{dk.style.setProperty("--lx",VZ.light[0]+"%");dk.style.setProperty("--ly",VZ.light[1]+"%");dk.style.setProperty("--r",Math.max(80,st.clientWidth*.18)+"px")};set();
+ const ret=st.querySelector(".csx-ret");const mv=e=>{if(e.target.closest&&e.target.closest(".spot")&&e.type==="pointerdown"&&e.pointerType==="mouse")return;const r=st.getBoundingClientRect(),up=e.pointerType==="mouse"?0:Math.min(90,r.height*.22);VZ.light=[Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),Math.max(0,Math.min(100,(e.clientY-r.top-up)/r.height*100))];set();if(ret){ret.style.left=VZ.light[0]+"%";ret.style.top=VZ.light[1]+"%"}};
+ st.addEventListener("pointermove",mv);st.addEventListener("pointerdown",mv)}
+
+/* ---------- 4. result stamps ---------- */
+function resultStamp(a,t){t=String(t||"");
+ const M={scene:["scene","Bagged"],autopsy:["autopsy","Report in"],witness:["witness","Statement"],dig:["bg","Checked"],talk:["talk","Interviewed"],stake:["stake","Tonight"],patrol:["patrol","Patrols set"],profile:["profile","Profile"],reassure:["press","Briefing"],tips:["press","Tip line"],endDay:["night","New day"],dna:["dna","Sent to lab"],cam:["cam","Footage"],susAll:["mark","Marked"],csClose:["scene","Bagged"],copyMark:["copy","Noted"]};
+ let m=M[a]||["check",""],c="";
+ if(a==="alibi"){m=["alibi",/verified alibi/.test(t)?"Alibi holds":"No alibi"];c=/verified/.test(t)?"g":"r"}
+ if(a==="warrant"){m=["warrant",/refused/.test(t)?"Denied":/found nothing/.test(t)?"Clean":/keepsakes/.test(t)?"Evidence found":"Warrant"];c=/refused|nothing/.test(t)?"r":/keepsakes/.test(t)?"g":""}
+ if(a==="endDay"&&/killed again/.test(t)){m=["panic","Another body"];c="r"}
+ if(a==="endDay"&&/interrupted an attack/.test(t)){m=["patrol","Victim saved"];c="g"}
+ if(a==="csClose"&&/nothing/.test(t))m=["scene","Empty-handed"];
+ return{icon:m[0],word:m[1],c}}
+
+/* ---------- wiring ---------- */
+const _vzRender=render;
+render=function(){_vzRender();try{
+ const app=document.getElementById("app");
+ const nt=app&&app.querySelector(".notice");
+ if(nt&&P&&P.notice){const fresh=P.notice!==VZ.lastNotice;if(fresh)VZ.stamp=resultStamp(VZ.lastA,P.notice);const r=VZ.stamp||resultStamp("",P.notice);nt.classList.add("vzn");if(fresh)nt.classList.add("fresh");
+  nt.insertAdjacentHTML("afterbegin",`<span class="nic">${ic(r.icon,26)}</span>`);if(r.word)nt.insertAdjacentHTML("beforeend",`<span class="nst ${r.c} ${fresh?"slam":""}">${r.word}</span>`)}
+ VZ.lastNotice=P&&P.notice||"";
+ if(P&&!P.over){const lt=app&&app.querySelector('.tabs [data-i="log"]');if(VZ.seenLog<0)VZ.seenLog=P.clues.length;if(P.tab==="log")VZ.seenLog=P.clues.length;else if(lt&&P.clues.length>VZ.seenLog)lt.classList.add("pulse")}
+ if(P&&P.cs&&!P.over&&app&&app.querySelector(".layout")){app.insertAdjacentHTML("beforeend",sceneHTML());csxWire()}
+ if(VZ.lastA==="lsel"){const f=document.getElementById("vzfolder");if(f&&innerWidth<900)setTimeout(()=>f.scrollIntoView({behavior:"smooth",block:"start"}),60);VZ.lastA=""}
+}catch(e){console.error(e)}};
+window.addEventListener("resize",()=>{const st=document.getElementById("csxStage");if(st)csxWire()});
+
+/* ---------- phone shell: slim top bar, bottom icon tabs, Tonight tab, toasts ---------- */
+const isPhone=()=>innerWidth<=700;
+VZ.tonight=false;
+const _vzHeader=header;
+header=function(){if(!isPhone()||!P)return _vzHeader();
+ const mh=Math.max(maxHours(),P.hours),pips=Array.from({length:mh},(_,i)=>`<i class="${i<P.hours?"":"off"}"></i>`).join("");
+ return `<header class="mh"><div class="mh1"><h1>Murder &amp; Motive</h1><button class="btn sndb" data-a="sndToggle" aria-label="${SND.on?"Mute sound":"Turn sound on"}">${SND.on?"🔊":"🔇"}</button><button class="btn" data-a="menu">Menu</button></div>
+ <div class="mh2"><span class="mday">Day <b>${P.day}</b></span><span class="mhrs" aria-label="${P.hours} hours left today">${ic("hours",14)}<span class="pips">${pips}</span></span><span class="mdead" aria-label="${dead()} dead of ${D().max}">${ic("out",14)}<b>${dead()}</b>/${D().max}</span><span class="mpan" aria-label="Panic ${P.panic}%">${ic("panic",14)}<i><i style="width:${P.panic}%"></i></i></span>${P.over?"":`<button class="btn dark" data-a="endDay">End day</button>`}</div></header>`};
+A.mtTonight=()=>{VZ.tonight=true};
+const _vzTab=A.tab;A.tab=function(t){VZ.tonight=false;return _vzTab.apply(this,arguments)};
+const TABI={victims:"scene",cork:"board",suspects:"build",letters:"letter",log:"blood",desk:"bg"},TABN={victims:"Victims",cork:"Board",suspects:"Suspects",letters:"Letters",log:"Evidence",desk:"Desk"};
+function phoneShell(app){
+ document.body.classList.toggle("vz-phone",isPhone());
+ const lay=app.querySelector(".layout");document.body.classList.toggle("vz-game",!!lay);
+ if(!lay||!isPhone())return;
+ lay.classList.toggle("mt-tonight",VZ.tonight);
+ const tabs=lay.querySelector(".tabs");if(!tabs)return;
+ tabs.querySelectorAll("button[data-i]").forEach(b=>{const k=b.dataset.i,n=(b.textContent.match(/\((\d+)\)/)||[])[1];
+  const on=!VZ.tonight&&P.tab===k;b.setAttribute("aria-selected",on);b.innerHTML=`${ic(TABI[k]||"scene",22)}<span>${TABN[k]||k}</span>${n&&+n?`<i class="tb">${n}</i>`:""}`});
+ tabs.insertAdjacentHTML("beforeend",`<button role="tab" aria-selected="${VZ.tonight}" data-a="mtTonight">${ic("night",22)}<span>Tonight</span>${P.stake!==null||P.patrol?`<i class="tb dot"></i>`:""}</button>`);
+ const nt=app.querySelector(".notice");if(nt){clearTimeout(VZ.toastT);VZ.toastT=setTimeout(()=>nt.classList.add("gone"),6000)}
+}
+const _vzRender2=render;
+render=function(){_vzRender2();try{const app=document.getElementById("app");if(app)phoneShell(app)}catch(e){console.error(e)}};
+let vzWasPhone=isPhone();window.addEventListener("resize",()=>{if(isPhone()!==vzWasPhone){vzWasPhone=isPhone();if(P)render()}});
+/* on a phone, a tap on a spot already inside the light searches it straight away */
+const _vzSpot=A.csSpot;
+A.csSpot=function(k){const s=P.cs,st=document.getElementById("csxStage");
+ if(s&&!s.end&&VZ.ptype!=="mouse"&&st&&VZ.aim!==k){const sp=sceneSpots(s.v)[k],r=st.getBoundingClientRect(),dx=(sp.x/8-VZ.light[0])/100*r.width,dy=(sp.y/5-VZ.light[1])/100*r.height,rad=Math.max(80,r.width*.18);
+  if(Math.hypot(dx,dy)<rad*.55)VZ.aim=k}
+ return _vzSpot.apply(this,arguments)};
+
+A.csHere=function(){const s=P.cs,st=document.getElementById("csxStage");if(!s||s.end||!st)return;const r=st.getBoundingClientRect(),rad=Math.max(80,r.width*.18),sps=sceneSpots(s.v);
+ let best=-1,bd=1e9;sps.forEach((sp,k)=>{if(s.hit.includes(k))return;const d=Math.hypot((sp.x/8-VZ.light[0])/100*r.width,(sp.y/5-VZ.light[1])/100*r.height);if(d<bd){bd=d;best=k}});
+ if(best>=0&&bd<rad*.6){VZ.aim=best;return _vzSpot(best)}
+ s.miss=(s.miss||0)+1;s.msg="Nothing there but grime.";s.ok=0;if(s.hit.length+s.miss>=s.max)s.end=1};
+
 if(P){suspectsTab();corkTab()}booted=true;render();netInit();
 </script>
 </body>
