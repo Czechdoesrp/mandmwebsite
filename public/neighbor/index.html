@@ -2645,6 +2645,7 @@ function vWork(){
   h+=`<div class="card"><div class="vjob"><div class="bg2" style="background:var(--mint)">${vic('store',30)}</div><div style="flex:1"><h3 style="margin:0">${esc(ucf(B.name))}</h3><div class="small muted">${BIZ_LV[bizLevel()-1]} · since ${B.since} · worth ${money(B.value)}</div></div></div>
    ${meter('Reputation',B.rep,'#2d6a64')}<p class="small" style="margin:4px 0">${B.last?`Last year: <b style="color:${B.last>=0?'#2d6a64':'#a7392d'}">${B.last>=0?'+':'−'}${money(Math.abs(B.last))}</b>. `:''}${S.alloc.work<3?'<b style="color:#a7392d">Needs 3+ Work blocks.</b>':''}</p>
    ${need===null?'':need.length?`<p class="small muted" style="margin:4px 0">To grow: ${listJoin(need)}.</p>`:''}
+   ${typeof vacOk==='function'&&S.biz?(vacOk()?`<div class="vnote">${vic('suitcase',16,'#b7841f')}<span>Close up for a week: ${money(vacCost())}, a little reputation, and a city where nobody knows you.</span></div><div class="row" style="margin:6px 0"><button class="btn teal" ${S.cash<vacCost()?'disabled':''} onclick="takeVacation()">${vic('suitcase',16)} Take a vacation</button></div>`:S.vacT===S.t&&S.trip?`<div class="vnote">${vic('suitcase',16,'#b7841f')}On vacation in ${S.trip} this half-year.</div>`:''):''}
    <div class="row">${need&&!need.length?'<button class="btn" onclick="askExpand()">Expand</button>':''}<button class="btn ghost" onclick="askSellBiz(0)">Sell</button>${S.age>=65?'<button class="btn teal" onclick="askSellBiz(1)">Sell and retire</button>':''}</div></div>`;
  } else h+=`<div class="card"><div class="vjob"><div class="bg2" style="background:#eadfc8">${vic(S.retired?'rest':'work',30,'#7b6f61')}</div><div><h3 style="margin:0">${S.retired?'Retired':'No steady job'}</h3><div class="small muted">${S.retired?(S.pension?`Pension ${money(S.pension)}/yr`:'Living on savings'):'Odd jobs only. A job is the best cover.'}</div></div></div></div>`;
  h+=`<div class="card"><div class="vpaper">HELP WANTED</div><div class="vlegend" style="justify-content:center;margin-top:6px"><span>${vic('moon',14,'#4f76ab')}late nights covered</span><span>${vic('suitcase',14,'#b7841f')}trips</span><span>${vic('school',14,'#7b6f61')}needs a degree</span></div><div class="vads">`;
@@ -2704,7 +2705,7 @@ drawNight=function(){
  const P={stranger:[64,26],acq:[34,58],trip:[90,74]};
  const pins=['stranger','acq','trip'].map(id=>{const tg=T.find(x=>x.id===id),on=NS.target===id,[x,y]=P[id];
   const lab=id==='stranger'?'Stranger':id==='acq'?(['Store clerk','Diner regular','Bowler','Neighbor','Gas attendant','Picnic face','Night manager','Bus rider'][ACQ.indexOf(S.acq)]||'Someone you know'):(tg?S.trip:'No trip');
-  return `<button class="vpin ${on?'on':''} ${tg?'':'off'}" style="left:${x}%;top:${y}%" ${tg?`onclick="NS.target='${id}';drawNight()"`:`onclick="popToast('No trip this half-year','A job with travel opens this pin.',{icon:'suitcase',col:'#4a5270'})"`} aria-label="${tg?esc(tg.l):'No work trip this half-year'}"><svg width="22" height="28" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29s10-10 10-17A10 10 0 0 0 2 12c0 7 10 17 10 17z" fill="${tg?(on?'#d2483a':'#f0c9bd'):'#4a5270'}" stroke="#0a0c12" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="#141a28"/></svg><span>${esc(lab)}</span></button>`;}).join('');
+  return `<button class="vpin ${on?'on':''} ${tg?'':'off'}" style="left:${x}%;top:${y}%" ${tg?`onclick="NS.target='${id}';drawNight()"`:`onclick="popToast('No trip this half-year',S.biz?'Take a vacation on the Work tab to open this pin.':'A job with travel opens this pin.',{icon:'suitcase',col:'#4a5270'})"`} aria-label="${tg?esc(tg.l):'No work trip this half-year'}"><svg width="22" height="28" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29s10-10 10-17A10 10 0 0 0 2 12c0 7 10 17 10 17z" fill="${tg?(on?'#d2483a':'#f0c9bd'):'#4a5270'}" stroke="#0a0c12" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="#141a28"/></svg><span>${esc(lab)}</span></button>`;}).join('');
  const icons={impulsive:'hand',careful:'glove',meticulous:'lens'};
  const cares=CARE.map(c=>{const pc=prepCost(c),banned=c.id==='impulsive'&&M().noImpulsive&&!NS.forced,dis=pc>S.prep||banned;
   return `<button class="vcare ${NS.care===c.id?'on':''}" ${dis?'disabled':''} onclick="NS.care='${c.id}';drawNight()">${vic(icons[c.id],30,'#ebe3d0',1.8)}<b>${c.l}</b><span>${banned?'not this week':pc>S.prep?`needs ${pc} prep`:pc?`${pc} prep`:'free'}</span></button>`;}).join('');
@@ -2752,7 +2753,7 @@ choose=function(i){const c=curEv.c[i];if(c.night){openNight(true);return;}
 const showModal0=showModal;
 showModal=function(h,dark){$('#modal').classList.remove('vsh');
  if(S&&!S.pr&&/<h2>Morning<\/h2>/.test(h)){const c=S.cases[S.cases.length-1];const tr=c?['print','bio','vehicle','witness'].map(k=>`<div style="opacity:${Math.max(.18,Math.min(1,(c.traces[k]||0)*1.4)).toFixed(2)}">${vic(k,28,'#f0c9bd',1.8)}${({print:'Prints',bio:'Blood',vehicle:'Car',witness:'Witness'})[k]}</div>`).join(''):'';
-  h=`<div class="vmorn"><div class="tm">${/cabin/.test(h)?'Sunday':/trip/.test(h)?'7:00 a.m.':'3:10 a.m.'}</div><div class="tr">${tr}</div><div class="small" style="color:var(--nmuted);margin-top:6px">Brighter icons: more left behind</div></div>`+h;}
+  h=`<div class="vmorn"><div class="tm">${/cabin/.test(h)?'Sunday':/trip|vacation/.test(h)?'7:00 a.m.':'3:10 a.m.'}</div><div class="tr">${tr}</div><div class="small" style="color:var(--nmuted);margin-top:6px">Brighter icons: more left behind</div></div>`+h;}
  showModal0(h,dark);};
 
 /* ================= stock market (2026-12) =================
@@ -2879,6 +2880,16 @@ function stkInsTile(){const K=stkInit(),sp=spouse(),f=infl(S.year);
 `;document.head.appendChild(st);})();
 // show market news as pop-ups once the screen is drawn
 const render1=render;render=function(){render1();if(S&&S.stk&&S.stk.news&&S.stk.news.length&&!S.pr){const N=S.stk.news.splice(0);N.forEach(n=>popToast(n.t,n.x,{icon:n.ic,col:n.col}));}};
+/* ---------- vacations for business owners (2026-12-10) ----------
+   Owners never get work trips, so once a half-year they can close up for a week and leave town.
+   Costs money and a little reputation; unlocks the out-of-town pin on the night-out map. */
+function vacOk(){return S&&S.biz&&!S.pr&&!S.trip&&!(M().noTrips)&&!(S.parole&&S.parole.until>S.t)&&S.vacT!==S.t;}
+function vacCost(){return Math.round(200*infl(S.year));}
+function takeVacation(){if(!vacOk()||S.cash<vacCost())return;const pc=CUR;stream('vacation',S.t);S.trip=pick(CITIES);CUR=pc;
+ S.cash-=vacCost();S.vacT=S.t;S.biz.rep=clamp(S.biz.rep-4);S.stress=clamp(S.stress-8);
+ log(`You close ${S.biz.name} for a week and drive to ${S.trip}.`);render();
+ popToast(`Vacation in ${S.trip}`,'The out-of-town pin is open on tonight’s map.',{icon:'suitcase',col:'#b7841f'});}
+const showModal2=showModal;showModal=function(h,dark){if(S&&S.vacT===S.t&&/<h2>Morning<\/h2>/.test(h))h=h.replace('trip, you skip dinner with the client. In the morning you’re first at the hotel breakfast, pressed and smiling.','vacation, you slip out of the motel after dark. In the morning you’re at the pool with a paperback, sunburned and smiling.').replace("trip, you skip dinner with the client. In the morning you're first at the hotel breakfast, pressed and smiling.","vacation, you slip out of the motel after dark. In the morning you're at the pool with a paperback, sunburned and smiling.");showModal2(h,dark);};
 
 render();
 netInit();
