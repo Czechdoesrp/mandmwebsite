@@ -849,6 +849,511 @@ function mpick(i){const m=S.modal,e=S.ev[+m.key.split('-')[1]];S.modal=null;spen
 
 function render(){if(typeof netBar==='function')netBar();stats();drawPlan();panel();if(S.partner&&S.tip&&S.phase!=='verdict')document.getElementById('panel').insertAdjacentHTML('afterbegin',`<div class="tip"><b>${PARTNER}:</b> “${esc(S.tip)}”</div>`);tabs();renderModal()}
 
+/* @@VISUAL-START */
+const VX_CSS=`/* plain colours first, so phones without light-dark() still get readable buttons */
+:root{--bg:#f3f6f9;--paper:#ffffff;--grid:#dbe5ee;--ink:#11304a;--soft:#4f6a82;--line:#b9c9d8;--uv:#5b3fd9;--bad:#b8322b;--good:#1d7a46;--tent:#f5c518;--card:#fffdf5;--cardink:#1b1b1b}
+@media (prefers-color-scheme:dark){:root{--bg:#0c2132;--paper:#10293d;--grid:#173651;--ink:#dbe7f1;--soft:#8fa9bf;--line:#24476a;--uv:#a493ff;--bad:#ff7d72;--good:#5fd393}}
+:root[data-theme=light]{--bg:#f3f6f9;--paper:#ffffff;--grid:#dbe5ee;--ink:#11304a;--soft:#4f6a82;--line:#b9c9d8;--uv:#5b3fd9;--bad:#b8322b;--good:#1d7a46}
+:root[data-theme=dark]{--bg:#0c2132;--paper:#10293d;--grid:#173651;--ink:#dbe7f1;--soft:#8fa9bf;--line:#24476a;--uv:#a493ff;--bad:#ff7d72;--good:#5fd393}
+body{background:var(--bg);color:var(--ink)}
+button{background:var(--paper);color:var(--ink);-webkit-text-fill-color:currentColor}
+button:disabled{color:var(--soft)}
+.vi{flex:none;vertical-align:middle}
+.vx-sub{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.vx-h{font:700 24px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.vx-h3{font:700 19px "Barlow Condensed",sans-serif;margin:18px 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vx-h3 small{font:400 13px Barlow,sans-serif;color:var(--soft)}
+.vx-lead{font-size:15px;margin:4px 0 8px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+/* header */
+#where{font-size:15px;color:var(--ink)}#where .vx-sub{margin-top:2px}
+#stats{flex:1 1 420px;flex-direction:column;align-items:stretch;gap:8px}
+.vx-hud{display:flex;align-items:center;gap:10px}
+.vx-clock{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.vx-clock b{font:700 26px/1 "Barlow Condensed",sans-serif}.vx-clock small{font-size:12px;color:var(--soft)}.vx-clock .vi{align-self:center}
+.vx-track{flex:1;position:relative;height:14px;border-radius:7px;background:var(--grid);border:1px solid var(--line)}
+.vx-track.sm{height:10px}
+.vx-track>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--ink);transition:width .4s}.vx-track>i.late{background:var(--bad)}
+.vx-rain{position:absolute;top:-19px;transform:translateX(-50%);color:#3a8fd0}.vx-rain::after{content:"";position:absolute;left:50%;top:18px;height:15px;border-left:2px dashed #3a8fd0}.vx-rain.wet{color:var(--soft)}
+.vx-tick{position:absolute;top:-17px;transform:translateX(-50%);color:var(--soft)}
+.vx-end{font-size:12px;line-height:1.15;color:var(--soft);text-align:right;white-space:nowrap}
+.vx-court{display:flex;gap:6px;align-items:center;font-weight:700}
+.vx-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vx-sp{flex:1}
+.vx-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;text-align:left}
+.vx-b small{font-weight:400;font-size:12px;color:inherit;opacity:.8}
+.vx-b.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.vx-b.warn{border-color:var(--tent);border-width:2.5px}
+.vx-b.sm{min-height:38px;font-size:13px;padding:4px 10px}
+.vx-b.big{width:100%;justify-content:center;min-height:54px;font-size:17px;margin-top:12px}
+.vx-b:disabled{opacity:.5}
+.vx-ib{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--soft)}
+.vx-ib.on{color:var(--ink);border-color:var(--ink)}
+.vx-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:1.5px solid var(--line);font-weight:700;font-size:14px;background:var(--paper);color:var(--ink)}
+.vx-chip.good{border-color:var(--good);color:var(--good)}
+.vx-coins{display:inline-flex;gap:4px}.vx-coins i{width:16px;height:16px;border-radius:50%;border:2px dashed var(--line)}.vx-coins i.on{background:#f5c518;border:2px solid #9c7a00}
+/* toast + marker pop */
+.vx-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:vxin .3s ease-out,vxout .4s ease-in 4.5s forwards;margin:0;color:#1b1400}
+@keyframes vxin{from{transform:translate(-50%,20px);opacity:0}}@keyframes vxout{to{opacity:0;visibility:hidden}}
+#vx-pop{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);width:min(520px,calc(100% - 24px));z-index:41;opacity:0;pointer-events:none;transition:.3s}
+#vx-pop.show{opacity:1;transform:translate(-50%,0)}
+.vx-popc{display:flex;gap:10px;align-items:center;background:#f5c518;color:#1b1400;border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.4)}.vx-popc b{display:block}.vx-popc span{font-size:14px}
+/* plan */
+#vx-rooms{display:flex;gap:4px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+#vx-rooms button{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 12px;border-radius:20px;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);white-space:nowrap}
+#vx-rooms button[aria-selected=true]{background:#f5c518;color:#1b1400;border-color:#f5c518}
+#vx-rooms em{font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;background:var(--grid);color:var(--ink);padding:0 5px}
+#vx-rooms em.q{background:#1b1400;color:#f5c518}
+#vx-rooms button[aria-selected=true] em{background:#1b1400;color:#f5c518}
+.plan #vx-rooms svg{display:inline-block;width:16px;height:16px}
+.lbl.big{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.vx-oi{fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.obj.got .shape{stroke:#c79c00}
+/* panel */
+.vx-nchips{display:flex;flex-wrap:wrap;gap:6px}
+.vx-nchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:2px solid #f5c518;background:var(--paper);color:var(--ink);font-size:14px;font-weight:600}
+.vx-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 4px;font-size:13px;color:var(--soft)}.vx-legend span{display:inline-flex;align-items:center;gap:5px}
+.vx-qm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2.5px solid #f5c518;font:700 12px Barlow,sans-serif;font-style:normal;color:var(--ink)}
+.vx-hotdot{display:inline-block;width:18px;height:14px;border-radius:4px;border:2.5px solid #f5c518;box-shadow:0 0 8px rgba(245,197,24,.7)}
+.vx-more{margin-top:8px;font-size:14px}.vx-more summary{cursor:pointer;color:var(--soft);min-height:32px}.vx-more p{margin:6px 0 0}
+.vx-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vx-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:86px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-align:center}
+.vx-tile b{font:700 24px/1 "Barlow Condensed",sans-serif}.vx-tile span{font-size:12px;line-height:1.15;color:var(--soft)}
+.vx-tile.hot{border:2.5px solid #f5c518;box-shadow:0 0 10px rgba(245,197,24,.45)}
+.vx-tile.wide{flex-direction:row;justify-content:center;gap:10px;width:100%;min-height:56px;font-weight:700}.vx-tile.wide span{font-size:16px;color:var(--ink)}
+.vx-ohead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.vx-pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:10px 0}
+.vx-tool{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:70px;padding:6px 2px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);text-align:center}
+.vx-tool b{font-size:13px}.vx-tool small{font-size:11px;color:inherit;opacity:.75}
+.vx-tool.hot{background:#f5c518;color:#1b1400;border-color:#f5c518;box-shadow:0 0 12px rgba(245,197,24,.6)}
+.vx-tool.used{border-style:dashed;border-color:var(--line);color:var(--soft)}
+.vx-tool:disabled{opacity:1}.vx-tool:disabled:not(.used){opacity:.45}
+.vx-log{display:flex;flex-direction:column;gap:6px}
+.vx-le{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.35}
+.vx-dot{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--grid);color:var(--soft)}
+.vx-le.clue .vx-dot{background:#f5c518;color:#1b1400}.vx-le.uv .vx-dot{background:var(--uv);color:#fff}.vx-le.ev .vx-dot{background:var(--good);color:#fff}.vx-le.bad .vx-dot{background:var(--bad);color:#fff}
+.vx-nbt .vx-dot{width:10px;height:10px;border-radius:3px;margin-top:6px}
+.vx-tip{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.vx-tip>div{flex:1;background:var(--paper);border:2px solid #f5c518;border-radius:4px 14px 14px 14px;padding:6px 10px;font-size:14px}.vx-tip b{display:block;font-size:12px;color:var(--soft)}
+.vx-av{flex:none;width:36px;height:36px;border-radius:50%;background:#8a5a3b;color:#fff;display:grid;place-items:center;font:700 14px "Barlow Condensed",sans-serif}
+.vx-spat{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px}.vx-spat>div{flex:1 1 140px}.vx-spatimg{flex:0 0 120px!important}
+.vx-spatopt{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex-basis:100%!important}.vx-spatopt .vx-b{flex-direction:column;align-items:center;text-align:center}
+/* notebook */
+.vx-nb{display:flex;flex-direction:column;gap:8px}
+.vx-nbo{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--paper);color:var(--ink);font-weight:400}
+.vx-tentb{flex:none;width:30px;display:grid;place-items:center;color:var(--soft)}
+.vx-nbt{display:flex;flex-direction:column;gap:4px}.vx-nbt>b{font-size:15px}.vx-nbt .vx-le{font-size:14px}
+/* lab */
+.vx-labtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.vx-labtop .vx-coins i{width:20px;height:20px}
+.vx-bags{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.vx-bag{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:128px;padding:16px 4px 8px;border-radius:8px;border:0;background:#f6f2e9;color:#1b1b1b;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);font-weight:400}
+.vx-bag b{font-size:13px;line-height:1.15;color:#1b1b1b}.vx-ty{font-size:11px;color:#555}
+.vx-seal{position:absolute;left:0;right:0;top:0;height:10px;border-radius:8px 8px 0 0;background:#c0392b}
+.vx-st{margin-top:auto;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:#e3dccb;color:#1b1b1b}
+.vx-bag.can{outline:2.5px solid #11304a}.vx-bag.can .vx-st{background:#11304a;color:#fff}
+.vx-bag.ready{outline:3px solid #f5c518;box-shadow:0 0 12px rgba(245,197,24,.6)}.vx-bag.ready .vx-st{background:#f5c518;color:#1b1400}
+.vx-bag.sent{opacity:.8}.vx-bag.sent .vx-st{background:#4f6a82;color:#fff}
+.vx-bag.op .vx-st{background:#1d7a46;color:#fff}.vx-bag.bad .vx-st{background:#b8322b;color:#fff}.vx-bag.poor{opacity:.6}
+.vx-warn{position:absolute;right:5px;top:14px;width:18px;height:18px;border-radius:50%;background:#b8322b;color:#fff;font:700 12px/18px Barlow,sans-serif;text-align:center}.vx-warn.in{position:static;display:inline-block}
+.vx-due{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0;padding:10px;border-radius:10px;background:var(--grid);font-size:14px}.vx-due>b{display:flex;gap:5px;align-items:center;flex-basis:100%}
+.vx-due span{display:inline-flex;gap:4px;align-items:center}.vx-due em{font-style:normal;color:var(--soft)}
+.vx-envs{display:flex;flex-direction:column;gap:6px;margin:10px 0}.vx-env{min-height:56px;color:#3a2e12}.vx-env b{color:#3a2e12}
+.vx-res{display:flex;flex-direction:column;gap:8px}
+.vx-rc{display:flex;gap:10px;align-items:flex-start;background:var(--card);color:var(--cardink);border-radius:8px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:14px}.vx-rc .vi{color:#11304a}
+.vx-rc>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.vx-rc span{color:#333}.vx-rc.bad{border-left:4px solid #b8322b}
+.vx-rc .vx-b{background:#fff;color:#11304a;border-color:#b9c9d8}
+.pinned{font-style:normal;font-size:13px;font-weight:700;color:#7a5c00;display:inline-flex;gap:4px;align-items:center}
+/* canvass */
+.vx-map{width:100%;max-width:520px;display:block;border-radius:12px;border:1px solid var(--line)}
+.vx-mapt{font:700 14px "Barlow Condensed",sans-serif;fill:var(--ink)}.vx-maps{font:400 10px Barlow,sans-serif;fill:var(--soft)}
+.vx-mk circle{fill:var(--paper);stroke:var(--line);stroke-width:2.5}.vx-mk path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vx-mk text{font:700 12px Barlow,sans-serif;fill:var(--ink)}
+.vx-mk.todo{cursor:pointer}.vx-mk.todo>circle{stroke:#f5c518;stroke-width:3.5;animation:pulse 1.8s ease-in-out infinite}
+.vx-mk.done>circle{stroke:var(--good)}.vx-mk.gone>circle,.vx-mk.off>circle{stroke-dasharray:4 3}
+.vx-mk circle.ok{fill:var(--good);stroke:none}.vx-mk circle.x{fill:var(--bad);stroke:none}.vx-mk g g path{stroke:#fff;stroke-width:2}
+.vx-camclock{display:flex;align-items:center;gap:8px;margin:10px 0;max-width:520px}
+.vx-leads{display:flex;flex-direction:column;gap:8px}
+.vx-leadr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;flex-wrap:wrap}.vx-leadr>div{flex:1 1 180px}
+.vx-num{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 15px "Barlow Condensed",sans-serif}
+.vx-say{display:block;margin-top:4px;background:var(--grid);border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px}.vx-say.cam{border-radius:6px;font-family:ui-monospace,monospace;font-size:13px}
+/* interview */
+.vx-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px}
+.vx-mug{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;background:#fbfaf6;color:#1b1b1b;border:2.5px solid #fbfaf6;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.vx-mug b{font-size:13px;color:#1b1b1b}.vx-mug.on{border-color:#f5c518;background:#fff6cc}
+.vx-mug em{position:absolute;right:4px;top:4px;background:#6b4a2b;color:#fff;border-radius:6px;padding:1px 3px}
+.vx-mini{display:block;width:100%;height:5px;border-radius:3px;background:#cfd8e0;overflow:hidden}.vx-mini i{display:block;height:100%;background:#11304a}.vx-mini i.hot{background:#b8322b}
+.vx-room{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.vx-who{display:flex;gap:12px;align-items:center}.vx-who>div{flex:1}.vx-who h3{margin:0}
+.vx-moodrow{display:flex;gap:8px;align-items:center;margin:4px 0}.vx-moodrow .vx-sub{display:inline}
+.vx-pers{font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--grid);color:var(--ink)}.vx-pers.on{background:#5b3fd9;color:#fff}
+.vx-stress{height:10px;border-radius:5px;background:var(--grid);overflow:hidden}.vx-stress i{display:block;height:100%;background:#3a8fd0;transition:width .4s}.vx-stress i.mid{background:#f5c518}.vx-stress i.hot{background:var(--bad)}
+.vx-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.vx-fact{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border-radius:8px;background:var(--grid);padding:6px 4px;color:var(--ink)}.vx-fact small{font-size:12px;line-height:1.15}
+.vx-fact.dim{opacity:.55}.vx-fact .sw{position:absolute;right:6px;top:6px;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
+.vx-chat{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.vx-me{align-self:flex-end;max-width:82%;background:var(--ink);color:var(--paper);border-radius:14px 14px 4px 14px;padding:6px 11px;font-size:14px;font-weight:600}
+.vx-them{align-self:flex-start;max-width:88%;background:var(--grid);color:var(--ink);border-radius:14px 14px 14px 4px;padding:6px 11px;font-size:14px}.vx-them.tell{border:2px solid var(--bad)}
+.vx-sys{align-self:center;display:flex;gap:6px;align-items:flex-start;font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:5px 9px;max-width:94%}.vx-sys.bad{border-color:var(--bad)}
+.vx-lbl{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--soft);margin:12px 0 6px}.vx-lbl small{font-weight:400;letter-spacing:0}
+.vx-qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px}
+.vx-q{display:inline-flex;justify-content:center;align-items:center;gap:4px;min-height:46px;border-radius:23px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;padding:4px}
+.vx-q:disabled{border-style:dashed;border-color:var(--line)}
+.vx-aps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px}
+.vx-ap{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 2px;text-align:center}.vx-ap b{font-size:13px}.vx-ap small{font-size:11px;color:var(--soft)}
+.vx-hotrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vx-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--soft)}.vx-key span{display:inline-flex;gap:4px;align-items:center}.vx-key b{color:var(--ink)}.vx-key span.on{color:#5b3fd9;font-weight:700}
+/* board */
+.vx-cork{padding:10px}
+.vx-pols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:560px}
+.vx-pol{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:4px;background:#fbfaf6;color:#1b1b1b;border:0;box-shadow:0 2px 6px rgba(0,0,0,.3);transform:rotate(-1.5deg);text-align:center}
+.vx-pol:nth-child(even){transform:rotate(1.5deg)}.vx-pol b{font-size:13px;color:#1b1b1b}.vx-pol small{font-size:11px;color:#666;line-height:1.1}
+.vx-pol.target{outline:3px dashed #c0392b;outline-offset:2px}.vx-pol.open{outline:3px solid #f5c518}
+.vx-pol em{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#c0392b;color:#fff;font:700 11px Barlow,sans-serif;font-style:normal;padding:2px 6px;border-radius:8px;white-space:nowrap}
+.vx-pins{display:flex;gap:3px;min-height:10px;flex-wrap:wrap;justify-content:center}.vx-pins i{width:10px;height:10px;border-radius:50%;background:#c0392b;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.vx-hint{text-align:center;font-weight:700;font-size:14px;color:#3a2e12;margin:14px 0 8px}
+.vx-cards{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.vx-card{flex:none;width:200px;scroll-snap-align:start;text-align:left;color:#1b1b1b;border-top:0;border-right:0;border-bottom:0}.vx-card .vi{color:#11304a}.vx-card b{color:#1b1b1b}
+.vx-card em{font-style:normal;font-weight:700;font-size:13px;color:#11304a;display:inline-flex;gap:4px;align-items:center;margin-top:auto}
+button.vx-card{min-height:44px;font-weight:400;cursor:pointer}
+.vx-opened{background:rgba(255,255,255,.55);border-radius:8px;padding:8px;margin-bottom:8px;color:#1b1b1b}.vx-opened>b{display:flex;gap:4px;align-items:center}
+.vx-strikes{display:flex;align-items:center;gap:2px;color:#b8322b;font-size:13px;font-weight:700;margin:4px 0 0}.vx-strikes span{margin-left:6px}
+.vx-clue{font-weight:600}
+.vx-ded{background:var(--ink);color:var(--paper);position:relative}.vx-ded::after{content:"CONNECTED";position:absolute;right:8px;top:6px;font:700 10px Barlow,sans-serif;letter-spacing:1px;border:2px solid #f5c518;color:#f5c518;padding:1px 4px;transform:rotate(4deg)}
+.vx-tl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;max-width:640px}
+.vx-tl li{display:flex;gap:6px;align-items:center;border:1.5px solid var(--ink);border-radius:10px;padding:4px 4px 4px 6px;font-size:14px}.vx-tl li .t{flex:1}.vx-tl li.empty{border-style:dashed;border-color:var(--line);color:var(--soft);padding:10px}
+.vx-tl .vx-ib{min-width:40px;min-height:40px}
+.vx-tl.real li{border-color:var(--line)}
+.vx-pool{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-width:640px}
+.vx-ev{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 10px;border-radius:10px;border:1.5px dashed var(--soft);background:var(--paper);color:var(--ink);font-size:14px;font-weight:400;text-align:left}
+.vx-stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px}
+.vx-st2,.vx-accb{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:76px;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-align:center}
+.vx-st2 b,.vx-accb b{font-size:13px}.vx-accb small{font-size:11px;color:var(--soft)}
+.vx-st2.on{background:#f5c518;color:#1b1400;border-color:#f5c518}.vx-accb.on{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.vx-acc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px}
+/* trial + verdict */
+.vx-jury{position:relative;height:22px;border-radius:11px;background:var(--grid);overflow:hidden;max-width:640px;margin:4px 0}
+.vx-jury i{position:absolute;left:0;top:0;bottom:0;background:var(--bad);transition:width .5s}.vx-jury i.win{background:var(--good)}
+.vx-jury s{position:absolute;top:0;bottom:0;border-left:3px dashed var(--ink)}
+.vx-jury span{position:absolute;left:8px;top:2px;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--paper)}
+.vx-rounds{display:flex;gap:4px;margin:8px 0}.vx-rounds i{flex:1;max-width:40px;height:6px;border-radius:3px;background:var(--grid)}.vx-rounds i.done{background:var(--ink)}.vx-rounds i.now{background:#f5c518}
+.vx-def{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.vx-defa{flex:none;width:44px;height:44px;border-radius:50%;background:#7a1f1a;color:#fff;display:grid;place-items:center;font:700 13px "Barlow Condensed",sans-serif}
+.vx-bub{flex:1;font-size:17px;line-height:1.4;background:var(--paper);border:2px solid var(--bad);border-radius:4px 14px 14px 14px;padding:8px 12px}
+.vx-replies{display:flex;flex-direction:column;gap:8px}
+.vx-reply{display:flex;gap:10px;align-items:center;min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:15px;text-align:left}
+.vx-reply.lock{border-style:dashed;border-color:var(--line)}.vx-reply small{display:block;font-size:12px;font-weight:400}
+.vx-tlog{display:flex;flex-direction:column;gap:4px;margin-top:12px}.vx-tlog div{display:flex;gap:8px;font-size:14px;align-items:baseline}.vx-tlog b{min-width:34px;text-align:right}.vx-tlog .up b{color:var(--good)}.vx-tlog .down b{color:var(--bad)}
+.vx-verd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 8px}
+.vx-stamp{font:700 clamp(26px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:2px;border:5px solid;border-radius:8px;padding:6px 14px;transform:rotate(-5deg);animation:vxstamp .5s cubic-bezier(.2,1.6,.4,1)}
+.vx-stamp.good{color:var(--good)}.vx-stamp.bad{color:var(--bad)}@keyframes vxstamp{from{transform:scale(2) rotate(-5deg);opacity:0}}
+.vx-score{display:flex;flex-direction:column}
+.vx-sbars{display:flex;flex-direction:column;gap:6px;max-width:640px}
+.vx-sbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}.vx-sbar>span{display:flex;gap:6px;align-items:center}
+.vx-sbar>div{height:12px;border-radius:6px;background:var(--grid);overflow:hidden}.vx-sbar>div i{display:block;height:100%;background:var(--ink)}.vx-sbar>b{text-align:right}.vx-sbar.neg{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){.vx-toast,.vx-stamp{animation:none}#vx-pop{transition:none}}
+/* desktop tab bar with icons */
+#tabs button{display:inline-flex;align-items:center;gap:6px;position:relative}
+#tabs button em{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;display:inline-grid;place-items:center;padding:0 4px}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+/* phones */
+@media(max-width:760px){
+ .wrap{padding:0 10px 92px}
+ .bar{position:sticky;top:0;z-index:25;background:var(--bg);margin:0 -10px 8px;padding:8px 10px;border-bottom:1px solid var(--line);gap:6px}
+ .bar h1{display:none}.bar>div:first-child{flex:1 1 100%}#where{font-size:14px;margin:0}#where .vx-sub{font-size:12px}
+ #stats{flex-basis:100%}
+ .vx-clock b{font-size:22px}
+ .vx-b{min-height:42px;padding:5px 10px;font-size:13px}
+ .main{gap:10px}.card{padding:12px}.plan{padding:6px}
+ body.vx-away .main{display:none}
+ #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;gap:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--paper);border-top:1px solid var(--line);padding:4px 2px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(0,0,0,.12)}
+ #tabs button{flex-direction:column;gap:1px;justify-content:center;min-height:56px;border:0;border-radius:10px;padding:2px;font-size:11px;background:transparent;color:var(--soft)}
+ #tabs button[aria-selected=true]{background:var(--grid);color:var(--ink)}
+ #tabs button em{position:absolute;top:2px;left:calc(50% + 6px)}
+ .file{border-radius:12px;margin-top:0}
+ body:not(.vx-away) .file{margin-top:10px}
+ .vx-toast,#vx-pop{bottom:84px}
+ .note{margin-bottom:0}
+ .vx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vx-pol .face svg{width:100%;height:auto}
+ .vx-accb svg{width:40px;height:auto}
+ .mbox{max-height:86vh;padding:14px}
+}
+`;
+/* ---------- visual layer (2026-12-10): less reading, more looking ----------
+   Screens only. Rules, odds, timing, scoring and seeds are untouched: every action still goes
+   through the original data-a handlers. New screen-only taps use data-x (rooms, chips, tiles). */
+const VXI={examine:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.5 16.5L21 21',photo:'M4 8h4l2-3h4l2 3h4v11H4zM12 10.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+ prints:'M7 20c0-8 2-13 5-13s5 5 5 13M9.5 20c0-6 1-9 2.5-9s2.5 3 2.5 9M12 15v5M4 14c0-6 3-10 8-10s8 4 8 10',uv:'M3 10l7-3v10l-7-3zM10 8h3l7-4v16l-7-4h-3',
+ collect:'M6 8h12l-1 13H7zM9 8V5h6v3M9 13h6',bodyexam:'M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0zM12 10v7',spatter:'M8 4c-2 3-3 5-3 6.5a3 3 0 0 0 6 0C11 9 10 7 8 4zM16 11c-1.5 2-2 3.5-2 4.5a2 2 0 0 0 4 0c0-1-.5-2.5-2-4.5z',
+ suit:'M8 3h8l2 4v14H6V7zM9 3a3 3 0 0 0 6 0M6 12h12',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',rain:'M6 14a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.5A3.5 3.5 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
+ person:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',son:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',soff:'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',
+ scene:'M3 3h18v18H3zM3 12h8V3M15 21v-6h6',lab:'M9 3v6L4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2L15 9V3M8 3h8M7 14h10',canv:'M3 21V9l5-4 5 4v12M13 21V12h8v9M6 13h4',
+ board:'M3 4h18v14H3zM8 18l-2 3M16 18l2 3M7 9l5 3 5-4',trial:'M14 4l6 6M11 7l6 6M8.5 9.5l6-6M10 12l-7 7M3 21h10',
+ door:'M6 3h12v18H6zM14 12h1',win:'M4 4h16v16H4zM12 4v16M4 12h16',glass:'M7 3h10l-1 8a4 4 0 0 1-8 0zM12 15v5M8 21h8',burst:'M12 2l2 6 6-2-4 5 5 4-6 1 1 6-4-4-4 4 1-6-6-1 5-4-4-5 6 2z',
+ phone:'M7 2h10v20H7zM11 18h2',lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',docs:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+ sink:'M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM12 12V5h4',mirror:'M12 3a6 8 0 1 0 0 16 6 8 0 0 0 0-16zM12 19v2M8 21h8',steps:'M7 4c-1 2-1 4 0 5 1-1 1-3 0-5zM15 12c-1 2-1 4 0 5 1-1 1-3 0-5zM8 12l-1 2M16 20l-1 1',
+ mail:'M3 6h18v12H3zM3 6l9 7 9-7',tox:'M9 3v6L4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2L15 9V3M8 3h8',bullet:'M10 3h4v4l2 3v11H8V10l2-3z',pill:'M8 15l7-7a3.5 3.5 0 0 1 5 5l-7 7a3.5 3.5 0 0 1-5-5zM11.5 11.5l5 5',
+ dna:'M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12M8 7h8M8 17h8',thread:'M4 18c4-10 6 4 9-4s5 2 7-6',shoe:'M3 17h18v3H3zM3 17l2-9h5l2 5 7 2v2',list:'M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1',
+ drop:'M12 3c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z',coat:'M8 3l4 3 4-3 4 4-2 3v11H6V10L4 7z',car:'M3 13l2-5h14l2 5v5H3zM7 18v2M17 18v2M3 13h18',gun:'M3 8h15v4H9l-1 6H5l1-6H3z',
+ ask:'M4 5h16v11H9l-5 4z',silent:'M4 12h16M8 8h.1M16 8h.1',star:'M12 3l2.6 5.6 6 .7-4.5 4 1.3 6L12 16.4 6.6 19.3l1.3-6-4.5-4 6-.7z',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z',
+ press:'M5 12h14M13 6l6 6-6 6',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',check:'M4 12l5 5L20 6',warrant:'M6 3h9l4 4v14H6zM9 14l2 2 4-4',scales:'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8',
+ cam:'M3 7h13v10H3zM16 10l5-3v10l-5-3',house:'M3 11l9-7 9 7v10H3zM10 21v-6h4v6',x:'M6 6l12 12M18 6L6 18',pin:'M12 2a5 5 0 0 1 5 5c0 4-5 9-5 9s-5-5-5-9a5 5 0 0 1 5-5zM12 16v6',
+ link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',up:'M12 19V5M6 11l6-6 6 6',dn:'M12 5v14M6 13l6 6 6-6',plus:'M12 5v14M5 12h14',
+ fall:'M4 20h16M6 20l10-14 2 2',note:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',next:'M5 5l8 7-8 7zM15 5v14',hour:'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
+ cmp:'M4 4h7v16H4zM13 4h7v16h-7',hand:'M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-3 7-7 7-3 0-5-2-6-4l-2-4a1.5 1.5 0 0 1 2.5-1.5L8 13',
+ lawyer:'M4 8h16v12H4zM9 8V5h6v3M4 13h16',close:'M6 6l12 12M18 6L6 18',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.1'};
+const vi=(n,s=22,extra='')=>`<svg class="vi" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}><path d="${VXI[n]||VXI.info}"/></svg>`;
+const VX_ROLE={contact:'glass',cleanup:'sink',struggle:'burst',phone:'phone',weaponHide:'box',stage:'win',otherExit:'door',entry:'door',timer:'lock',docs:'docs',personal:'mirror',outside:'steps'};
+const VX_TYPE={tox:'tox',ballistics:'bullet',rx:'pill',print:'prints',dna:'dna',trace:'thread',cast:'shoe',digital:'phone',records:'list',blood:'drop'};
+const VX_TOOLS={examine:['Look',5],photo:['Photo',5],prints:['Prints',10],uv:['UV',10],collect:['Bag',10],bodyexam:['Body',20],spatter:['Spatter',30]};
+const VX={tents:0,rid:null,pop:null};
+const vxPhone=()=>typeof innerWidth!=='undefined'&&innerWidth<=760;
+const vxCoins=(n,max)=>`<span class="vx-coins" role="img" aria-label="${n} of ${max} lab points left">${Array.from({length:max},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+const vxMaxB=()=>Math.floor((BUDGET+(S.rank>=2?2:0))/(S.muts.includes('budget')?2:1));
+const vxHair=['#3b2a1e','#7a4b22','#1d1d1f','#a8742f','#5a5a5a'];
+function vxFace(i,size){const st=S.stress[i]||0,lw=S.lawyer[i],hair=vxHair[(S.c.seed+i)%vxHair.length],skin=['#e7c9a9','#c99a74','#8d5a3b','#f1d5bd'][(S.c.seed+i*3)%4];
+ const mouth=lw?'M36 54h20':st>=70?'M36 57q10-7 20 0':st>=40?'M37 55h18':'M36 52q10 7 20 0',brow=st>=70?'M31 34l10 3M61 34l-10 3':st>=40?'M32 35h9M51 35h9':'M32 34q4-2 9 0M51 34q5-2 9 0';
+ return `<svg width="${size}" height="${Math.round(size*100/92)}" viewBox="0 0 92 100" aria-hidden="true"><rect width="92" height="100" rx="8" fill="#3b4a58"/><path d="M14 100c2-22 16-30 32-30s30 8 32 30" fill="${colorOf(S.c.sus[i].coat,COATC)}"/><circle cx="46" cy="42" r="24" fill="${skin}"/><path d="M22 38c1-17 13-24 24-24s23 7 24 24c-6-7-14-10-24-10s-18 3-24 10z" fill="${hair}"/><circle cx="37" cy="43" r="2.6" fill="#1b1b1b"/><circle cx="55" cy="43" r="2.6" fill="#1b1b1b"/><path d="${mouth}" fill="none" stroke="#7a3b2e" stroke-width="2.4" stroke-linecap="round"/><path d="${brow}" fill="none" stroke="#2b1d14" stroke-width="2.4" stroke-linecap="round"/>${st>=40?'<path d="M70 31c-3 5-3 8 0 9 3-1 3-4 0-9z" fill="#7fd3ff"/>':''}${st>=70?'<path d="M21 40c-2.5 4-2.5 6.5 0 7.5 2.5-1 2.5-3.5 0-7.5z" fill="#7fd3ff"/>':''}${lw?'<rect x="58" y="74" width="28" height="20" rx="3" fill="#6b4a2b" stroke="#2b1d14" stroke-width="2"/><path d="M67 74v-4h10v4" fill="none" stroke="#2b1d14" stroke-width="2"/>':''}</svg>`}
+
+/* ----- header: clock bar, suit, leave, lab budget (options 2 + 9) ----- */
+stats=function(){const C=S.c,ph=S.phase;
+ document.getElementById('where').innerHTML=`<b>${esc(C.sc.label)}</b> · ${esc(C.victim)}<span class="vx-sub">Case #${C.seed} · ${S.week?`<b>Weekly: ${esc(S.week.title||'')}</b>${S.muts.length?' · '+esc(mutNames(S.muts)):''}`:`${RANKS[S.rank][0]} · Rep ${CAR.rep} · Streak ${CAR.streak}`}${C.nem?` · <b style="color:var(--bad)">${esc(C.nem.nick)} is back</b>`:''}</span>`;
+ let bar='',btn='';
+ if(ph==='scene'){const a=START,b=S.end,p=x=>Math.max(0,Math.min(100,(x-a)/(b-a)*100)),rainIn=C.rain>a&&C.rain<b;
+  bar=`<div class="vx-track" role="img" aria-label="Scene time used: ${Math.round(p(S.t))}%. Scene released at ${clk(b)}.${rainIn?' Rain around '+clk(C.rain)+'.':''}"><i style="width:${p(S.t)}%" class="${S.t>=b-30?'late':''}"></i>${rainIn?`<span class="vx-rain ${S.t>=C.rain?'wet':''}" style="left:${p(C.rain)}%">${vi('rain',18)}</span>`:''}</div><span class="vx-end">${S.t>=C.rain?'Raining':'Rain ~'+clk(C.rain)}<br>off scene ${clk(b)}</span>`;
+  btn=S.suit?`<span class="vx-chip good">${vi('suit',18)}Suited</span>`:`<button class="vx-b warn" data-a="suit">${vi('suit',18)}Suit up <small>10m</small></button>`;
+  btn+=`<button class="vx-b primary" data-a="leave">Leave scene</button>`}
+ else if(ph==='investigate'){const a=S.end,b=S.dl,p=x=>Math.max(0,Math.min(100,(x-a)/(b-a)*100)),nd=nextDue();
+  const ticks=S.ev.filter(e=>e.due&&e.due>S.t).map(e=>`<span class="vx-tick" style="left:${p(e.due)}%">${vi('mail',14)}</span>`).join('');
+  bar=`<div class="vx-track" role="img" aria-label="Time to charge: ${Math.round(100-p(S.t))}% left. Charge by ${when(b)}."><i style="width:${p(S.t)}%" class="${S.t>=b-360?'late':''}"></i>${ticks}</div><span class="vx-end">charge by<br>${when(b).replace('Day ','D')}</span>`;
+  btn=`<span class="vx-chip" role="img" aria-label="${S.budget} lab points left"><span class="vx-coins"><i class="on"></i></span>${S.budget} pts</span><button class="vx-b" data-a="waitnext" ${nd?'':'disabled'}>${vi('next',18)}${nd?'Next result <small>+'+Math.ceil((nd-S.t)/60)+'h</small>':'No results due'}</button><button class="vx-b" data-a="wait2">${vi('hour',18)}Wait 2h</button>`}
+ else bar=`<div class="vx-court">${vi('scales',18)} In court</div>`;
+ const pbtn=S.week?`<button class="vx-ib" data-a="partner" disabled aria-label="No partner on a weekly case" title="No partner on a weekly case">${vi('person',20)}</button>`:`<button class="vx-ib ${S.partner?'on':''}" data-a="partner" aria-pressed="${S.partner}" aria-label="Partner hints ${S.partner?'on':'off'}">${vi('person',20)}</button>`;
+ document.getElementById('stats').innerHTML=`<div class="vx-hud"><div class="vx-clock">${vi('clock',20)}<b>${clk(S.t)}</b><small>Day ${Math.floor(S.t/1440)+1}</small></div>${bar}</div><div class="vx-acts">${btn}<span class="vx-sp"></span>${pbtn}<button class="vx-ib ${S.sound?'on':''}" data-a="sound" aria-pressed="${S.sound}" aria-label="Sound ${S.sound?'on':'off'}">${vi(S.sound?'son':'soff',20)}</button></div>`;
+ document.getElementById('msg').innerHTML=S.msg?`<div class="msg vx-toast" role="status">${esc(S.msg)}</div>`:''}
+
+/* ----- the floor plan, room by room (option 1) ----- */
+function vxRooms(){const r=[];S.c.sc.objs.forEach(o=>{if(!r.includes(o.room))r.push(o.room)});const out=r.filter(x=>x!=='Outside');if(r.includes('Outside'))out.push('Outside');return out}
+function vxRoomOf(id){const o=O(id);return o?o.room:'all'}
+drawPlan=function(){const sc=S.c.sc,svg=document.getElementById('plan'),phone=vxPhone(),card=svg.parentNode;
+ if(S.vxRoom===undefined)S.vxRoom=phone?(sc.objs.find(o=>o.role==='body')||sc.objs[0]).room:'all';
+ const room=S.vxRoom,rooms=vxRooms();
+ let rb=document.getElementById('vx-rooms');if(!rb){card.insertAdjacentHTML('afterbegin','<div id="vx-rooms" role="tablist" aria-label="Rooms"></div>');rb=document.getElementById('vx-rooms')}
+ const todo=rm=>sc.objs.filter(o=>o.room===rm&&S.phase==='scene'&&cued(o)&&!S.used[o.id+'examine']).length;
+ const tentsIn=rm=>sc.objs.filter(o=>o.room===rm&&S.tents.includes(o.id)).length;
+ rb.innerHTML=[['all','Whole plan']].concat(rooms.map(r=>[r,r])).map(([k,l])=>{const n=k==='all'?0:todo(k),t=k==='all'?S.tents.length:tentsIn(k);
+  return `<button role="tab" data-x="room" data-v="${esc(k)}" aria-selected="${room===k}">${k==='all'?vi('scene',16):''}<span>${esc(l)}</span>${n?`<em class="q">${n}?</em>`:t?`<em>${t}</em>`:''}</button>`}).join('');
+ let vb=[0,0,1000,640];
+ if(room!=='all'){const os=sc.objs.filter(o=>o.room===room);if(os.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;os.forEach(o=>{const[x,y,w,h]=o.r;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+w);y1=Math.max(y1,y+h)});
+  x0-=50;y0-=50;x1+=50;y1+=60;x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(1000,x1);y1=Math.min(640,y1);let w=Math.max(300,x1-x0),h=Math.max(240,y1-y0);const asp=phone?1.08:1000/640,cx=x0+(x1-x0)/2,cy=y0+(y1-y0)/2;
+  if(w/h<asp)w=Math.min(1000,h*asp);else h=Math.min(640,w/asp);
+  x0=Math.max(0,Math.min(1000-w,cx-w/2));y0=Math.max(0,Math.min(640-h,cy-h/2));vb=[x0,y0,w,h]}}
+ svg.setAttribute('viewBox',vb.map(v=>Math.round(v)).join(' '));
+ const px=svg.getBoundingClientRect().width||Math.min((typeof innerWidth!=='undefined'?innerWidth:1000)-40,1000),u=vb[2]/px;
+ const big=!(room==='all'&&phone),fs=big?Math.max(13,12.5*u):13,k=big?Math.max(1,u):1;
+ const g=[];
+ g.push('<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs><rect width="1000" height="640" fill="url(#gp)"/>');
+ g.push(`<rect x="908" y="40" width="84" height="560" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 6"/>`);
+ g.push(`<path class="wall" d="${sc.walls}"/>`+sc.rooms.map(([t,x,y])=>`<text class="room" x="${x}" y="${y}" style="font-size:${18*Math.max(1,k*.8)}px">${t}</text>`).join('')+`<text class="room" x="950" y="580" text-anchor="middle">OUTSIDE</text>`);
+ for(const o of sc.objs){const[x,y,w,h]=o.r,lab=y+h+fs+3>636?y-6:y+h+fs+2,sel=S.sel===o.id,ico=VX_ROLE[o.role],isz=Math.min(26*k,w*.7,h*.7);
+  const shape=o.role==='body'?`<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" style="fill:transparent;stroke:transparent"/><path transform="translate(${x},${y})" d="${SIL}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`:`<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
+  const icon=ico&&big&&isz>=12?`<g transform="translate(${x+w/2-isz/2},${y+h/2-isz/2}) scale(${isz/24})" class="vx-oi"><path d="${VXI[ico]}"/></g>`:'';
+  g.push(`<g class="obj${sel?' sel':''}${S.tents.includes(o.id)?' got':''}" data-id="${o.id}" tabindex="0" role="button" aria-label="${esc(o.name)}${S.tents.includes(o.id)?', evidence marker '+(S.tents.indexOf(o.id)+1):''}"><rect class="hit" x="${x-10*k}" y="${y-10*k}" width="${w+20*k}" height="${h+20*k}"/>${shape}${icon}<text class="lbl${big?' big':''}" x="${x+w/2}" y="${lab}" text-anchor="middle" style="font-size:${fs}px">${esc(o.name)}</text></g>`)}
+ sc.objs.forEach(o=>{if(S.phase==='scene'&&cued(o)&&!S.used[o.id+'examine']){const[x,y]=o.r;g.push(`<g class="cue" transform="translate(${Math.max(x,22*k)},${Math.max(y,24*k)}) scale(${k})"><circle r="12"/><text y="5">?</text></g>`)}});
+ S.tents.forEach((id,i)=>{const[x,y,w]=O(id).r;g.push(`<g class="tent" transform="translate(${Math.min(x+w,975)},${Math.max(y,28*k)}) scale(${k})"><polygon points="0,-24 14,0 -14,0"/><text y="-4">${i+1}</text></g>`)});
+ svg.innerHTML=g.join('');svg.setAttribute('aria-label',room==='all'?'Floor plan of the crime scene':'Floor plan, '+room)};
+
+/* ----- the side panel: note chips, tool pad, status tiles (options 2 + 3) ----- */
+function vxChips(){const C=S.c,sc=C.sc,st=C.staging,w=C.weapon.kind,by=r=>sc.objs.find(o=>o.role===r),out=[];
+ const add=(t,r,ic)=>{const o=by(r);if(o)out.push({t,id:o.id,ic})};
+ add(st==='suicide'?'Looks like suicide':st==='accident'?'Looks like a fall':({blunt:'Head wound',knife:'Stab wound',lig:'Neck marks',poison:'No wounds',gun:'Gunshot'})[w],'body','person');
+ if(st==='burglary')add(cap(by('stage')?by('stage').name.toLowerCase():'window')+' broken','stage','win');
+ add(st==='careful'?'Oddly tidy':'Two drinks','contact','glass');
+ if(w!=='poison')add('Disturbed','struggle','burst');
+ add(cap(by('entry')?by('entry').name.toLowerCase():'door')+' unlocked','entry','door');
+ add('Rain ~'+clk(C.rain),'outside','rain');
+ if(sc.timerLog)add(cap(by('timer').name.toLowerCase())+' log','timer','lock');
+ add('Phone','phone','phone');
+ if(C.nem)add('Calling card','body','star');
+ return out}
+function vxStatus(){const rdy=S.ev.filter((e,i)=>done(e)&&!S.opened.has(i)).length,lab=S.ev.filter(e=>e.sent&&!done(e)).length,unsent=S.ev.filter(e=>!e.sent).length,
+  cards=boardCards().filter(c=>S.pin[c.key]==null).length,canv=S.c.leads.filter((L,j)=>!S.lead[j]).length,talk=S.c.sus.filter((s,i)=>!(S.iv[i]||[]).length).length;
+ const tile=(tab,ic,n,l,hot)=>`<button class="vx-tile ${hot?'hot':''}" data-a="tab" data-v="${tab}">${vi(ic,26)}<b>${n}</b><span>${l}</span></button>`;
+ return `<div class="vx-tiles">${tile('lab','mail',rdy,'envelopes to open',rdy>0)}${tile('lab','lab',S.phase==='investigate'?unsent:lab,S.phase==='investigate'?'bags not sent':'at the lab',false)}${tile('canv','canv',canv,'doors & cameras left',false)}${tile('sus','person',talk,'not interviewed',false)}${tile('board','board',cards,'cards to pin',cards>0)}${tile('board','link',S.ded.size,'connections made',false)}</div>`}
+panel=function(){const P=document.getElementById('panel'),C=S.c;
+ if(!S.sel){
+  if(S.phase==='scene'){P.innerHTML=`<h2 class="vx-h">Walk the scene</h2><p class="vx-lead">First officer’s notes. Tap one to find it:</p><div class="vx-nchips">${vxChips().map(c=>`<button class="vx-nchip" data-x="go" data-v="${c.id}">${vi(c.ic,18)}${esc(c.t)}</button>`).join('')}</div>
+   <div class="vx-legend"><span><i class="vx-qm">?</i>worth checking</span><span><i class="vx-hotdot"></i>tool worth a look</span><span><svg width="18" height="16" viewBox="-14 -24 28 24" aria-hidden="true"><polygon points="0,-24 14,0 -14,0" fill="#f5c518" stroke="#5a4500"/></svg>evidence found</span><span>${vi('suit',16)}suit up first</span><span>${vi('photo',16)}photo before bagging</span></div>
+   <details class="vx-more"><summary>Read the full notes</summary><p>${esc(notes())}</p></details>`;return}
+  if(S.phase==='investigate'){P.innerHTML=`<h2 class="vx-h">Investigation</h2>${vxStatus()}<p class="vx-lead">Charge by <b>${when(S.dl)}</b>. Tap a room or the plan to look back at the scene.</p>`;return}
+  P.innerHTML=`<h2 class="vx-h">${S.phase==='verdict'?'Case closed':'In court'}</h2><button class="vx-tile hot wide" data-a="tab" data-v="trial">${vi('scales',26)}<span>${S.phase==='verdict'?'See the verdict':'Go to the trial'}</span></button>`;return}
+ const o=O(S.sel),log=S.logs[o.id]||[],tl=TOOLS.map(t=>t[0]);
+ if(o.role==='body')tl.push('bodyexam');if(o.role==='struggle')tl.push('spatter');
+ let h=`<div class="vx-ohead"><div><h2 class="vx-h">${esc(o.name)}</h2><span class="vx-sub">${esc(o.room)} · ${S.photo[o.id]?`<b class="good">${vi('photo',14)} photographed</b>`:'not photographed'}${S.tents.includes(o.id)?` · marker ${S.tents.indexOf(o.id)+1}`:''}</span></div><button class="vx-ib" data-x="desel" aria-label="Close">${vi('close',20)}</button></div>`;
+ h+=`<div class="vx-pad">${tl.map(k=>{const[l,m]=VX_TOOLS[k],u=!!S.used[o.id+k],off=S.phase!=='scene'||u,hot=S.phase==='scene'&&!u&&S.used[o.id+'examine']&&worth(o,k);
+  return `<button class="vx-tool ${hot?'hot':''} ${u?'used':''}" data-a="tool" data-v="${k}" ${off?'disabled':''} aria-label="${esc((TOOLS.find(t=>t[0]===k)||[0,k==='bodyexam'?'Body exam':'Spatter analysis'])[1])}, ${m} minutes${hot?', worth a look':''}${u?', done':''}">${vi(u?'check':k,24)}<b>${l}</b><small>${m}m</small></button>`}).join('')}</div>`;
+ if(S.phase!=='scene')h+=`<p class="vx-sub" style="margin:6px 0">You’re off the scene. This is what you found here.</p>`;
+ if(o.role==='struggle'&&S.used[o.id+'spatter']&&(C.weapon.kind==='blunt'||C.weapon.kind==='knife')){const sp=C.spat;
+  h+=`<div class="vx-spat"><div class="vx-spatimg">${vxSpatSVG(sp)}</div><div><b>Where was the head?</b><span class="vx-sub">angle = arcsin(width ÷ length) · height ≈ ${sp.d} ft × tan(angle)</span><div class="stains">${sp.s.map((v,i)=>`<div>Stain ${i+1}: ${v}</div>`).join('')}</div></div>`;
+  if(S.spatAns==null)h+=`<div class="vx-spatopt">${[['1 ft','on the floor'],['3 ft','sitting or kneeling'],['5 ft','standing']].map((t,i)=>`<button class="vx-b" data-a="spat" data-v="${i}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div>`;
+  else h+=`<p class="${S.spatAns===2?'good':'bad'}"><b>${S.spatAns===2?'Correct. About 5 ft: the victim was standing when struck.':'Off. The math puts the head about 5 ft up: standing.'}</b></p>`;h+='</div>'}
+ h+=`<div class="vx-log">${log.length?log.slice().reverse().map(e=>`<div class="vx-le ${e.k}"><span class="vx-dot">${vi(Object.keys(VX_TOOLS).find(k=>(TOOLS.find(t=>t[0]===k)||[0,k==='bodyexam'?'Body exam':'Spatter analysis'])[1]===e.tool)||'examine',16)}</span><span>${esc(e.t)}</span></div>`).join(''):`<p class="vx-sub">${S.phase==='scene'?'Start with Look. It lights up the tools worth using.':'Nothing was done here.'}</p>`}</div>`;
+ P.innerHTML=h};
+function vxSpatSVG(sp){const a=sp.a*Math.PI/180,x0=20,y0=70,L=60;return `<svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><path d="M4 74H116M10 6V74" stroke="var(--ink)" stroke-width="2"/>${[0,1,2].map(i=>`<ellipse cx="${x0+14+i*12}" cy="${y0+1}" rx="5" ry="${2+i*.4}" fill="var(--bad)"/>`).join('')}<path d="M${x0+26} ${y0}L${x0+26-L*Math.cos(a)} ${y0-L*Math.sin(a)}" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1.5"/><text x="${x0+30}" y="${y0-4}" font-size="9" fill="var(--soft)">?°</text></svg>`}
+
+/* ----- tabs: bottom icon bar on phones (option 9) and every file screen ----- */
+tabs=function(){
+ const T=[['notes','Scene','scene'],['lab','Lab','lab'],['canv','Canvass','canv'],['sus','Suspects','person'],['board','Board','board']];
+ if(S.trial)T.push(['trial',S.phase==='verdict'?'Verdict':'Trial','trial']);
+ const env=S.ev.filter((e,i)=>done(e)&&!S.opened.has(i)).length,pin=S.phase==='investigate'?boardCards().filter(c=>S.pin[c.key]==null).length:0;
+ document.getElementById('tabs').innerHTML=T.map(([k,l,ic])=>`<button role="tab" data-a="tab" data-v="${k}" aria-selected="${S.tab===k}">${vi(ic,22)}<span>${l}</span>${k==='lab'&&env?`<em aria-label="${env} envelopes">${env}</em>`:k==='board'&&pin?`<em aria-label="${pin} cards to pin">${pin}</em>`:''}</button>`).join('');
+ if(typeof document!=='undefined')document.body.classList.toggle('vx-away',S.tab!=='notes');
+ const f=document.getElementById('file');
+ f.innerHTML=S.tab==='notes'?vxNotebook():S.tab==='lab'?vxLab():S.tab==='canv'?vxCanvass():S.tab==='sus'?vxSuspects():S.tab==='board'?boardView():S.phase==='verdict'?verdict():trialView();
+ S.justOpened=null;const ch=f.querySelector('.vx-chat');if(ch)ch.scrollTop=ch.scrollHeight};
+
+function vxNotebook(){const C=S.c,rows=C.sc.objs.filter(o=>(S.logs[o.id]||[]).some(e=>e.k!=='none'&&e.k!=='photo'));
+ rows.sort((a,b)=>(S.tents.indexOf(a.id)+1||99)-(S.tents.indexOf(b.id)+1||99));
+ return `<h2 class="vx-h">Notebook</h2>${rows.length?`<div class="vx-nb">${rows.map(o=>{const n=S.tents.indexOf(o.id)+1;return `<button class="vx-nbo" data-x="go" data-v="${o.id}"><span class="vx-tentb">${n?`<svg width="30" height="26" viewBox="-14 -24 28 24" aria-hidden="true"><polygon points="0,-24 14,0 -14,0" fill="#f5c518" stroke="#5a4500"/><text y="-4" text-anchor="middle" font-size="12" font-weight="700" fill="#1b1400">${n}</text></svg>`:vi(VX_ROLE[o.role]||'examine',22)}</span><span class="vx-nbt"><b>${esc(o.name)}</b>${(S.logs[o.id]||[]).filter(e=>e.k!=='none'&&e.k!=='photo').map(e=>`<span class="vx-le ${e.k}"><span class="vx-dot"></span>${esc(e.t)}</span>`).join('')}</span></button>`}).join('')}</div>`:`<p class="vx-sub">No findings yet. Tap something on the plan and start with Look.</p>`}
+ <details class="vx-more"><summary>First officer’s notes</summary><p>${esc(notes())}</p></details>`}
+
+/* ----- lab bench: bags, budget coins, envelopes (option 5) ----- */
+function vxLab(){const C=S.c,inv=S.phase==='investigate',max=vxMaxB();
+ const bag=(e,i)=>{const ty=TYPES[e.type],d=done(e),op=S.opened.has(i),hrs=(e.type==='dna'&&S.rank>=1?24:ty.h)+(S.muts.includes('backlog')?24:0);
+  let state,act='',cls='';
+  if(op){state=e.contam?'Contaminated':'Opened';cls='op'+(e.contam?' bad':'')}
+  else if(d){state='Ready: open';act=`data-a="open" data-v="${i}"`;cls='ready'}
+  else if(e.sent){state='Back '+clk(e.due)+(Math.floor(e.due/1440)!==Math.floor(S.t/1440)?' D'+(Math.floor(e.due/1440)+1):'');cls='sent'}
+  else if(inv){const ok=S.budget>=ty.c;state=`Send · ${ty.c}pt · ${hrs}h`;act=ok?`data-a="send" data-v="${i}"`:'';cls=ok?'can':'poor'}
+  else state='Bagged';
+  const tag=act?'button':'div';
+  return `<${tag} class="vx-bag ${cls}" ${act} aria-label="${esc(e.name)}: ${ty.n}. ${state}${e.photo?'':'. Not photographed'}"><span class="vx-seal"></span>${vi(VX_TYPE[e.type]||'collect',28)}<b>${esc(e.name)}</b><small class="vx-ty">${ty.n}</small><span class="vx-st">${state}</span>${e.photo?'':'<span class="vx-warn" title="Not photographed">!</span>'}</${tag}>`};
+ const env=S.ev.map((e,i)=>[e,i]).filter(([e,i])=>done(e)&&!S.opened.has(i)),res=S.ev.map((e,i)=>[e,i]).filter(([e,i])=>S.opened.has(i)).reverse(),nd=nextDue();
+ const pend=S.ev.filter(e=>e.sent&&!done(e)).sort((a,b)=>a.due-b.due);
+ return `<h2 class="vx-h">Lab bench</h2>
+ ${inv?`<div class="vx-labtop">${vxCoins(S.budget,max)}<span class="vx-sub">${S.budget} of ${max} points · tap a bag to send it</span></div>`:`<p class="vx-sub">Bag things at the scene. The lab opens after you leave.</p>`}
+ ${S.ev.length?`<div class="vx-bags">${S.ev.map(bag).join('')}</div><div class="vx-legend"><span><span class="vx-warn in">!</span>not photographed</span><span>${vi('dna',16)} DNA and ${vi('bullet',16)} ballistics cost 2</span></div>`:'<p class="vx-sub">Nothing bagged yet.</p>'}
+ ${pend.length?`<div class="vx-due"><b>${vi('hour',18)}Coming back</b>${pend.map(e=>`<span>${vi(VX_TYPE[e.type],16)}${esc(e.name)} <em>${when(e.due).replace('Day ','D')}</em></span>`).join('')}${nd?`<button class="vx-b" data-a="waitnext">${vi('next',18)}Skip to next <small>+${Math.ceil((nd-S.t)/60)}h</small></button>`:''}</div>`:''}
+ ${env.length?`<div class="vx-envs">${env.map(([e,i])=>`<button class="env vx-env" data-a="open" data-v="${i}"><span class="seal"></span><span><b>${esc(e.name)}</b><br>Sealed envelope. Tap to tear open.</span></button>`).join('')}</div>`:''}
+ ${res.length?`<h3 class="vx-h3">Results</h3><div class="vx-res">${res.map(([e,i])=>{const pk='e-'+i,pinned=S.pin[pk];return `<div class="vx-rc ${S.justOpened===i?'reveal':''} ${e.contam?'bad':''}">${vi(VX_TYPE[e.type],24)}<div><b>${esc(e.name)}</b><span>${esc(result(e))}</span>${pinned!=null?`<em class="pinned">${vi('pin',14)} ${esc(C.sus[pinned].name)}</em>`:pinnable(e,i)&&inv?`<button class="vx-b sm" data-a="tab" data-v="board">${vi('board',16)}Place on the board</button>`:''}</div></div>`}).join('')}</div>`:''}`}
+
+/* ----- canvass street map (option 7) ----- */
+function vxCanvass(){const C=S.c,inv=S.phase==='investigate',gone=S.t>START+2880,P=[[60,46],[300,46],[60,186],[214,92],[300,186]];
+ const ent=(C.sc.objs.find(o=>o.role==='entry')||{name:'door'}).name;
+ const mk=(L,j)=>{const g=S.lead[j],[x,y]=P[j%P.length],cam=L.kind==='cam',st=g?(g.gone?'gone':'done'):inv&&!(cam&&gone)?'todo':'off';
+  const act=!g&&inv?`data-a="canv" data-v="${j}"`:'';
+  return `<g class="vx-mk ${st}" ${act} ${act?`role="button" tabindex="0" aria-label="${esc(L.who)}"`:''} transform="translate(${x},${y})"><circle r="21"/><g transform="translate(-11,-11) scale(.92)"><path d="${VXI[cam?'cam':'house']}"/></g><text y="36" text-anchor="middle">${j+1}</text>${g?`<g transform="translate(11,-22)"><circle r="8" class="${g.gone?'x':'ok'}"/><path d="${g.gone?'M-3 -3l6 6M3 -3l-6 6':'M-4 0l3 3 5-6'}"/></g>`:''}</g>`};
+ const map=`<svg class="vx-map" viewBox="0 0 360 230" role="img" aria-label="Street map around the scene with ${C.leads.length} doors and cameras"><rect width="360" height="230" fill="var(--grid)"/><path d="M0 126H360M168 0V230" stroke="var(--paper)" stroke-width="26"/><path d="M0 126H360M168 0V230" stroke="var(--line)" stroke-width="2" stroke-dasharray="10 8"/><g transform="translate(120,138)"><rect width="96" height="70" rx="4" fill="var(--paper)" stroke="#f5c518" stroke-width="4"/><text x="48" y="32" text-anchor="middle" class="vx-mapt">SCENE</text><text x="48" y="50" text-anchor="middle" class="vx-maps">${esc(C.sc.label)}</text></g>${C.leads.map(mk).join('')}</svg>`;
+ const pct=Math.max(0,Math.min(100,(S.t-START)/2880*100));
+ return `<h2 class="vx-h">Canvass</h2>${map}
+ <div class="vx-camclock">${vi('cam',18)}<div class="vx-track sm" role="img" aria-label="Camera footage overwrites at ${when(START+2880)}"><i style="width:${pct}%" class="${gone?'late':''}"></i></div><span class="vx-sub">${gone?'<b class="bad">Footage overwritten</b>':'Footage gone '+when(START+2880).replace('Day ','D')}</span></div>
+ ${inv?'':`<p class="vx-sub">You can canvass after you leave the scene.</p>`}
+ <div class="vx-leads">${C.leads.map((L,j)=>{const g=S.lead[j],cam=L.kind==='cam';let right='';
+  if(!g&&inv)right=`<button class="vx-b" data-a="canv" data-v="${j}">${vi(cam?'cam':'house',18)}${cam?`Pull footage <small>${S.rank>=3?60:90}m</small>`:'Knock <small>60m</small>'}</button>`;
+  else if(g&&cam&&!g.gone&&inv&&S.pin['l-'+j]==null&&!gone)right=`<button class="vx-b sm" data-a="rescrub" data-v="${j}">${vi('cam',16)}Scrub again <small>20m</small></button>`;
+  return `<div class="vx-leadr ${g?'got':''}"><span class="vx-num">${j+1}</span><div><b>${esc(L.who)}</b>${g?`<span class="vx-say ${cam?'cam':''}">${g.gone?'Overwritten. The footage from that night is gone.':esc(g.text||L.text)}</span>`:''}</div>${right}</div>`}).join('')}</div>`}
+
+/* ----- interview room (option 4) ----- */
+function vxSuspects(){const C=S.c,inv=S.phase==='investigate';if(S.vxSus==null)S.vxSus=0;const i=S.vxSus,s=C.sus[i],L=S.iv[i]||[],st=S.stress[i],lw=S.lawyer[i];
+ const asked=q=>L.some(x=>x.q.startsWith(q)),seen=S.persSeen.has(i);
+ const strip=`<div class="vx-strip">${C.sus.map((x,j)=>`<button class="vx-mug ${j===i?'on':''}" data-x="sus" data-v="${j}" aria-pressed="${j===i}" aria-label="${esc(x.name)}">${vxFace(j,54)}<b>${esc(x.first)}</b><span class="vx-mini"><i style="width:${S.stress[j]}%" class="${S.stress[j]>=70?'hot':''}"></i></span>${S.lawyer[j]?`<em>${vi('lawyer',12)}</em>`:''}</button>`).join('')}</div>`;
+ const fact=(ic,t,sw,dim)=>`<span class="vx-fact ${dim?'dim':''}">${vi(ic,20)}${sw?`<i class="sw" style="background:${sw}"></i>`:''}<small>${esc(t)}</small></span>`;
+ const facts=[fact('shoe',s.shoe.replace(/^size /,'Size ')),fact('coat',s.coat,colorOf(s.coat,COATC)),fact('car',s.car+' · '+s.plate,colorOf(s.car,CARC)),fact('prints',s.onFile?'Prints on file':'No prints on file',null,!s.onFile),fact('gun',s.gun?cap(s.gun.replace(/^registered /,'')):'No gun',null,!s.gun)];
+ if(s.rx)facts.push(fact('pill','Sleep sedative'));
+ const mood=lw?'Lawyered up':st>=70?'Rattled':st>=40?'Uneasy':'Calm';
+ const chat=L.map(x=>x.q==='—'||x.q==='Confession'||x.q==='Warrant'||x.q==='Alibi check'?`<div class="vx-sys ${x.q==='Alibi check'&&s.alibi.kind==='broken'?'bad':''}">${vi(x.q==='Warrant'?'warrant':x.q==='Alibi check'?'check':x.q==='Confession'?'star':'lawyer',16)}<span><b>${esc(x.q==='—'?'Lawyer':x.q)}:</b> ${esc(x.a)}</span></div>`:`<div class="vx-me">${esc(x.q)}</div><div class="vx-them ${x.tell?'tell':''}">${esc(x.a)}</div>`).join('');
+ let acts='';
+ if(inv&&!lw){const Q=[['alibi','Where?','Where'],['rel','How?','How'],['last','When?','When'],['who','Who?','Who']];
+  acts+=`<div class="vx-lbl">ASK <small>45m</small></div><div class="vx-qs">${Q.map(q=>`<button class="vx-q" data-a="ask" data-v="${i}:${q[0]}" ${asked(q[2])?'disabled':''} aria-label="${({alibi:'Where were you',rel:'How did you know them',last:'When did you last see them',who:'Who would want to hurt them'})[q[0]]}">${vi('ask',16)}${q[1]}</button>`).join('')}</div>`;
+  const links=Object.keys(S.pin).filter(k=>S.pin[k]===i&&!S.conf[i+':'+k]);
+  if(contraOK(i)||links.length)acts+=`<div class="vx-hotrow">${contraOK(i)?`<button class="vx-b primary" data-a="ask" data-v="${i}:contra">${vi('bolt',18)}Point out the contradiction</button>`:''}${links.map(k=>`<button class="vx-b warn" data-a="conf" data-v="${i}:${k}">${vi('pin',16)}Confront: ${esc(cardName(k))}</button>`).join('')}</div>`;
+  acts+=`<div class="vx-lbl">APPROACH</div><div class="vx-aps">${[['silent','Silence','silent','30m'],['flatter','Flatter','star','45m'],['good','Good cop','heart','45m'],['press','Press hard','press','45m']].map(a=>`<button class="vx-ap" data-a="ask" data-v="${i}:${a[0]}">${vi(a[2],26)}<b>${a[1]}</b><small>${a[3]}</small></button>`).join('')}</div>`}
+ if(inv){const w=S.war[i]!=null?(granted(i)?'Warrant served':'Warrant pending'):null;
+  acts+=`<div class="vx-hotrow">${asked('Where')&&!asked('Alibi')?`<button class="vx-b" data-a="ask" data-v="${i}:verify">${vi('check',18)}Check alibi <small>90m</small></button>`:''}${w?`<span class="vx-chip">${vi('warrant',16)}${w}</span>`:`<button class="vx-b" data-a="ask" data-v="${i}:warrant" ${pc(i)?'':'disabled'}>${vi('warrant',18)}${pc(i)?'Request warrant <small>30m</small>':'Warrant: no cause yet'}</button>`}</div>
+  <div class="vx-key">${[['nervous','silent','Silence'],['arrogant','star','Flatter'],['charming','bolt','Contradiction'],['hostile','heart','Good cop']].map(([p,ic,t])=>`<span class="${seen&&s.pers===p?'on':''}"><b>${PERS[p]}</b>${vi(ic,14)}${t}</span>`).join('')}</div>`}
+ return `<h2 class="vx-h">Interview room</h2>${strip}
+ <div class="vx-room"><div class="vx-who">${vxFace(i,92)}<div><h3>${esc(s.name)}</h3><span class="vx-sub">${s.age} · ${esc(s.rel.label)}</span><div class="vx-moodrow"><span class="vx-pers ${seen?'on':''}">${seen?PERS[s.pers]:'Personality ?'}</span><span class="vx-sub">${mood}</span></div><div class="vx-stress" role="img" aria-label="Stress ${st} of 100"><i style="width:${st}%" class="${st>=70?'hot':st>=40?'mid':''}"></i></div></div></div>
+ <div class="vx-facts">${facts.join('')}</div>
+ ${inv?'':'<p class="vx-sub">You can interview suspects after you leave the scene.</p>'}
+ <div class="vx-chat">${chat||(inv?'<p class="vx-sub" style="text-align:center">Ask a question or pick an approach.</p>':'')}</div></div>${acts}`}
+
+/* ----- case board (option 6) ----- */
+const vxCardIcon=key=>{const[k,ix]=key.split('-');return k==='e'?VX_TYPE[S.ev[+ix].type]:S.c.leads[+ix].kind==='cam'?'cam':'house'};
+boardView=function(){const C=S.c;if(S.phase==='scene')return '<h2 class="vx-h">Case board</h2><p class="vx-sub">Finish at the scene first.</p>';
+ const lock=S.phase!=='investigate',cards=boardCards(),loose=cards.filter(c=>S.pin[c.key]==null),sel=S.selCard,fl=S.flash;S.flash=null;
+ const ch=chips(),fd=S.flashDed;S.flashDed=null;const pool=C.tl.filter(c=>!S.tl.includes(c.id));
+ const pols=C.sus.map((s,i)=>{const mine=cards.filter(c=>S.pin[c.key]===i),open=S.vxBSus===i;
+  const attr=sel&&!lock?`data-a="pin" data-v="${sel}|${i}" aria-label="Pin it on ${esc(s.name)} (15 minutes)"`:`data-x="bsus" data-v="${i}" aria-pressed="${open}" aria-label="${esc(s.name)}: ${mine.length} pinned"`;
+  return `<button class="vx-pol ${sel&&!lock?'target':''} ${open?'open':''}" ${attr}><span class="face">${vxFace(i,60)}</span><b>${esc(s.first)}</b><small>${esc(s.rel.label)}</small><span class="vx-pins">${mine.map(()=>'<i></i>').join('')}</span>${sel&&!lock?'<em>Pin here</em>':''}</button>`}).join('');
+ const card=c=>{const isSel=sel===c.key,f=fl&&fl.key===c.key?(fl.ok?'ok':'no'):'';
+  const a=lock?'':c.cmp?`data-a="cmp" data-v="${c.key}"`:`data-a="selc" data-v="${c.key}"`;
+  return `<${lock?'div':'button'} class="ecard vx-card ${isSel?'sel':''} ${f}" ${a}>${vi(vxCardIcon(c.key),22)}<b>${esc(cardName(c.key))}</b><span>${esc(cardText(c.key))}</span>${lock?'':`<em>${c.cmp?vi('cmp',14)+' Compare':isSel?'Now tap a face':vi('hand',14)+' Tap to pin'}</em>`}</${lock?'div':'button'}>`};
+ const openSus=S.vxBSus!=null?C.sus[S.vxBSus]:null,openCards=openSus?cards.filter(c=>S.pin[c.key]===S.vxBSus):[];
+ const hint=sel&&!lock?'Now tap the suspect it fits. 15 min.':loose.length?'Tap a card, then tap a face. Prints, DNA and bullets get compared side by side.':cards.length?'Every card is pinned. Tap a face to see its cards.':'Open lab envelopes and canvass to get evidence cards.';
+ const STG=[['none','As found','check'],['burglary','Burglary','win'],['suicide','Suicide','note'],['accident','Accident','fall']];
+ const str=C.sus.map((s,i)=>strength(i)),mx=Math.max(6,...str);
+ return `<h2 class="vx-h">Case board</h2><div class="cork vx-cork"><div class="vx-pols">${pols}</div>
+  <p class="vx-hint">${hint}</p>
+  ${openSus?`<div class="vx-opened"><b>${vi('pin',16)}On ${esc(openSus.name)}</b>${openCards.length?`<div class="vx-cards">${openCards.map(c=>`<div class="ecard vx-card pinned">${vi(vxCardIcon(c.key),20)}<b>${esc(cardName(c.key))}</b><span>${esc(cardText(c.key))}</span></div>`).join('')}</div>`:'<span class="vx-sub">Nothing pinned yet.</span>'}</div>`:''}
+  ${loose.length?`<div class="vx-cards">${loose.map(card).join('')}</div>`:''}
+  ${S.strikes?`<p class="vx-strikes">${Array.from({length:S.strikes},()=>vi('x',18)).join('')}<span>${S.strikes} wrong pin${S.strikes>1?'s':''}. The defense will use them.</span></p>`:''}</div>
+  <h3 class="vx-h3">${vi('link',18)} Connect the clues <small>10m</small></h3>
+  <div class="chips vx-clues">${ch.map(k=>`<button class="chip vx-clue ${S.pick.includes(k)?'on':''}" data-a="chip" data-v="${k}" ${lock?'disabled':''} aria-pressed="${S.pick.includes(k)}">${esc(CHIP[k])}</button>`).join('')||'<span class="vx-sub">No scene clues yet.</span>'}</div>
+  ${S.pick.length===2&&!lock?`<button class="vx-b primary" data-a="connect" style="margin-top:8px">${vi('link',18)}Connect these two</button>`:S.pick.length===1&&!lock?'<p class="vx-sub">Pick one more.</p>':''}
+  <div class="deds">${[...S.ded].map(id=>{const d=DEDS.find(x=>x.id===id);return `<div class="ded vx-ded ${fd===id?'snap':''}"><b>${d.t}</b><span>${d.x}</span></div>`}).join('')}</div>
+  <h3 class="vx-h3">${vi('list',18)} Timeline <small>only what the evidence supports, in order</small></h3>
+  <ol class="vx-tl">${S.tl.map((id,i)=>`<li><span class="vx-num">${i+1}</span><span class="t">${esc(C.tl.find(c=>c.id===id).t)}</span>${lock?'':`<button class="vx-ib" data-a="up" data-v="${i}" aria-label="Move up" ${i?'':'disabled'}>${vi('up',18)}</button><button class="vx-ib" data-a="dn" data-v="${i}" aria-label="Move down" ${i<S.tl.length-1?'':'disabled'}>${vi('dn',18)}</button><button class="vx-ib" data-a="rm" data-v="${i}" aria-label="Remove">${vi('x',18)}</button>`}</li>`).join('')||'<li class="empty">Tap events below to add them.</li>'}</ol>
+  <div class="vx-pool">${pool.map(c=>`<button class="vx-ev" data-a="add" data-v="${c.id}" ${lock?'disabled':''}>${vi('plus',16)}${esc(c.t)}</button>`).join('')}</div>
+  <h3 class="vx-h3">${vi('scene',18)} How was it made to look?</h3>
+  <div class="vx-stg">${STG.map(([v,l,ic])=>`<button class="vx-st2 ${S.stage===v?'on':''}" data-x="stage" data-v="${v}" aria-pressed="${S.stage===v}" ${lock?'disabled':''}>${vi(ic,28)}<b>${l}</b></button>`).join('')}</div>
+  <h3 class="vx-h3">${vi('scales',18)} Who killed ${esc(C.victim)}?</h3>
+  <div class="vx-acc">${C.sus.map((s,i)=>`<button class="vx-accb ${S.acc===i?'on':''}" data-x="acc" data-v="${i}" aria-pressed="${S.acc===i}" ${lock?'disabled':''} aria-label="${esc(s.name)}, case strength ${str[i].toFixed(1)}">${vxFace(i,48)}<b>${esc(s.first)}</b><span class="vx-mini"><i style="width:${Math.min(100,str[i]/mx*100)}%"></i></span><small>${str[i].toFixed(1)}</small></button>`).join('')}</div>
+  <p class="vx-sub">Bar = case strength from correct pins, broken alibis and slips.</p>
+  ${lock?'':`<button class="vx-b primary big" data-a="charge" ${S.acc!=null&&S.stage?'':'disabled'}>${vi('trial',20)}${S.acc!=null?'Charge '+esc(C.sus[S.acc].name):'Pick who did it'}${S.stage?'':' · pick the staging'}</button>`}`};
+
+/* ----- trial and verdict (option 8) ----- */
+trialView=function(){const T=S.trial,R=T.rounds[T.idx],need=NEED();
+ return `<h2 class="vx-h">State v. ${esc(S.c.sus[T.c].name)}</h2>${court(T.jury)}
+ <div class="vx-jury" role="img" aria-label="Jury leaning guilty ${T.jury}%, needs ${need}%"><i style="width:${T.jury}%" class="${T.jury>=need?'win':''}"></i><s style="left:${need}%"></s><span>${T.jury}% guilty · needs ${need}%</span></div>
+ <div class="vx-rounds">${T.rounds.map((r,i)=>`<i class="${i<T.idx?'done':i===T.idx?'now':''}"></i>`).join('')}</div>
+ <div class="vx-def"><span class="vx-defa">DEF</span><div class="vx-bub">${esc(R.def)}</div></div>
+ <div class="vx-replies">${R.opts.map((o,i)=>`<button class="vx-reply ${o.av?'':'lock'}" data-a="tr" data-v="${i}" ${o.av?'':'disabled'}>${vi(o.av?'scales':'lock',20)}<span>${esc(o.t)}${o.av?'':'<small>You didn’t establish this</small>'}</span></button>`).join('')}</div>
+ ${T.log.length?`<div class="vx-tlog">${T.log.slice().reverse().map(x=>`<div class="${x.d>0?'up':x.d<0?'down':''}"><b>${x.d>0?'+':''}${x.d}</b><span>${esc(x.t)}</span></div>`).join('')}</div>`:''}`};
+verdict=function(){const C=S.c,T=S.trial,K=C.sus[C.k],sc=S.score,car=S.car,isK=T.c===C.k,g=T.jury>=NEED();
+ const stamp=isK&&g?['GUILTY','good']:isK?['NOT GUILTY','bad']:g?['WRONG PERSON CONVICTED','bad']:['WRONG SUSPECT','bad'];
+ const promo=!car?'':car.ra>car.rb?`<p class="good"><b>Promoted to ${RANKS[car.ra][0]}.</b> ${PERKS[car.ra]}</p>`:car.ra<car.rb?`<p class="bad"><b>Busted down to ${RANKS[car.ra][0]}.</b></p>`:'';
+ const nem=!car?'':car.nemNote==='new'?`<p class="bad"><b>${esc(CAR.nem.nick)}</b> got away. Careful killers come back.</p>`:car.nemNote==='again'?`<p class="bad"><b>${esc(CAR.nem.nick)}</b> slipped away again.</p>`:car.nemNote==='caught'?'<p class="good"><b>Nemesis caught. +60 rep.</b></p>':'';
+ const bar=(l,v,m,ic)=>`<div class="vx-sbar"><span>${vi(ic,18)}${l}</span><div><i style="width:${Math.max(0,v)/m*100}%"></i></div><b>${v}/${m}</b></div>`;
+ return `${paper()}<div class="vx-verd"><div class="vx-stamp ${stamp[1]}">${stamp[0]}</div><div class="vx-score"><div class="big">${sc.tot}</div><span class="vx-sub">out of 100 · jury at ${T.jury}%</span></div></div>
+ <div class="vx-sbars">${bar('Right suspect',sc.sus,25,'person')}${bar('Conviction',sc.ver,20,'scales')}${bar('Read the staging',sc.st,10,'scene')}${bar(`Timeline (${sc.tl2.tp}/${C.nTrue} true, ${sc.tl2.fp} false)`,sc.tl,15,'list')}${bar(`Connections (${S.ded.size})`,sc.ded,15,'link')}${bar('Speed to charge',sc.sp,15,'clock')}${S.strikes?`<div class="vx-sbar neg"><span>${vi('x',18)}Wrong pins (${S.strikes})</span><div></div><b>${sc.strk}</b></div>`:''}</div>
+ ${car?`<div class="career"><b>${RANKS[car.ra][0]}</b> · Rep ${CAR.rep} (${car.d>=0?'+':''}${car.d}) · Streak ${CAR.streak}${promo}${nem}</div>`:`<div class="career"><b>Case of the week:</b> ${esc(S.week.title||'')}. Weekly cases don’t change your career.</div>`}<div id="netstatus" class="career">${typeof netStatus==='function'?netStatus():''}</div>
+ <h3 class="vx-h3">${S.confessed?'In their own words':'What really happened'}</h3><p>${S.confessed?esc(story().join(' ')):`${esc(K.name)}, the victim’s ${K.rel.label}, was the killer. The motive was ${esc(K.rel.short)}. They arrived around ${clk(C.A)}, and ${esc(C.victim)} ${({poison:'was poisoned with a sedative in their drink',gun:'was shot',blunt:'was struck with the '+C.weapon.name,knife:'was stabbed with the '+C.weapon.name,lig:'was strangled with the '+C.weapon.name})[C.weapon.kind]} at about ${clk(C.tod)}. The killer ${({none:'panicked and ran',careful:'wiped down everything they touched',burglary:'faked a burglary on the way out',suicide:'staged it to look like a suicide',accident:'moved the body to look like a fall'})[C.staging]}, then left around ${clk(C.E)}.`}</p>
+ <h3 class="vx-h3">${vi('list',18)} The real order</h3><ol class="vx-tl real">${C.tl.filter(x=>x.ok).sort((a,b)=>a.o-b.o).map((x,i)=>`<li><span class="vx-num">${i+1}</span><span class="t">${esc(x.t)}</span>${S.tl.includes(x.id)?vi('check',18,' style="color:var(--good)"'):''}</li>`).join('')}</ol>
+ <button class="vx-b primary big" data-a="new">Next case</button>`};
+
+/* ----- render: partner bubble + evidence-marker pop ----- */
+render=function(){if(typeof netBar==='function')netBar();stats();drawPlan();panel();
+ if(S.partner&&S.tip&&S.phase!=='verdict')document.getElementById('panel').insertAdjacentHTML('afterbegin',`<div class="vx-tip"><span class="vx-av">RD</span><div><b>${PARTNER}</b>${esc(S.tip)}</div></div>`);
+ tabs();renderModal();
+ if(VX.rid!==S.rid){VX.rid=S.rid;VX.tents=S.tents.length}
+ if(S.tents.length>VX.tents){const id=S.tents[S.tents.length-1],o=O(id),L=(S.logs[id]||[]).slice(-1)[0];VX.tents=S.tents.length;vxPop(S.tents.length,o.name,L?L.t:'')}};
+function vxPop(n,name,t){let el=document.getElementById('vx-pop');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="vx-pop" role="status" aria-live="polite"></div>');el=document.getElementById('vx-pop')}
+ el.innerHTML=`<div class="vx-popc"><svg width="52" height="44" viewBox="-14 -24 28 24" aria-hidden="true"><polygon points="0,-24 14,0 -14,0" fill="#1b1400"/><text y="-4" text-anchor="middle" font-size="12" font-weight="700" fill="#f5c518">${n}</text></svg><div><b>Marker ${n}: ${esc(name)}</b><span>${esc(t)}</span></div></div>`;
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(VX.pop);VX.pop=setTimeout(()=>el.classList.remove('show'),3200)}
+
+if(typeof document!=='undefined'&&document.getElementById('plan')){
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-a="tab"]');if(t&&vxPhone())window.scrollTo({top:0});
+  const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,v=b.dataset.v;
+  switch(x){
+  case 'room':S.vxRoom=v;if(S.sel&&v!=='all'&&vxRoomOf(S.sel)!==v)S.sel=null;render();break;
+  case 'go':{S.sel=v;S.msg='';const o=O(v);if(S.vxRoom!=='all'||vxPhone())S.vxRoom=o?o.room:'all';S.tab='notes';render();const pl=document.querySelector('.plan');if(pl&&vxPhone())pl.scrollIntoView({block:'start'});break}
+  case 'desel':S.sel=null;render();break;
+  case 'sus':S.vxSus=+v;tabs();break;
+  case 'bsus':S.vxBSus=S.vxBSus===+v?null:+v;tabs();break;
+  case 'stage':if(S.phase==='investigate'){S.stage=v;tabs()}break;
+  case 'acc':if(S.phase==='investigate'){S.acc=+v;tabs()}break}});
+ let vxRz;addEventListener('resize',()=>{clearTimeout(vxRz);vxRz=setTimeout(()=>{if(S)drawPlan()},150)});
+ document.head.insertAdjacentHTML('beforeend',`<style id="vx-css">${VX_CSS}</style>`);
+}
+
+/* @@VISUAL-END */
+
 /* ---------- events ---------- */
 if(typeof document!=='undefined'&&document.getElementById('plan')){
 document.addEventListener('click',e=>{const ob=e.target.closest('.obj');if(ob){S.sel=ob.dataset.id;S.msg='';render();return}
