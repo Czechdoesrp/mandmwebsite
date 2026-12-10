@@ -235,6 +235,8 @@ const FR=[
 ];
 // Your first front can be bought with dirty cash, so modes that start with little or no clean money aren't stuck.
 const DIRTY_FRONT={id:'laund',cost:5000,heat:6};
+// Ending an alliance quietly: costs cash, leaves the two families at an uneasy peace.
+const splitCost=()=>Math.round(3000*infl());
 const PAY=[
  {id:'beat',name:'Beat cops',cost:500,d:'-2 heat a turn, fewer raids'},
  {id:'capt',name:'Precinct captain',cost:2000,d:'-4 heat a turn, raids rare'},
@@ -518,7 +520,7 @@ function pTurf(){
   const P2=PERS[r.pers],k=consM(),pc=Math.round((4000+r.str*400)*P2.cost*(k?.6:1)),ao=cl(P2.ally+(k?.15:0)+G.respect/200,.05,.9);
   return `<div class="item ${r.war?'warn':r.ally?'own':''}"><div class="row"><h3>${r.name}</h3><span class="tag ${r.war?'hot':''}">${r.war?'At war':r.ally?'Allied':'Uneasy peace'}</span></div>
   <div>Boss: <b>${r.boss}</b> · ${r.str} men</div><div class="small dim"><b>${P2.n}.</b> ${P2.d}</div>
-  <div class="btns">${r.war?`<button data-act="peace" data-i="${i}" ${!G.ap||cash()<pc?'disabled':''}>Sit-down · ${money(pc)}</button>`:r.ally?'':`<button data-act="ally" data-i="${i}" ${!G.ap||cash()<5000?'disabled':''}>Propose alliance · $5,000 · ${pct(ao)}</button>`}</div></div>`}).join('');
+  <div class="btns">${r.war?`<button data-act="peace" data-i="${i}" ${!G.ap||cash()<pc?'disabled':''}>Sit-down · ${money(pc)}</button>`:r.ally?`<button data-act="split" data-i="${i}" ${!G.ap||cash()<splitCost()?'disabled':''}>Quiet split · ${money(splitCost())}</button><span class="small dim">Ends the alliance. Back to an uneasy peace, no war.</span>`:`<button data-act="ally" data-i="${i}" ${!G.ap||cash()<5000?'disabled':''}>Propose alliance · $5,000 · ${pct(ao)}</button>`}</div></div>`}).join('');
  const left=CITIES.filter(x=>x.id!==G.city&&!G.cityDone.includes(x.id));
  const top=(turf()===8?`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h2 style="margin-bottom:8px">${c.name} is yours</h2><p class="dim" style="margin:0 0 10px">Nobody runs a dice game here without your say. ${left.length?`You can leave a made man in charge to send tribute and take the family to a new city. You'll start there with one block, and your rackets here turn into tribute.`:'There are no cities left to take.'}</p>${left.length?`<button class="primary" data-act="movepick" ${G.prison||G.trial?'disabled':''}>Move on to a new city</button>`:''}</div>`:'')
   +(G.empire.length?`<h3 style="margin-bottom:10px">Your other cities</h3><div class="items" style="margin-bottom:18px">${G.empire.map((e,j)=>`<div class="item ${e.loyal<30?'warn':'own'}"><h3>${e.city}</h3><div>Run by <b>${esc(e.boss)}</b> · loyalty ${e.loyal}</div><div class="row"><span class="dim">Tribute / half</span><span class="mono">${money(e.tribute)}</span></div>${e.loyal<30?'<div class="small bad">Talking about going his own way.</div>':''}<div class="btns"><button class="sm" data-act="gift" data-i="${j}" ${cash()<2500?'disabled':''}>Send a gift · $2,500</button></div></div>`).join('')}</div>`:'');
@@ -586,6 +588,7 @@ function act(a,d){
    else{r.str=Math.max(0,r.str-ri(0,2));G.respect-=3;log(`The move on ${c.hoods[i][0]} goes wrong.${ls} ${r.boss} is laughing.`,'bad')}
    checkRival(o-1)}}
  if(a==='peace'){const r=G.rivals[+d.i],cost=Math.round((4000+r.str*400)*PERS[r.pers].cost*(k?.6:1));if(!spend(1))return;payOut(cost);r.war=false;G.respect-=2;log(`A sit-down at a quiet restaurant${k?`, ${k.name.split(' ')[0]} doing the talking`:''}. You and ${r.boss} shake hands. The war is over.`)}
+ if(a==='split'){const r=G.rivals[+d.i];if(!r||!r.alive||!r.ally||cash()<splitCost())return;if(!spend(1))return;payOut(splitCost());r.ally=false;r.war=false;log(`You send ${r.boss} an envelope and your regards. The alliance is over, quietly. You and ${r.name} go back to minding your own business.`)}
  if(a==='ally'){const r=G.rivals[+d.i],ao=cl(PERS[r.pers].ally+(k?.15:0)+G.respect/200,.05,.9);if(!spend(1))return;payOut(5000);
   if(R()<ao){r.ally=true;r.war=false;log(`${r.boss} agrees: ${r.name} and ${G.fam} are partners now. Your moves on the other family get easier.`,'good')}else{G.respect-=2;log(`${r.boss} takes your gift and says he'll think about it. He won't.`,'bad')}}
  if(a==='job'){const j=JOBS.find(x=>x.id===d.id);if(!spend(1))return;doJob(j)}
@@ -828,7 +831,8 @@ function summary(lines){
 /* ---------- endings & succession ---------- */
 const LABEL={empire:'Ran the country',convicted:'Convicted',killed:'Killed',natural:'Died of natural causes',retired:'Retired',busted:'Pushed out of the city',overthrown:'Overthrown'};
 const MULT={empire:1.6,convicted:.35,killed:.6,natural:1,retired:1.3,busted:.4,overthrown:.5};
-function pickSuccessor(kind){if(kind==='busted'||!crewN()||hasM('onegen'))return null;if(kind==='overthrown')return ubM();const u=ubM();if(u&&u.age<70)return u;
+function pickSuccessor(kind){if(kind==='busted'||!crewN()||hasM('onegen')||G.year>=2000)return null; // the year 2000 ends the whole family, not just this boss
+if(kind==='overthrown')return ubM();const u=ubM();if(u&&u.age<70)return u;
  return G.men.filter(m=>m.age<65).sort((a,b)=>(b.loyal+(b.trait==='brains'?20:0))-(a.loyal+(a.trait==='brains'?20:0)))[0]||null}
 function end(kind,why,yrs){
  Q=[];const raw=score(),rec=Math.max(.4,1-.2*(G.convictions||0)),mult=MULT[kind]*(hasM('double')?(['retired','natural','empire'].includes(kind)?2:0):1),fin=Math.max(0,Math.round((raw-G.bossStart)*mult*rec));
@@ -950,7 +954,7 @@ async function makeClipping(){
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const cv=await window.html2canvas(c,{scale:1.5,backgroundColor:'#efe8d8',logging:false});return cv.toDataURL('image/jpeg',.86)}finally{box.remove()}
 }
 function runPayload(g){
- return{runId:g.runId,score:g.dyn.reduce((a,b)=>a+b.score,0),fam:g.fam,city:CITIES.find(x=>x.id===g.city).name,cities:g.empire.length+1,year:g.year,ending:g.dyn[g.dyn.length-1].kind,
+ return{runId:g.runId,score:g.dyn.reduce((a,b)=>a+b.score,0),fam:g.fam,city:CITIES.find(x=>x.id===g.city).name,cities:g.empire.length+1,year:Math.min(g.year,2000),ending:g.dyn[g.dyn.length-1].kind,
   headline:(g.lastEnd&&g.lastEnd.head)||'',bosses:g.dyn.map(d=>({boss:d.boss,kind:d.kind,raw:d.raw,start:d.start,mult:d.mult,rec:d.rec,score:d.score,years:d.years})),
   challenge:g.challenge?{id:g.challenge.id,seed:g.challenge.seed,mutators:g.challenge.mutators,city:g.challenge.city||'',bg:g.challenge.bg||''}:null};
 }
@@ -1029,6 +1033,449 @@ function netAct(k,d){
  if(a==='resetPlayer'||a==='removeEntry'){if(confirm(`Remove ${d.name} from ${a==='resetPlayer'?'the all-time board':'this week\u2019s board'}?`))adminCall({action:a,uid:d.uid});return}
  adminCall({action:a});
 }
+
+/* ===== Visual layer (2026-12-10): less reading, more looking. Screens only; rules, odds, scoring and seeds untouched. =====
+   Overrides: render, drawMap, pRackets, pFronts, pCrew, pJobs, pTurf, pLaw, renderTrial, summary, scene, toast, endTurn (wrapper only).
+   Inside and Other moves keep their original panels. Title screen, endings, admin and leaderboards are unchanged. */
+const VS={sheet:null,sheetLog:null,gauge:null,pre:null};
+const VI={
+ numbers:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',book:'M6 3h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z',
+ prot:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',loan:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',boot:'M10 3h4v4l2 3v11H8V10l2-3z',
+ hijack:'M2 7h12v9H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',cards:'M4 4h16v16H4zM9 9h.1M15 15h.1M15 9h.1M9 15h.1M12 12h.1',
+ chop:'M14 6a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 0-2-2z',union:'M3 17h18M5 17a7 7 0 0 1 14 0M12 6v4M10 6h4',smug:'M3 15h18l-3 5H6zM6 15V9h12v6M12 4v5',
+ counter:'M12 4v16M16 7h-6a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8',narc:'M8 4h8M12 4v4M7 8h10v12H7zM7 12h10',
+ laund:'M5 3h14v18H5zM5 7h14M12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8',diner:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2',
+ bar:'M6 6h10v14H6zM16 9h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 10h10',vend:'M5 21V9a7 7 0 0 1 14 0v12zM8 14h8M8 17h8',
+ club:'M9 18V5l10-2v13M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0M19 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0',truck:'M2 7h12v9H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',
+ build:'M4 21V4h2v17M6 5h14M18 5v6M16 11h4v3h-4zM2 21h8',
+ working:'M4 11l8-7 8 7M6 10v10h12V10',hall:'M4 9l8-5 8 5M6 10v8M10 10v8M14 10v8M18 10v8M4 20h16',night:'M5 5h14l-7 8zM12 13v6M8 19h8',
+ downtown:'M7 21V4h10v17M10 8h1M13 8h1M10 12h1M13 12h1M10 16h1M13 16h1',old:'M12 3v6M9 6h6M6 21V12l6-3 6 3v9z',yards:'M3 20V10l5 3V10l5 3V6h4v14z',
+ market:'M4 10h16l-2-5H6zM5 10v9h14v-9M10 19v-5h4v5',docks:'M12 3v18M8 7h8M5 13a7 7 0 0 0 14 0',
+ t_rackets:'M4 4h16v16H4zM9 9h.1M15 15h.1M15 9h.1M9 15h.1',t_fronts:'M4 10h16l-2-5H6zM5 10v9h14v-9M10 19v-5h4v5',
+ t_crew:'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 20c1-4 3-6 6-6s5 2 6 6M16 5a3 3 0 1 1 0 6M16 14c3 0 4.5 2 5.5 6',
+ t_jobs:'M3 13l2-5h14l2 5v5H3zM6 18v2M18 18v2M7 14h.1M17 14h.1',t_turf:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+ t_law:'M12 2l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z',t_inside:'M5 3v18M10 3v18M14 3v18M19 3v18M3 3h18M3 21h18',t_moves:'M5 12h.1M12 12h.1M19 12h.1',
+ env:'M3 6h18v12H3zM3 6l9 7 9-7',x:'M6 6l12 12M18 6L6 18',crown:'M4 18h16l-2-10-4 4-2-6-2 6-4-4z',
+ cons:'M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z',made:'M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3-1-6 0-9z',
+ star:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5l-5.3 2.9 1.2-6L3.4 9.3l6-.7z',siren:'M7 18v-6a5 5 0 0 1 10 0v6M5 18h14v3H5zM12 3v2M4 8l1.5 1M20 8l-1.5 1',
+ ballot:'M4 10h16v10H4zM8 10V4h8v6M10 7h4',news:'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4',
+ gavel:'M14 4l6 6M11 7l6 6M13 5l-6 6 4 4 6-6M9 13l-6 6',check:'M5 12l5 5 9-10',dot:'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
+ lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',plus:'M12 5v14M5 12h14',look:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M21 21l-5-5',
+ pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',person:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c1-5 4-7 8-7s7 2 8 7',
+ earner:'M12 4v16M16 7h-6a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8',driver:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M3 12h7M14 12h7M12 14v7',
+ muscle:'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12',quiet:'M5 12h14M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14',
+ brains:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z',hothead:'M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3-1-6 0-9z',
+ drinker:'M6 3h12l-2 18H8zM7 8h10',fixer:'M15 7a4 4 0 1 0-3 6l-7 7 2 2 1-1 1 1 2-2-1-1 2-2a4 4 0 0 0 3-10z',
+ wash:'M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4',pay:'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21c1-5 4-7 8-7s7 2 8 7',
+ tribute:'M3 20h18M5 20V10l7-5 7 5v10M9 20v-6h6v6'
+};
+const vi=(k,s=20,c='currentColor',w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${VI[k]||VI.dot}"/></svg>`;
+const vFlame=(s=11)=>`<svg width="${s}" height="${Math.round(s*1.3)}" viewBox="0 0 24 24" aria-hidden="true"><path d="${VI.made}" fill="#e2405a"/></svg>`;
+const vRing=v=>v>=50?'#9fd39a':v>=35?'#e9cf86':'#ff6b84';
+function vFace(m,s=52){const L=cl(m.loyal,0,100),hair=m.age>=55?'#9a9a94':['#2b241d','#5a3b22','#1b1b17','#7a5a2e','#3d2f25'][m.id%5],skin=['#e3c4a2','#d9b38c','#c99a73','#f0d5b8'][m.id%4];
+ const mouth=L>=50?'M23 38q6 4 12 0':L>=35?'M23 39h12':'M23 41q6-4 12 0';
+ return `<svg width="${s}" height="${s}" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" fill="none" stroke="#0a2b21" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${vRing(L)}" stroke-width="5" stroke-dasharray="${(157*L/100).toFixed(1)} 200" transform="rotate(-90 29 29)" stroke-linecap="round"/><circle cx="29" cy="29" r="20" fill="${skin}"/><path d="M11 24c2-10 9-13 18-13s16 3 18 13c-6-4-12-5-18-5s-12 1-18 5z" fill="${hair}"/><circle cx="22" cy="31" r="2" fill="#2b241d"/><circle cx="36" cy="31" r="2" fill="#2b241d"/><path d="${mouth}" fill="none" stroke="#2b241d" stroke-width="2" stroke-linecap="round"/>${m.made?'<circle cx="47" cy="47" r="6" fill="#e2405a" stroke="#0e3a2c" stroke-width="1.5"/>':''}</svg>`}
+function vPerson(kind,s=48,bg='#124a38'){ // officials and rival bosses
+ const hat={cop:'<path d="M14 20h30l-3-8H17z" fill="#22324d"/><rect x="12" y="19" width="34" height="4" rx="2" fill="#141c2c"/><circle cx="29" cy="15" r="2.5" fill="#e9cf86"/>',
+  capt:'<path d="M14 20h30l-3-8H17z" fill="#22324d"/><rect x="12" y="19" width="34" height="4" rx="2" fill="#e9cf86"/><circle cx="29" cy="15" r="2.5" fill="#e9cf86"/>',
+  judge:'<path d="M12 30c0-14 6-20 17-20s17 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#f2f0ea"/>',
+  pol:'<rect x="19" y="4" width="20" height="14" fill="#1b1b17"/><rect x="13" y="17" width="32" height="4" rx="2" fill="#1b1b17"/>',
+  lawyer:'<path d="M14 22c2-9 8-12 15-12s13 3 15 12c-5-3-10-4-15-4s-10 1-15 4z" fill="#3d2f25"/>',
+  det:'<path d="M12 21h34l-5-9H17z" fill="#6b5a44"/><rect x="10" y="20" width="38" height="3" rx="1.5" fill="#4a3d2e"/>',
+  fbi:'<path d="M14 22c2-9 8-12 15-12s13 3 15 12c-5-3-10-4-15-4s-10 1-15 4z" fill="#1b1b17"/><rect x="18" y="27" width="22" height="6" rx="2" fill="#1b1b17"/>',
+  boss:'<path d="M12 21h34l-5-9H17z" fill="#14140f"/><rect x="10" y="20" width="38" height="3" rx="1.5" fill="#14140f"/>',
+  mayor:'<path d="M14 22c2-9 8-12 15-12s13 3 15 12c-5-3-10-4-15-4s-10 1-15 4z" fill="#8a7a66"/>'}[kind]||'';
+ const body={judge:'#1b1b17',cop:'#22324d',capt:'#22324d',fbi:'#2a2a2a'}[kind]||'#3a3a36';
+ return `<svg width="${s}" height="${s}" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="28" fill="${bg}"/><path d="M9 58c2-11 9-15 20-15s18 4 20 15z" fill="${body}"/>${kind==='judge'?'<path d="M24 43l5 6 5-6z" fill="#f2f0ea"/>':''}<circle cx="29" cy="30" r="12" fill="#e3c4a2"/>${kind==='fbi'?'':'<circle cx="25" cy="31" r="1.6" fill="#2b241d"/><circle cx="33" cy="31" r="1.6" fill="#2b241d"/>'}${hat}</svg>`}
+const vPips=(p,dark)=>`<span class="vpips ${dark?'dk':''}" role="img" aria-label="${pct(p)}">${Array.from({length:10},(_,k)=>`<i class="${k<Math.round(p*10)?'on':''}"></i>`).join('')}</span>`;
+
+/* ---- CSS ---- */
+{const st=document.createElement('style');st.id='vis-css';st.textContent=`
+#game .card>.ledger,#game .card>.mlabel,#game .card>.meter,#game .card>.mnote{display:none}
+.vdesk{display:grid;gap:10px;margin-bottom:4px}
+.vjars{display:grid;grid-template-columns:1fr 78px 1fr;gap:4px;align-items:end}
+.vjar{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:1px solid transparent;color:var(--ink);padding:4px;min-height:0}
+.vjar .mono{font-size:18px}.vjar small{font-size:12px;color:var(--dim)}
+.vpipe{display:flex;flex-direction:column;align-items:center;padding-bottom:26px;text-align:center;font-size:11px;line-height:1.2;color:var(--gold)}
+.vflow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:8px;background:var(--bg2);font-size:13px}
+.vgauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:8px;min-height:70px;background:var(--bg2);color:var(--ink);font-size:12px}
+.vg[aria-pressed=true],.vjar[aria-pressed=true]{border-color:var(--gold);background:var(--felt)}
+.vtip{font-size:13px;color:var(--gold);line-height:1.35;min-height:0}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}.vchips span{font-size:12.5px;padding:3px 9px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.vchips b{font-family:"IBM Plex Mono",monospace;font-weight:500}
+#ap .vchip{display:inline-block}
+.map{aspect-ratio:auto}
+.map .vmap svg{position:static;inset:auto;width:auto;height:auto}
+.vmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(66px,auto));gap:5px;padding:6px}
+.vblk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:6px 8px;border-radius:6px;min-height:0;overflow:hidden;border:1px solid rgba(0,0,0,.25);box-shadow:0 3px 0 rgba(0,0,0,.35);font:inherit;position:relative}
+.vblk b{font-size:12px;line-height:1.1}.vblk .o{font-size:10.5px;opacity:.8;line-height:1.1}.vblk .ic{margin-top:auto;display:flex;gap:4px;align-items:center}
+.vblk.war{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.16) 0 6px,transparent 6px 12px)}
+.vblk.sel{outline:3px solid var(--gold);outline-offset:-2px}
+.vhint{font-size:13px;color:var(--dim);margin-top:6px}
+.vsheet-wrap{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,14,10,.55)}
+.vsheet{background:var(--paper);color:#1b1b17;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:82vh;overflow:auto;display:grid;gap:10px;box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:vup .22s ease-out}
+@media(min-width:701px){.vsheet-wrap{align-items:center}.vsheet{border-radius:14px}}
+@keyframes vup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.vsheet h3{font-size:20px;color:#1b1b17}.vsheet .dim{color:#4b5a50}.vsheet .bad{color:#a01f36}.vsheet .small{font-size:13.5px}
+.vsheet button{background:#0e3a2c;color:#efe8d8;border-color:#0e3a2c;font-weight:700}
+.vsheet button.ghost{background:#f7f2e6;color:#0e3a2c;border-color:#b9ae95;font-weight:500}
+.vsheet button:disabled{background:#cfc7b3;color:#4b5a50;border-color:#cfc7b3;opacity:1}
+.vsheet select{background:#f7f2e6!important;color:#1b1b17!important;border-color:#b9ae95!important}
+.vsheet .tag{border-color:#8a8170;color:#3b3a33}.vsheet .tag.gold{border-color:#8a5a12;color:#6b4310}.vsheet .tag.hot{border-color:#a01f36;color:#a01f36}
+.vsh-top{display:flex;gap:12px;align-items:center}.vsh-top>div{flex:1}
+.vx{position:sticky;top:0;float:right;min-height:40px;width:40px;padding:0;border-radius:20px}
+.vstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.vstats div{background:#e2dccb;border-radius:8px;padding:6px 4px}.vstats .mono{font-size:15px}.vstats small{display:block;font-size:11px;color:#4b5a50}
+.vbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vacts button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:62px;padding:6px 4px;font-size:12.5px}
+.vlast{font-size:13.5px;padding:8px 10px;border-radius:8px;background:#e2dccb}.vlast.good{background:#d7ead3}.vlast.bad{background:#f6d5dc;color:#7a1426}
+.vpips{display:inline-grid;grid-template-columns:repeat(10,1fr);gap:3px;flex:1;min-width:120px}.vpips i{height:14px;border-radius:3px;background:#d0c7b2}.vpips i.on{background:#0e3a2c}
+.vpips.dk i{background:#0a2b21}.vpips.dk i.on{background:var(--paper)}
+.vodds{display:flex;align-items:center;gap:10px}.vodds b{font:400 24px "Alfa Slab One",serif}
+.vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.vtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:9px 8px;min-height:116px;border-radius:10px;background:rgba(6,30,22,.6);color:var(--ink);font:inherit}
+.vtile.own{background:var(--paper);color:#0e3a2c;border-color:var(--paper)}
+.vtile.lock{opacity:.5}.vtile .nm{font-size:12px;font-weight:700;line-height:1.15;min-height:28px}
+.vtile .lk{position:absolute;top:7px;right:7px;font:500 10px "IBM Plex Mono",monospace;color:var(--dim)}
+.vtile .bonus{position:absolute;top:7px;right:7px;font:500 10px "IBM Plex Mono",monospace;color:#8a5a12}
+.vtile:not(.own) .bonus{color:var(--gold)}
+.vbills{display:flex;gap:2px;align-items:flex-end;height:15px}.vbills i{width:6px;border-radius:1px;background:#9fd39a}.vtile.own .vbills i{background:#2f7a3a}
+.vlv{display:flex;gap:3px}.vlv i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}.vlv i.on{background:currentColor}
+.vlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);align-items:center;margin-bottom:10px}.vlegend span{display:flex;gap:4px;align-items:center}
+.vtable{position:relative;border-radius:999px/140px;background:radial-gradient(ellipse at 50% 40%,#1a5e47 0,#124a38 60%,#0d3a2b 100%);border:10px solid #5b2f1b;box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 10px 0 #3a1d12;padding:26px 22px;display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin:10px 0 22px}
+.vseat{display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:2px;min-height:0;width:66px;color:var(--ink);position:relative}
+.vseat span{font-size:11.5px;font-weight:700;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis}
+.vseat em{position:absolute;top:0;right:4px;background:var(--gold);color:#0e3a2c;font:700 10px "IBM Plex Mono",monospace;padding:1px 4px;border-radius:6px;font-style:normal}
+.vseat:hover:not(:disabled){filter:drop-shadow(0 0 6px var(--gold))}
+.voff{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.voff .item{flex-direction:row;align-items:center;gap:10px}
+.vjob{position:relative;overflow:hidden;border-radius:12px;border:1px solid #4f7f9e;background:#173a52;background-image:linear-gradient(rgba(143,180,227,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,227,.12) 1px,transparent 1px);background-size:18px 18px;padding:12px;display:grid;gap:10px;color:#efe8d8}
+.vjob .d{font-size:12.5px;color:#b8cde3}.vjob .lbl{font-size:11px;color:#b8cde3}
+.vjob3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;text-align:center}
+.vseats{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}.vseats div{display:flex;flex-direction:column;align-items:center;width:50px;font-size:10.5px;color:#cfe0f2;text-align:center;line-height:1.15}
+.vjob button.go{margin-left:auto;background:var(--paper);color:#0e3a2c;border-color:var(--paper);font-weight:700}
+.vjob button.go:disabled{background:#5d7486;color:#dfe8f0;border-color:#5d7486}
+.vjobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.vrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(6,30,22,.55);border:1px solid var(--line)}
+.vrow.on{border-color:var(--paper);background:rgba(239,232,216,.08)}.vrow>div{flex:1;min-width:0}.vrow .small{line-height:1.3}
+.vrow button.env{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.vrow button.env.on{background:var(--paper);color:#0e3a2c;border-color:var(--paper)}
+.vtug{position:relative;height:26px;border-radius:13px;overflow:hidden;display:flex;border:1px solid var(--line);margin:6px 0}
+.vtug b{display:block;height:100%}.vtug span{position:absolute;top:4px;font-size:12px;font-weight:700}
+.vrivals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.vriv{position:relative;display:grid;gap:6px}
+.vmen{display:flex;flex-wrap:wrap;gap:2px}
+.vstamp{position:absolute;top:12px;right:10px;transform:rotate(8deg);border:2px solid currentColor;font:400 12px "Alfa Slab One",serif;padding:1px 7px;border-radius:4px}
+.vbig{position:relative}
+.vbig .vstampbig{position:absolute;left:50%;top:70px;transform:translate(-50%,0) rotate(-8deg);border:4px solid currentColor;font:400 28px "Alfa Slab One",serif;padding:4px 16px;border-radius:6px;background:rgba(3,14,10,.55);white-space:nowrap;animation:vstamp .5s ease-out both}
+@keyframes vstamp{0%{transform:translate(-50%,0) scale(2.4) rotate(-14deg);opacity:0}60%{transform:translate(-50%,0) scale(.92) rotate(-8deg);opacity:1}100%{transform:translate(-50%,0) scale(1) rotate(-8deg)}}
+.vbooks{display:grid;gap:7px;margin:12px 0}
+.vbk{display:grid;grid-template-columns:24px minmax(0,1fr) 84px;gap:8px;align-items:center}
+.vbk .bar{position:relative;height:24px;background:rgba(0,0,0,.25);border-radius:4px;overflow:hidden}
+.vbk .bar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transform-origin:left;animation:vgrow .6s ease-out both}
+.vbk .bar span{position:absolute;left:7px;top:3px;font-size:12.5px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.vbk .mono{text-align:right;font-size:13px}
+@keyframes vgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.vtot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vtot div{border-radius:8px;padding:8px;text-align:center;background:var(--bg2)}
+.vdelta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}.vdelta span{font-size:12.5px;padding:3px 9px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.vdelta .up{border-color:var(--red);color:#ffb3c0}.vdelta .ok{border-color:#9fd39a;color:#c8efc3}
+.vscale{display:block;margin:6px auto}
+.vtact{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.vtact button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px}
+.vtact button .small{color:var(--dim)}
+.vtact button.used{border-color:var(--gold)}
+.journal p{display:flex;gap:8px;align-items:flex-start;border-left:0;padding-left:0}
+.journal p svg{flex:none;margin-top:2px}.journal p.bad svg{color:#ff9aab}.journal p.good svg{color:#9fd39a}.journal p svg{color:var(--dim)}
+.journal p>span{flex:1}
+.tabs button{display:inline-flex;align-items:center;gap:6px}
+.vend2{display:none}
+@media(max-width:700px){
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;margin:0;flex-wrap:nowrap;gap:0;background:#071f17;border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+ .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;font-size:10.5px;border:0;background:none;padding:4px 1px;color:var(--dim);min-height:52px}
+ .tabs button[aria-selected=true]{background:none;color:var(--gold)}
+ .tabs button .ln{display:none}
+ #game{padding-bottom:84px}
+ .vend2{display:flex;gap:10px;margin-top:16px}.vend2 button{flex:1}
+ .vjobs{grid-template-columns:1fr}
+}
+@media(min-width:701px){.tabs button .sn{display:none}}
+`;document.head.appendChild(st)}
+
+/* ---- bottom sheet ---- */
+function vOpen(fn){VS.sheet=fn;VS.sheetLog=G&&G.log[0];vDrawSheet()}
+function vClose(){VS.sheet=null;const w=$('vSheet');if(w)w.remove()}
+function vDrawSheet(){if(!VS.sheet||!G||G.over){vClose();return}
+ let w=$('vSheet');if(!w){w=document.createElement('div');w.id='vSheet';w.className='vsheet-wrap';w.innerHTML='<div class="vsheet" role="dialog" aria-modal="true"></div>';document.body.appendChild(w);w.addEventListener('click',e=>{if(e.target===w)vClose()})}
+ const l=G.log[0],last=l&&l!==VS.sheetLog?`<div class="vlast ${l.k}">${l.t}</div>`:'';
+ w.firstChild.innerHTML=`<button class="vx ghost" data-v="close" aria-label="Close">${vi('x',18)}</button>`+VS.sheet()+last;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VS.sheet&&!$('modal').classList.contains('on'))vClose()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
+ if(v==='close')return vClose();
+ if(v==='gauge'){VS.gauge=VS.gauge===b.dataset.k?null:b.dataset.k;return render()}
+ if(v==='hood')return vOpen(()=>vHoodSheet(+b.dataset.i));
+ if(v==='rk')return vOpen(()=>vRkSheet(b.dataset.id));
+ if(v==='fr')return vOpen(()=>vFrSheet(b.dataset.id));
+ if(v==='man')return vOpen(()=>vManSheet(+b.dataset.id));
+ if(v==='end'){if(!$('endBtn').disabled)endTurn()}
+});
+
+/* ---- 1. the boss's desk + chips + icon journal + icon tabs ---- */
+const _vRender=render;
+render=function(){
+ _vRender();
+ const mx=maxAP();
+ $('ap').innerHTML='<span class="small dim">Moves</span>'+Array.from({length:mx},(_,i)=>`<svg class="vchip" width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="${i<G.ap?'#e2405a':'none'}" stroke="#efe8d8" stroke-width="2"/><circle cx="13" cy="13" r="6" fill="none" stroke="${i<G.ap?'#efe8d8':'#2a6450'}" stroke-width="2" stroke-dasharray="3 3"/></svg>`).join('');
+ $('ap').setAttribute('aria-label',`${G.ap} of ${mx} moves left`);
+ let d=$('vDesk');if(!d){d=document.createElement('div');d.id='vDesk';d.className='vdesk';$('ledger').before(d)}
+ d.innerHTML=vDesk();
+ // map hint under the legend
+ let h=$('vHint');if(!h){h=document.createElement('div');h.id='vHint';h.className='vhint';$('legend').after(h)}
+ h.textContent=G.prison?'You run things from a cell. Tap a block to see it.':'Tap a block to see it, move in, or seat a captain.';
+ // tabs with icons
+ const SH={rackets:'Rackets',fronts:'Fronts',crew:'Crew',jobs:'Jobs',turf:'Turf',law:'Law',inside:'Inside',moves:'More'};
+ $('tabs').querySelectorAll('button').forEach(b=>{const k=b.dataset.tab;const ln=b.textContent;b.innerHTML=`${vi('t_'+k,20)}<span class="ln">${ln}</span><span class="sn">${SH[k]||ln}</span>`;b.setAttribute('aria-label',ln)});
+ // icon journal
+ $('journal').innerHTML=G.log.slice(0,40).map(l=>{const t=l.t,ic=/^RAID/.test(t)?'siren':/^ELECTION/.test(t)?'ballot':/^HEADLINE/.test(t)?'news':/^INDICTED|^Guilty|^Not guilty/.test(t)?'gavel':/^Job/.test(t)?'t_jobs':l.k==='good'?'check':l.k==='bad'?'x':'dot';
+  return `<p class="${l.k}">${vi(ic,18)}<span><b class="yr">${l.y}</b>${t}</span></p>`}).join('');
+ // second End button at the foot of the panel on phones
+ let e2=$('vEnd2');if(!e2){e2=document.createElement('div');e2.id='vEnd2';e2.className='vend2';$('panel').after(e2)}
+ e2.innerHTML=`<button class="primary" data-v="end" ${G.over||G.trial?'disabled':''}>End half-year</button>`;
+ if(VS.sheet)vDrawSheet();
+};
+function vNet(){
+ const inc=Object.entries(G.rk).reduce((s,[id,l])=>s+rkIncome(RK.find(r=>r.id===id),l),0)*(G.prison&&!(ubM()&&ubM().trait==='brains')?.75:1);
+ const honest=Object.keys(G.fr).reduce((s,id)=>s+FR.find(f=>f.id===id).inc,0),trib=G.empire.reduce((a,e)=>a+e.tribute,0);
+ const out=upkeep()+(G.pay.lawyer?payCost(PAY[4]):0);return{inc:inc+honest+trib,out}}
+function vDesk(){
+ const n=vNet(),net=n.inc-n.out,bills=Math.min(5,Math.ceil(Math.max(0,G.dirty)/4000)),bars=Math.min(5,Math.ceil(Math.max(0,G.clean)/5000));
+ let can=`<svg width="70" height="66" viewBox="0 0 74 70" aria-hidden="true"><rect x="14" y="8" width="46" height="58" rx="5" fill="#3b4a3f" stroke="#8a9a88" stroke-width="2"/><rect x="12" y="4" width="50" height="9" rx="3" fill="#6d7a6a"/>`;
+ for(let i=0;i<bills;i++)can+=`<rect x="${19+(i%2)*3}" y="${56-i*9}" width="34" height="7" rx="2" fill="${i%2?'#6f9e60':'#7fae6e'}"/>`;can+='</svg>';
+ let bank=`<svg width="70" height="66" viewBox="0 0 74 70" aria-hidden="true"><path d="M8 24L37 6l29 18z" fill="#d8cfba"/><rect x="12" y="26" width="50" height="5" fill="#efe8d8"/><rect x="16" y="33" width="7" height="26" fill="#efe8d8"/><rect x="51" y="33" width="7" height="26" fill="#efe8d8"/><rect x="10" y="60" width="54" height="6" fill="#efe8d8"/>`;
+ for(let i=0;i<bars;i++)bank+=`<path d="M${27+(i%2)*2} ${57-i*5}h18l-2-4h-14z" fill="#e9cf86" stroke="#8a6a1a" stroke-width=".8"/>`;bank+='</svg>';
+ const wc=washCap(),fee=Math.round(G.washFee*100);
+ const heatW=(44*G.heat/100).toFixed(1),sheets=Math.min(5,Math.ceil(G.fed/20)),hats=Math.round(G.respect/20);
+ let fed='';for(let i=0;i<sheets;i++)fed+=`<rect x="${6+i*3}" y="${4+(4-i)*0}" width="34" height="24" rx="2" fill="#d8cfba" stroke="#0e3a2c" transform="translate(0 ${i*1.5})"/>`;
+ const fhot=G.fed>55;
+ const gauges=[['heat','Heat',`<svg width="58" height="36" viewBox="0 0 58 40" aria-hidden="true"><rect x="4" y="16" width="44" height="10" rx="5" fill="#0e3a2c" stroke="#2a6450"/><rect x="4" y="16" width="${heatW}" height="10" rx="5" fill="#e2405a"/><circle cx="50" cy="21" r="7" fill="${G.heat>50?'#e2405a':'#8a3442'}"/></svg>`,G.heat],
+  ['fed','Fed file',`<svg width="58" height="36" viewBox="0 0 58 40" aria-hidden="true">${fed}<rect x="12" y="12" width="34" height="24" rx="2" fill="${fhot?'#c04a5a':'#c9a86a'}" stroke="#0e3a2c"/><rect x="18" y="18" width="20" height="4" fill="#0e3a2c" opacity=".5"/></svg>`,G.fed],
+  ['resp','Respect',`<svg width="58" height="36" viewBox="0 0 58 40" aria-hidden="true">${[0,1,2,3,4].map(j=>`<path d="M${2+j*11} 28h9l-1.5-7h-6zM${1+j*11} 28h11v2.5h-11z" fill="${j<hats?'#efe8d8':'none'}" stroke="#efe8d8" stroke-width="1.2"/>`).join('')}</svg>`,G.respect]];
+ const tips={heat:`Heat ${G.heat}. ${G.det.name} ${G.det.bought?'is on your payroll.':'is watching.'} The hotter it gets, the likelier a raid. Cops on the payroll and laying low cool it.`,
+  fed:`Federal file ${G.fed}. ${G.agent.name} ${G.agent.bought?'takes your money and steers the case away':fedStep()}. Past 55 an indictment can come.`,
+  resp:`Respect ${G.respect}. Union skim needs 40, buying the FBI agent needs 30. You can have ${madeCap()} made men.`,
+  dirty:`Dirty cash pays the crew and the payoffs. Fronts wash up to ${money(wc)} of it a half-year. Over $60,000 in shoeboxes and the IRS notices.`,
+  clean:`Clean money buys fronts and pays the lawyer. It counts in full toward your worth; dirty cash counts 60%.`};
+ const gb=([k,l,svg,v])=>`<button class="vg" data-v="gauge" data-k="${k}" aria-pressed="${VS.gauge===k}">${svg}<span>${l} <b class="mono">${v}</b></span></button>`;
+ return `<div class="vjars"><button class="vjar" data-v="gauge" data-k="dirty" aria-pressed="${VS.gauge==='dirty'}">${can}<span class="mono">${money(G.dirty)}</span><small>Dirty</small></button>
+  <div class="vpipe"><svg width="66" height="24" viewBox="0 0 64 26" aria-hidden="true"><path d="M4 13h46" stroke="${wc?'#e9cf86':'#2a6450'}" stroke-width="3" stroke-dasharray="6 4"/><path d="M48 5l10 8-10 8" fill="none" stroke="${wc?'#e9cf86':'#2a6450'}" stroke-width="3"/></svg>${wc?`washes ${money(wc)}<br>keeps ${100-fee}%`:'<span style="color:var(--dim)">no fronts<br>to wash</span>'}</div>
+  <button class="vjar" data-v="gauge" data-k="clean" aria-pressed="${VS.gauge==='clean'}">${bank}<span class="mono">${money(G.clean)}</span><small>Clean</small></button></div>
+ <div class="vflow"><span class="dim">Each half-year</span><span class="mono"><span style="color:#9fd39a">+${money(n.inc).slice(1)}</span> · <span style="color:#ff9aab">−${money(n.out).slice(1)}</span> = <b style="color:${net<0?'#ff9aab':'#efe8d8'}">${money(net)}</b></span></div>
+ <div class="vgauges">${gauges.map(gb).join('')}</div>
+ ${VS.gauge?`<div class="vtip">${tips[VS.gauge]}</div>`:''}
+ <div class="vchips"><span>${vi('t_crew',14)} Crew <b>${crewN()}/${crewCap()}</b></span><span>${vi('t_turf',14)} Turf <b>${turf()}/8</b></span>${G.empire.length?`<span>${vi('tribute',14)} Cities <b>${G.empire.length+1}</b></span>`:''}<span>${vi('star',14)} Score <b>${score().toLocaleString()}</b></span></div>`;
+}
+
+/* ---- 2. the map is the turf screen ---- */
+drawMap=function(){
+ const c=C(),pos=[[0,0,2,1],[2,0,1,1],[3,0,1,2],[0,1,1,2],[1,1,2,1],[1,2,1,1],[2,2,2,1],[0,3,4,1]];
+ const col=o=>o===0?'var(--you)':o===null?'var(--free)':`var(--r${o})`,txt=o=>o===0?'#0e3a2c':o===null?'#cfe0d6':'#14140f';
+ $('map').innerHTML=`<div class="vmap">${pos.map(([x,y,w,h],i)=>{const o=G.owner[i],pk=c.hoods[i][1],war=o&&G.rivals[o-1]&&G.rivals[o-1].war,cap=o===0&&G.caps[i]!==undefined;
+  return `<button class="vblk ${war?'war':''}" data-v="hood" data-i="${i}" style="grid-column:${x+1}/span ${w};grid-row:${y+1}/span ${h};background-color:${col(o)};color:${txt(o)}" aria-label="${c.hoods[i][0]}, ${o===0?'yours':o===null?'nobody’s':G.rivals[o-1].name}">
+  <b>${c.hoods[i][0]}</b><span class="o">${o===0?'yours':o===null?'open':G.rivals[o-1].name.replace(/^the /,'')}</span>
+  <span class="ic">${vi(pk,16)}${cap?vi('star',14):''}${war?vi('x',14,'#a01f36',2.5):''}</span></button>`}).join('')}</div>`;
+};
+function vHoodSheet(i){
+ const c=C(),P=power(),[h,pk]=c.hoods[i],pe=PERKS[pk],o=G.owner[i];
+ const tag=o===0?'<span class="tag gold">Yours</span>':o===null?'<span class="tag">Open</span>':`<span class="tag ${G.rivals[o-1].war?'hot':''}">${G.rivals[o-1].name}</span>`;
+ let body='';
+ if(o===0){const cp=G.men.find(m=>m.id===G.caps[i]),made=G.men.filter(m=>m.made&&m.id!==G.ub&&m.id!==G.cons&&(!Object.values(G.caps).includes(m.id)||m.id===G.caps[i]));
+  body=`<label class="small dim">Captain (made men only, +5% to every racket, holds the block harder)<select data-cap="${i}" style="font:15px 'Work Sans';min-height:44px;width:100%;border:1px solid;border-radius:6px;padding:6px;margin-top:4px"><option value="">${made.length?'Nobody':'No made men free'}</option>${made.map(m=>`<option value="${m.id}" ${cp&&cp.id===m.id?'selected':''}>${esc(m.name)} · loyalty ${m.loyal}</option>`).join('')}</select></label>${cp?`<div class="vsh-top">${vFace(cp,44)}<div class="small"><b>${esc(cp.name)}</b> runs this block.${cp.loyal<30?' <span class="bad">He’s been keeping more than his cut.</span>':''}</div></div>`:''}`}
+ else{const r=o===null?null:G.rivals[o-1],ally=G.rivals.some((x,j)=>x.alive&&x.ally&&j!==o-1);
+  const ch=o===null?cl(.6+P/40,0,.95):cl(P/(P+r.str)+.05+(ally?.15:0),.1,.9);
+  body=`<div class="small">${o===null?'Nobody runs it yet.':`${esc(r.boss)}’s people hold it.${r.ally?' Your ally.':' Taking it means war.'}`}</div>
+  ${r&&r.ally?'':`<div class="vodds">${vPips(ch)}<b>${pct(ch)}</b></div>`}
+  <div class="vbtns">${G.prison?'<span class="small dim">Not from a cell.</span>':r&&r.ally?'<span class="small dim">Allied. Hands off.</span>':`<button data-act="take" data-i="${i}" ${!G.ap||crewN()<3||(o===null&&cash()<2500)?'disabled':''}>${o===null?'Move in · $2,500':'Muscle in'}</button>${!G.ap?'<span class="small dim">No moves left</span>':crewN()<3?'<span class="small dim">Needs 3 men</span>':''}`}</div>`}
+ return `<div class="vsh-top">${vi(pk,34,'#8a5a12')}<div><h3>${h}</h3><div class="small"><b>${pe.n}</b> · ${pe.d}</div><div style="margin-top:4px">${tag}</div></div></div>${body}`;
+}
+pTurf=function(){
+ const c=C(),left=CITIES.filter(x=>x.id!==G.city&&!G.cityDone.includes(x.id));
+ const top=(turf()===8?`<div class="card" style="margin-bottom:16px;border-color:var(--gold)"><h2 style="margin-bottom:8px">${c.name} is yours</h2><p class="dim" style="margin:0 0 10px">${left.length?`Leave a made man in charge to send tribute, and take the family to a new city.`:'There are no cities left to take.'}</p>${left.length?`<button class="primary" data-act="movepick" ${G.prison||G.trial?'disabled':''}>Move on to a new city</button>`:''}</div>`:'')
+  +(G.empire.length?`<h3 style="margin-bottom:10px">Your other cities</h3><div class="vrivals">${G.empire.map((e,j)=>`<div class="item ${e.loyal<30?'warn':'own'}"><div class="vsh-top">${vi('tribute',30)}<div><h3>${e.city}</h3><div class="small dim">${esc(e.boss)}</div></div></div><div class="row"><span class="dim">Tribute</span><span class="mono">${money(e.tribute)}</span></div><span class="loy ${e.loyal<35?'low':''}" style="width:100%"><b style="width:${e.loyal}%"></b></span>${e.loyal<30?'<div class="small bad">Talking about going his own way.</div>':''}<div class="btns"><button class="sm" data-act="gift" data-i="${j}" ${cash()<2500?'disabled':''}>${vi('env',16)} Gift · $2,500</button></div></div>`).join('')}</div>`:'');
+ const rv=G.rivals.map((r,i)=>{const col=`var(--r${i+1})`;
+  if(!r.alive)return `<div class="item vriv" style="opacity:.55">${vPerson('boss',48,'#2a3a33')}<h3 class="dim">${r.name}</h3><span class="vstamp" style="color:var(--dim)">GONE</span></div>`;
+  const P2=PERS[r.pers],k=consM(),pc=Math.round((4000+r.str*400)*P2.cost*(k?.6:1)),ao=cl(P2.ally+(k?.15:0)+G.respect/200,.05,.9);
+  const men=Array.from({length:Math.min(r.str,30)},()=>`<svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><circle cx="5" cy="3" r="2.6" fill="${col}"/><rect x="1.5" y="6.5" width="7" height="7" rx="2" fill="${col}"/></svg>`).join('');
+  const blocks=G.owner.filter(o=>o===i+1).length;
+  return `<div class="item vriv ${r.war?'warn':r.ally?'own':''}">${vPerson('boss',52,col)}
+  <div><b>${esc(r.boss)}</b><div class="small dim">${r.name} · ${blocks} block${blocks===1?'':'s'}</div></div>
+  <div class="vmen" role="img" aria-label="${r.str} men">${men}</div>
+  <div class="small"><b>${P2.n}.</b> <span class="dim">${P2.d}</span></div>
+  <span class="vstamp" style="color:${r.war?'var(--red)':r.ally?'var(--gold)':'var(--dim)'}">${r.war?'WAR':r.ally?'ALLY':'PEACE'}</span>
+  <div class="btns">${r.war?`<button data-act="peace" data-i="${i}" ${!G.ap||cash()<pc?'disabled':''}>Sit-down · ${money(pc)}</button>`:r.ally?`<button data-act="split" data-i="${i}" ${!G.ap||cash()<splitCost()?'disabled':''}>Quiet split · ${money(splitCost())}</button>`:`<button data-act="ally" data-i="${i}" ${!G.ap||cash()<5000?'disabled':''}>Alliance · $5,000 · ${pct(ao)}</button>`}</div></div>`}).join('');
+ return top+`<div class="vrivals">${rv}</div><p class="small dim" style="margin:0">${vi('t_turf',16)} Tap a block on the map to move in or seat a captain.</p>`;
+};
+
+/* ---- 3. racket board (and fronts as storefronts) ---- */
+const RSHORT={numbers:'Numbers',book:'Bookmaking',prot:'Protection',loan:'Loans',boot:'Smokes & liquor',hijack:'Hijacking',cards:'Card rooms',chop:'Chop shop',union:'Union skim',smug:'Smuggling',counter:'Counterfeit',narc:'Narcotics'};
+function vRkWhy(r){const c=C(),lockY=r.year&&G.year<r.year,noCity=r.tag&&c[r.tag]===0,lockR=r.resp&&G.respect<r.resp;return lockY?`Not until ${r.year}`:noCity?`Nothing like that in ${c.name}`:lockR?`Needs ${r.resp} respect`:''}
+pRackets=function(){
+ const free=crewN()-crewUsed();
+ return `<div class="vlegend"><span><span class="vbills"><i style="height:9px"></i></span> take</span><span>${vFlame(10)} heat</span><span><span class="vlv"><i class="on"></i></span> level</span><span style="margin-left:auto;color:var(--ink)">${vi('t_crew',14)} <b class="mono">${Math.max(0,free)}</b> free men</span></div>
+ <div class="vtiles">${RK.map(r=>{const l=G.rk[r.id]||0,why=vRkWhy(r),pm=perkMul(r.id),inc=rkIncome(r,Math.max(1,l));
+  return `<button class="vtile ${l?'own':''} ${why&&!l?'lock':''}" data-v="rk" data-id="${r.id}" aria-label="${r.name}${l?', level '+l:''}">${vi(r.id,30)}<span class="nm">${RSHORT[r.id]}</span>
+  <span class="vbills">${Array.from({length:Math.min(6,Math.max(1,Math.ceil(inc/1800)))},(_,k)=>`<i style="height:${6+k*2}px"></i>`).join('')}<span style="width:5px"></span>${Array.from({length:Math.ceil(r.heat*Math.max(1,l)/3)},()=>vFlame(9)).join('')}</span>
+  <span class="vlv">${[0,1,2].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</span>
+  ${why&&!l?`<span class="lk">${why.replace('Not until ','').replace('Needs ','').replace(' respect',' resp').replace(/Nothing like that in .*/,'n/a')}</span>`:pm>1?`<span class="bonus">+${Math.round((pm-1)*100)}%</span>`:''}</button>`}).join('')}</div>`;
+};
+function vRkSheet(id){
+ const r=RK.find(x=>x.id===id),l=G.rk[r.id]||0,free=crewN()-crewUsed(),cost=l?r.cost*(l+1):r.cost,need=l?0:r.crew,pm=perkMul(r.id),why=vRkWhy(r);
+ return `<div class="vsh-top">${vi(r.id,38,'#0e3a2c')}<div><h3>${r.name}</h3><div class="small dim">${r.d}</div></div>${l?`<span class="tag gold">Level ${l}</span>`:''}</div>
+ <div class="vstats"><div><span class="mono">${money(rkIncome(r,Math.max(1,l)))}</span><small>take / half${l?'':' at L1'}</small></div><div><span class="mono" style="color:#a01f36">+${r.heat*Math.max(1,l)}${r.fed?` <small style="display:inline">fed +${r.fed*Math.max(1,l)}</small>`:''}</span><small>heat</small></div><div><span class="mono">${r.crew}</span><small>men</small></div></div>
+ ${pm>1?`<div class="small" style="color:#8a5a12">${vi('t_turf',14,'#8a5a12')} Your turf adds +${Math.round((pm-1)*100)}%</div>`:''}
+ <div class="vbtns">${why?`<span class="small dim">${why}</span>`:l<3?`<button data-act="rk" data-id="${r.id}" ${cash()<cost||free<need||!G.ap?'disabled':''}>${l?`Expand to level ${l+1}`:'Start it'} · ${money(cost)}</button>${!G.ap?'<span class="small dim">No moves left</span>':cash()<cost?`<span class="small dim">Short ${money(cost-cash())}</span>`:free<need?`<span class="small dim">Needs ${need} free men (${free} free)</span>`:''}`:'<span class="small dim">Maxed out</span>'}
+ ${l?`<button class="ghost" data-act="rkclose" data-id="${r.id}">Shut it down</button>`:''}</div>`;
+}
+const _vFronts=pFronts;
+pFronts=function(){
+ if(hasM('nofronts'))return _vFronts();
+ const wc=washCap();
+ return `<div class="vlegend"><span>${vi('wash',16)} washes a half-year (you keep ${100-Math.round(G.washFee*100)}%)</span><span style="margin-left:auto;color:var(--ink)">Total <b class="mono">${money(wc)}</b></span></div>
+ <div class="vtiles">${FR.map(f=>{const own=G.fr[f.id],lock=f.year&&G.year<f.year;
+  return `<button class="vtile ${own?'own':''} ${lock?'lock':''}" data-v="fr" data-id="${f.id}" aria-label="${f.name}">${vi(f.id,30)}<span class="nm">${f.name}</span>
+  <span class="vbills">${Array.from({length:Math.min(6,Math.ceil(f.cap/3500))},(_,k)=>`<i style="height:${6+k*1.5}px;background:#8fb4e3"></i>`).join('')}</span>
+  <span class="small mono">${own?'Yours':lock?'':money(f.cost)}</span>${lock?`<span class="lk">${f.year}</span>`:''}</button>`}).join('')}</div>`;
+};
+function vFrSheet(id){
+ const f=FR.find(x=>x.id===id),own=G.fr[f.id],lock=f.year&&G.year<f.year,dirtyOk=f.id===DIRTY_FRONT.id&&!Object.keys(G.fr).length;
+ return `<div class="vsh-top">${vi(f.id,38,'#0e3a2c')}<div><h3>${f.name}</h3><div class="small dim">Paid with clean money. ${f.note||''}</div></div>${own?'<span class="tag gold">Yours</span>':''}</div>
+ <div class="vstats"><div><span class="mono">${money(f.cap)}</span><small>washes / half</small></div><div><span class="mono">${money(f.inc)}</span><small>honest income</small></div><div><span class="mono">${money(f.cost)}</span><small>price</small></div></div>
+ <div class="vbtns">${own?'<span class="small dim">Already yours.</span>':lock?`<span class="small dim">Not until ${f.year}</span>`:`<button data-act="fr" data-id="${f.id}" ${G.clean<f.cost||!G.ap?'disabled':''}>Buy · ${money(f.cost)} clean</button>${G.clean<f.cost?`<span class="small dim">Short ${money(f.cost-G.clean)} clean</span>`:''}`}</div>
+ ${!own&&!lock&&dirtyOk?`<div class="vbtns"><button class="ghost" data-act="frdirty" data-id="${f.id}" ${G.dirty<DIRTY_FRONT.cost||!G.ap?'disabled':''}>Lean on the owner · ${money(DIRTY_FRONT.cost)} dirty</button><span class="small dim">First front only. Heat +${DIRTY_FRONT.heat}.</span></div>`:''}`;
+}
+
+/* ---- 4. the crew around the table ---- */
+pCrew=function(){
+ const u=ubM(),k=consM(),cap=crewCap(),rats=G.men.some(m=>m.rat);
+ const seat=(m,role,ic,d)=>`<div class="item ${m?'own':''}">${m?`<button class="vseat" data-v="man" data-id="${m.id}" style="width:auto">${vFace(m,46)}</button>`:`<span style="opacity:.6">${vi(ic,40)}</span>`}<div><b>${role}</b><div class="small dim">${m?esc(m.name):d}</div>${role==='Underboss'&&m&&m.loyal<40?'<div class="small bad">Not loyal enough for the extra move.</div>':''}</div></div>`;
+ const badge=m=>m.id===G.ub?'UB':m.id===G.cons?'C':Object.values(G.caps).includes(m.id)?'CAP':'';
+ return `<div class="voff">
+  ${seat(u,'Underboss','crown','Empty chair. A loyal one gives you a 4th move.')}
+  ${seat(k,'Consigliere','cons','Empty chair. Better sit-downs, deals, trials.')}
+  <div class="item"><span>${vi('plus',34)}</span><div><b>Recruit</b><div class="small dim">${money(recCost())} each · cap ${cap}</div><div class="btns" style="padding-top:4px">${[1,2,3].map(n=>`<button class="sm" data-act="recruit" data-n="${n}" ${!G.ap||cash()<recCost()*n||crewN()+n>cap?'disabled':''}>+${n}</button>`).join('')}</div></div></div>
+  <div class="item ${rats&&k?'warn':''}"><span>${vi('look',34)}</span><div><b>Vet the crew</b><div class="small dim">Catch a rat. Fed −6.</div>${rats&&k?`<div class="small bad">${esc(k.name.split(' ')[0])} thinks someone’s talking.</div>`:''}<div class="btns" style="padding-top:4px"><button class="sm" data-act="vet" ${!G.ap||cash()<2000?'disabled':''}>Vet · $2,000</button></div></div></div>
+ </div>
+ <div class="vtable">${G.men.map(m=>{const b=badge(m);return `<button class="vseat" data-v="man" data-id="${m.id}" aria-label="${esc(m.name)}, loyalty ${m.loyal}">${vFace(m,54)}<span>${esc(m.name.split(' ')[0])}</span>${b?`<em>${b}</em>`:''}</button>`}).join('')||'<p class="dim">Nobody left at the table.</p>'}</div>
+ <div class="vlegend" style="justify-content:center"><span>Ring = loyalty:</span><span style="color:#9fd39a">solid</span><span style="color:#e9cf86">shaky</span><span style="color:#ff9aab">may talk</span><span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#e2405a"/></svg> made (${madeN()} of ${madeCap()})</span><span>Tap a face</span></div>
+ ${G.jailed.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">${vi('t_inside',18)} Doing time</h3>${G.jailed.map(j=>`<div class="vrow" style="margin-bottom:6px">${vFace(j,36)}<div><b>${esc(j.name)}</b></div><span class="mono small">${Math.ceil(j.out/2)} yr</span></div>`).join('')}</div>`:''}`;
+};
+function vManSheet(id){
+ const m=G.men.find(x=>x.id===id);if(!m)return '<p class="dim">He’s gone.</p>';
+ const t=TRAITS[m.trait],caps=Object.entries(G.caps).filter(([h,x])=>x===m.id).map(([h])=>C().hoods[h][0]);
+ const mk=Math.round(2000*infl()),canMake=!m.made&&m.loyal>=60&&madeN()<madeCap()&&G.ap&&cash()>=mk;
+ const tags=[m.id===G.ub?'<span class="tag gold">Underboss</span>':'',m.id===G.cons?'<span class="tag gold">Consigliere</span>':'',m.made?'<span class="tag hot">Made</span>':'',...caps.map(h=>`<span class="tag gold">Captain · ${h}</span>`)].join(' ');
+ return `<div class="vsh-top">${vFace(m,64)}<div><h3>${esc(m.name)}</h3><div class="small dim">${m.age} years old</div>${tags?`<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${tags}</div>`:''}</div></div>
+ <div class="vsh-top">${vi(m.trait,26,'#0e3a2c')}<div class="small"><b>${t.n}</b> · ${t.d}</div></div>
+ <div class="vodds"><span style="flex:1;height:12px;border-radius:6px;background:#d0c7b2;overflow:hidden"><b style="display:block;height:100%;width:${cl(m.loyal,0,100)}%;background:${m.loyal>=50?'#2f7a3a':m.loyal>=35?'#b5891c':'#a01f36'}"></b></span><span class="mono">loyalty ${m.loyal}</span></div>
+ ${m.loyal<35?'<div class="small bad">Under 35 he may walk, or start talking to the feds.</div>':''}
+ <div class="vacts">
+  <button class="ghost" data-act="envelope" data-id="${m.id}" ${cash()<1000?'disabled':''}>${vi('env')}<span>Envelope $1k</span><span class="dim" style="font-size:11px">+15, no move</span></button>
+  ${m.made?'':`<button class="ghost" data-act="make" data-id="${m.id}" ${canMake?'':'disabled'}>${vi('made')}<span>Make him ${money(mk)}</span><span class="dim" style="font-size:11px">${m.loyal<60?'needs loyalty 60':madeN()>=madeCap()?'no room, needs respect':'uses a move'}</span></button>`}
+  ${m.id!==G.ub?`<button class="ghost" data-act="mkub" data-id="${m.id}">${vi('crown')}<span>Underboss</span></button>`:''}
+  ${m.id!==G.cons?`<button class="ghost" data-act="mkcons" data-id="${m.id}">${vi('cons')}<span>Consigliere</span></button>`:''}
+  <button class="ghost" data-act="cut" data-id="${m.id}">${vi('x')}<span>Cut loose</span></button>
+ </div>`;
+}
+
+/* ---- 5. heist cards ---- */
+const JICON={armored:'hijack',jewel:'cards',fight:'muscle',cigs:'boot',airport:'smug',rivalgame:'cards',contractor:'build',warehouse:'made',vault:'lock',bonds:'news'};
+pJobs=function(){
+ if(!G.jobs.length)return '<p class="dim">No work this half. Check back next turn.</p>';
+ return `<div class="vjobs">${G.jobs.map(id=>{const j=JOBS.find(x=>x.id===id),t=jobTeam(j),ok=t.length>=j.need,o=jobOdds(j,t),pay=j.pay*infl();
+  const seats=Array.from({length:j.need},(_,k)=>{const m=ok?t[k]:null;return `<div>${m?vFace(m,36):`<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="none" stroke="#cfe0f2" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`}<span>${m?esc(m.name.split(' ')[0])+(m.trait==='driver'?' · wheel':m.trait==='muscle'?' · muscle':''):'empty'}</span></div>`}).join('');
+  const dc=o>=.65?'#9fd39a':o>=.5?'#e9cf86':'#ff6b84';
+  return `<div class="vjob"><div class="vsh-top">${vi(JICON[j.id]||'t_jobs',40,'#cfe0f2',1.5)}<div><h3 style="font-size:17px">${j.name}</h3><div class="d">${j.d}</div></div></div>
+  <div class="vjob3"><div><div class="mono" style="font-size:17px;color:#9fd39a">~${money(pay)}</div><div class="lbl">the score</div></div>
+  <div><svg width="74" height="44" viewBox="0 0 74 44" aria-hidden="true"><path d="M7 40a30 30 0 0 1 60 0" fill="none" stroke="#0e2536" stroke-width="9"/>${ok?`<path d="M7 40a30 30 0 0 1 60 0" fill="none" stroke="${dc}" stroke-width="9" stroke-dasharray="${(94.2*o).toFixed(1)} 200"/>`:''}<text x="37" y="40" text-anchor="middle" font-family="Alfa Slab One" font-size="15" fill="#efe8d8">${ok?pct(o):'—'}</text></svg><div class="lbl">odds</div></div>
+  <div><div style="display:flex;justify-content:center;gap:1px;height:20px;align-items:flex-end">${Array.from({length:Math.ceil(j.heat/4)},()=>vFlame(11)).join('')}</div><div class="lbl">heat +${j.heat}${j.fed?` · fed +${j.fed}`:''}</div></div></div>
+  ${j.war?'<div class="small" style="color:#ffb3c0">Starts a war with whoever runs the game.</div>':''}
+  <div class="vseats">${seats}<button class="go" data-act="job" data-id="${j.id}" ${!ok||!G.ap?'disabled':''}>${ok?'Send them':'Need '+j.need+' men'}</button></div></div>`}).join('')}</div>`;
+};
+// result stamps on the story pop-ups (jobs, raids, verdicts)
+const _vScene=scene;
+scene=function(k,kicker,title,paras,btn){
+ const h=_vScene(k,kicker,title,paras,btn);
+ let s=null;
+ if(k==='car'&&JOBS.some(j=>j.name===kicker))s=title==='It goes wrong'?['IT WENT WRONG','#ff6b84']:['CLEAN GETAWAY','#9fd39a'];
+ else if(k==='raid')s=['RAIDED','#ff6b84'];
+ else if(kicker==='The verdict')s=['NOT GUILTY','#9fd39a'];
+ else if(kicker==='Sentenced')s=['GUILTY','#ff6b84'];
+ else if(k==='chair'&&kicker==='The ceremony')s=['MADE','#e9cf86'];
+ return s?h.replace('<div class="scene">',`<div class="scene vbig"><span class="vstampbig" style="color:${s[1]}">${s[0]}</span>`):h;
+};
+
+/* ---- 6. the law: envelopes and faces ---- */
+pLaw=function(){
+ const k=consM(),dc=Math.round(3000*infl()*cc()),ac=Math.round(25000*infl()*cc()),dOdds=cl(.7+(k?.1:0)+(G.exCop?.15:0),0,.95),aOdds=cl(.4+(k?.15:0),0,.8);
+ let parole='';
+ if(G.prison){const served=G.prison.total-G.prison.left,okP=served>=G.prison.total/3,pc=Math.round(20000*infl());
+  parole=`<div class="item warn"><div class="vsh-top">${vi('t_inside',34)}<div><h3>Grease the parole board</h3><div class="small dim">After a third of your sentence. ${pct(.5+(k?.1:0))} odds.</div></div></div><div class="btns">${okP?`<button data-act="parole" ${!G.ap||cash()<pc?'disabled':''}>Try it · ${money(pc)}</button>`:`<span class="small dim">Eligible in ${Math.ceil((G.prison.total/3-served)/2)} yr</span>`}</div></div>`}
+ const P=G.pol,a=G.admin,cdc=Math.round(5000*infl()),dd=Math.round(4000*infl()),po=polOdds();
+ const hall=`<div class="item ${a&&a.kind==='reform'?'warn':a?'own':''}"><div class="vsh-top">${vPerson('mayor',46)}<div><h3>City Hall</h3><div class="small dim">${a?(a.kind==='machine'?`Mayor ${a.name} is a friend: payoffs −20%, heat −2.`:`Reform mayor ${a.name}: heat +3, more raids.`):'Nobody there owes you yet.'}</div></div></div>
+  <div class="small"><b>Fall ${P.next} race</b></div>
+  <div class="vtug" role="img" aria-label="Machine wins ${pct(po)}"><b style="width:${po*100}%;background:var(--gold)"></b><b style="flex:1;background:#8fb4e3"></b><span style="left:8px;color:#0e3a2c">${P.machine.split(' ')[1]} ${pct(po)}</span><span style="right:8px;color:#14140f">${P.reform.split(' ')[1]}</span></div>
+  <div class="small dim">Gold takes envelopes. Blue is the reformer.${P.backing?` You've funded him ${P.backing}×.`:''}</div>
+  <div class="btns"><button class="sm" data-act="campaign" ${!G.ap||cash()<cdc||P.backing>=3?'disabled':''}>${vi('env',16)} Fund · ${money(cdc)}</button><button class="sm" data-act="dirt" ${!G.ap||cash()<dd||P.dirt?'disabled':''}>${vi('news',16)} Dig dirt · ${money(dd)}</button></div></div>`;
+ const det=`<div class="item ${G.det.bought?'own':''}"><div class="vsh-top">${vPerson('det',46)}<div><h3>${G.det.name}</h3><div class="small dim">Your heat. Bought, he cools it and tips you before raids.</div></div></div>
+  ${G.det.bought?`<div class="row"><span class="dim">Per half</span><span class="mono">${money(detCost())}</span></div><div class="btns"><button class="sm" data-act="detstop">Stop paying</button></div>`:hasM('honest')?'<div class="small bad">Honest Department: he won’t take a dime.</div>':`<div class="vodds">${vPips(dOdds,1)}<b style="font-size:18px">${pct(dOdds)}</b></div><div class="btns"><button class="sm" data-act="detbuy" ${!G.ap||cash()<dc?'disabled':''}>${vi('env',16)} Offer · ${money(dc)}</button><span class="small dim">No: heat +15</span></div>`}</div>`;
+ const ag=`<div class="item ${G.agent.bought?'own':''}"><div class="vsh-top">${vPerson('fbi',46)}<div><h3>${G.agent.name}</h3><div class="small dim">The FBI. Bought: the file grows half as fast.</div></div></div>
+  ${G.agent.bought?`<div class="row"><span class="dim">Per half</span><span class="mono">${money(agentCost())}</span></div><div class="btns"><button class="sm" data-act="agstop">Stop paying</button></div>`:`<div class="vodds">${vPips(aOdds,1)}<b style="font-size:18px">${pct(aOdds)}</b></div><div class="btns"><button class="sm" data-act="agbuy" ${!G.ap||cash()<ac||G.respect<30?'disabled':''}>${vi('env',16)} Offer · ${money(ac)}</button><span class="small dim">${G.respect<30?'Needs 30 respect':'No: fed +25'}</span></div>`}</div>`;
+ const PK={beat:'cop',capt:'capt',judge:'judge',pol:'pol',lawyer:'lawyer'};
+ const ladder=PAY.map(p=>{const on=!!G.pay[p.id],hon=p.id==='capt'&&hasM('honest')&&!on;
+  return `<div class="vrow ${on?'on':''}">${vPerson(PK[p.id],44)}<div><b>${p.name}</b><div class="small dim">${p.d}</div></div><div style="text-align:right;flex:none"><div class="mono small">${money(payCost(p))}</div><button class="sm env ${on?'on':''}" data-act="pay" data-id="${p.id}" ${hon?'disabled':''} aria-pressed="${on}">${vi('env',16)} ${on?'Paying':'Pay'}</button></div></div>`}).join('');
+ return `<div class="items" style="margin-bottom:14px">${parole}${det}${ag}${hall}</div>
+ <h3 style="margin:4px 0 8px">The envelope list <span class="small dim" style="font-family:'Work Sans'">every half-year · no move</span></h3><div style="display:grid;gap:6px">${ladder}</div>`;
+};
+
+/* ---- 7. the half-year books ---- */
+const _vEnd=endTurn;
+endTurn=function(){if(G&&!G.over&&!G.trial)VS.pre={heat:G.heat,fed:G.fed,respect:G.respect,crew:crewN(),turf:turf()};vClose();return _vEnd()};
+summary=function(lines){
+ const pre=VS.pre||{};
+ show(()=>{const max=Math.max(1,...lines.filter(l=>l[1]!==null).map(l=>Math.abs(l[1])));
+  const ic=a=>/Racket/.test(a)?'t_rackets':/Honest/.test(a)?'t_fronts':/Tribute/.test(a)?'tribute':/Cell/.test(a)?'t_inside':/payroll|Payroll/.test(a)?'pay':/Payoffs|Lawyer/.test(a)?'env':/Wash|clean/.test(a)?'wash':/raid/.test(a)?'siren':/MISSED/.test(a)?'x':'dot';
+  const rows=lines.map(([a,b])=>{const lab=a.replace(/^\s*…/,'').trim();if(b===null)return `<div class="vbk"><span style="color:#ff9aab">${vi('x',20)}</span><div class="small bad" style="grid-column:2/4">${lab}</div></div>`;
+   const col=b<0?'#c04a5a':/clean/i.test(a)?'#5f9e8a':'#4f8f44';
+   return `<div class="vbk"><span>${vi(ic(a),20)}</span><div class="bar"><b style="width:${(Math.abs(b)/max*100).toFixed(1)}%;background:${col}"></b><span>${lab}</span></div><span class="mono" style="color:${b<0?'#ff9aab':'#c8efc3'}">${b<0?'−':'+'}${money(Math.abs(b)).slice(1)}</span></div>`}).join('');
+  const dlt=(n,a,b,badUp)=>{if(a===undefined)return `<span>${n} ${b}</span>`;const d=b-a;return `<span class="${d===0?'':(d>0)===badUp?'up':'ok'}">${n} ${a} → ${b}</span>`};
+  modal(`<h2>${G.half?'Spring':'Fall'} ${G.half?G.year:G.year-1} on the books</h2><div class="vbooks">${rows}</div>
+  <div class="vtot"><div><div class="small dim">Dirty now</div><div class="mono" style="font-size:18px">${money(G.dirty)}</div></div><div><div class="small dim">Clean now</div><div class="mono" style="font-size:18px">${money(G.clean)}</div></div></div>
+  <div class="vdelta">${dlt('Heat',pre.heat,G.heat,true)}${dlt('Fed',pre.fed,G.fed,true)}${dlt('Respect',pre.respect,G.respect,false)}${dlt('Crew',pre.crew,crewN(),false)}${dlt('Turf',pre.turf,turf(),false)}</div>
+  <button class="primary" data-close>${G.trial?'To the courthouse':'Back to work'}</button>`)});
+};
+
+/* ---- 8. the trial as scales ---- */
+const TICON={juror:'env',witness:'muscle',mistrial:'gavel',stand:'person',plea:'pen'};
+renderTrial=function(){
+ const t=G.trial,o=trialOdds(),left=2-t.used.length,ang=((o-.5)*40).toFixed(1); // heavier "guilty" side goes down
+ const scale=`<svg class="vscale" width="260" height="150" viewBox="0 0 260 150" role="img" aria-label="${pct(o)} chance of conviction">
+  <rect x="124" y="30" width="12" height="104" fill="#c9a86a"/><rect x="90" y="132" width="80" height="10" rx="3" fill="#c9a86a"/><circle cx="130" cy="28" r="7" fill="#e9cf86"/>
+  <g transform="rotate(${ang} 130 30)" style="transition:transform .6s"><rect x="30" y="27" width="200" height="6" rx="3" fill="#e9cf86"/>
+   <g transform="rotate(${-ang} 40 30)"><path d="M40 30L18 78M40 30L62 78" stroke="#e9cf86" stroke-width="1.5"/><path d="M10 78h60a30 12 0 0 1-60 0z" fill="#8fb4e3"/><text x="40" y="104" text-anchor="middle" font-family="Work Sans" font-weight="700" font-size="12" fill="#efe8d8">WALK</text></g>
+   <g transform="rotate(${-ang} 220 30)"><path d="M220 30L198 78M220 30L242 78" stroke="#e9cf86" stroke-width="1.5"/><path d="M190 78h60a30 12 0 0 1-60 0z" fill="#e2405a"/><text x="220" y="104" text-anchor="middle" font-family="Work Sans" font-weight="700" font-size="12" fill="#efe8d8">GUILTY</text></g></g></svg>`;
+ modal(`<div class="scene"><div class="kicker">United States v. ${esc(G.boss)}</div><h2>Charged with ${t.charge}</h2>
+ ${scale}<div style="text-align:center"><span class="odds">${pct(o)}</span> <span class="dim">chance of conviction</span></div>
+ <div class="small dim" style="text-align:center">${G.pay.judge?vi('gavel',14)+' The judge owes you.':'The judge has never heard of you.'} ${G.pay.lawyer?' · Lawyer on retainer.':''}</div>
+ ${t.notes.map(n=>`<p class="small" style="margin:6px 0">${vi('dot',12)} ${n}</p>`).join('')}
+ <div class="small" style="margin-top:10px;color:var(--gold)">${left?`Pick ${left} more move${left>1?'s':''}`:'No more tricks.'}</div>
+ <div class="vtact">${TACT.map(x=>`<button data-trial="${x.id}" class="${t.used.includes(x.id)?'used':''}" ${t.used.includes(x.id)||!left||!x.ok()?'disabled':''}>${vi(TICON[x.id],22)}<b>${x.n}</b><span class="small">${x.d()}</span></button>`).join('')}</div>
+ <button class="primary" data-verdict>Hear the verdict</button></div>`);
+};
+
+/* ---- toasts sit above the phone tab bar ---- */
+toast=function(t){const d=document.createElement('div');d.textContent=t;d.style.cssText=`position:fixed;bottom:${innerWidth<=700?92:20}px;left:50%;transform:translateX(-50%);background:var(--paper);color:#0e3a2c;padding:10px 16px;border-radius:8px;z-index:20;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+/* ===== end visual layer ===== */
 
 /* ---------- wiring ---------- */
 document.addEventListener('click',e=>{
