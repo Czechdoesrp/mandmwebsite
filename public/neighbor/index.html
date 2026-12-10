@@ -2304,6 +2304,582 @@ function adminScreen(){
  <div class="row" style="margin-top:16px;justify-content:center"><button class="btn" onclick="VIEW='title';render()">← Back to the game</button></div>
  </div></div>`;
 }
+/* ================= visual layer (2026-12) =================
+   Draws the screens as pictures: a house scene with icon gauges, a one-row planner, closeness rings,
+   a night-out map, evidence boxes with a year slider, picture event cards, pop-up toasts, picture shops,
+   and app-style bottom tabs on phones. Only screens change: the rules, randomness and scoring are untouched. */
+const VI={
+ work:'M4 8h16v11H4z M9 8V5h6v3 M4 13h16',school:'M2 9l10-5 10 5-10 5z M6 11v5c3 2 9 2 12 0v-5',dating:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+ friends:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 .7 3 3 3 6',family:'M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-5h4v5',
+ rest:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',secret:'M3 10h7l5-4v12l-5-4H3z M18 9l3-2 M18 12h3 M18 15l3 2',
+ plan:'M4 5h16v15H4z M4 10h16 M9 3v4 M15 3v4',home:'M3 11l9-7 9 7 M5 10v10h14V10',files:'M3 7h18v13H3z M3 7l2-3h14l2 3 M9 12h6',diary:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M9 8h6',
+ heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',star:'M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.2-5.4 3.2 1.3-6-4.5-4 6-.6z',
+ flame:'M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-6 6-6 9-1-1-2-2-2-4-2 2-1 6-1 7 0 4 3 7 7 7z',tool:'M3 9h18v10H3z M8 9V6h8v3 M3 13h18',shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
+ print:'M8 21c-1-3-1-6 0-9 M12 21c-1-4-1-9 1-12 M16 20c1-3 1-7 0-10 M6 9a7 7 0 0 1 12 0',bio:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+ vehicle:'M3 15l2-6h14l2 6v4H3z M7 19v2 M17 19v2 M3 15h18',witness:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',digital:'M7 2h10v20H7z M11 18h2',
+ moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',sun:'M12 3v2 M12 19v2 M5 5l1.5 1.5 M17.5 17.5L19 19 M3 12h2 M19 12h2 M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+ suitcase:'M5 8h14v12H5z M9 8V5h6v3 M9 8v12 M15 8v12',cash:'M3 7h18v10H3z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',cabin:'M3 12l9-7 9 7 M5 11v9h14v-9 M9 20v-5h6v5 M17 5v4',
+ scales:'M12 3v18 M6 21h12 M4 7h16 M6 7l-3 7h6z M18 7l-3 7h6z',hand:'M7 11V6a2 2 0 0 1 4 0v5 M11 10V4a2 2 0 0 1 4 0v6 M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-14 0v-3a2 2 0 0 1 4 0',
+ glove:'M6 14V7a2 2 0 0 1 4 0v4 M10 11V5a2 2 0 0 1 4 0v6 M14 11V7a2 2 0 0 1 4 0v7c0 4-3 7-6 7s-6-3-6-6 M5 20h14',lens:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-5-5 M8 11h6 M11 8v6',
+ party:'M4 20l4-12 8 8z M14 4l1 3 M19 9l-3 1 M17 3l-1 2 M20 5l-2 1',lily:'M12 21V11 M12 11c-3 0-5-3-5-7 3 0 5 2 5 5 0-3 2-5 5-5 0 4-2 7-5 7z M8 17c2 0 4 1 4 4',
+ paper:'M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 13h7 M7 16h4',scope:'M9 3h4v8H9z M11 11v3 M6 21h12 M8 17a6 6 0 0 0 10-4',fish:'M3 12c3-4 9-5 13 0-4 5-10 4-13 0z M16 12l5-3v6z',
+ alert:'M12 9v4 M12 17h.01 M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',store:'M3 9l2-5h14l2 5 M4 9v11h16V9 M3 9h18 M9 20v-6h6v6',
+ x:'M6 6l12 12M18 6L6 18',pin:'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z M12 12a2 2 0 1 0 0-4',ring:'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M9 3h6l-3 6z',baby:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M6 21c0-4 3-7 6-7s6 3 6 7',
+ chat:'M4 5h16v11H9l-5 4z M9 10h6',key:'M8 15a4 4 0 1 1 3-7l9 0v3h-3v3h-3l-3-1a4 4 0 0 1-3 2z',grave:'M7 21V9a5 5 0 0 1 10 0v12 M4 21h16 M12 10v5 M10 12h4'
+};
+function vic(n,sz,col,sw){return `<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="none" stroke="${col||'currentColor'}" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${VI[n]||VI.plan}"/></svg>`;}
+const VCOL={work:'#2d6a64',school:'#b7841f',dating:'#c4685a',friends:'#4f76ab',family:'#5a8f5a',rest:'#7d6fa6',secret:'#a7392d'};
+let VNIGHT=false,VBRUSH='work',VSTRIP=null,VSEL=null,VYEAR=null,VCASE=null,VSEENCASE=null;
+
+/* ---------- styles ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+.vtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 8px}
+.vtop .ttl{font-family:'DM Serif Display',serif;font-size:22px;line-height:1;color:var(--teal)}.vtop .ttl i{color:var(--brick)}
+.vtop .who2{font-size:12px;color:var(--muted);margin-top:3px}
+.vchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vchip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.vchip.dk{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.vscene{position:relative;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#cfe3dc}
+.vscene svg.sc{display:block;width:100%;height:auto}
+.vscene .tgl{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.vscene .tags{position:absolute;left:8px;bottom:8px;display:flex;gap:5px;flex-wrap:wrap;right:60px}
+.vscene .tags span{background:rgba(251,247,238,.92);border-radius:8px;padding:2px 7px;font-size:11px;font-weight:700}
+.vscene .tags span.r{background:rgba(167,57,45,.92);color:#fff}
+@keyframes vlite{0%,49%{fill:#d2483a}50%,100%{fill:#4f76ab}}.vlite{animation:vlite .8s infinite}
+.vgauges{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px 0 4px}
+.vg{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:2px;font:inherit;cursor:pointer;min-height:44px;color:var(--ink)}
+.vg .gb{width:100%;height:6px;border-radius:3px;background:#dccfb6;overflow:hidden}.vg .gb i{display:block;height:100%;border-radius:3px;transition:width .5s}
+.vg .gl{font-size:11px;font-weight:700;color:var(--muted)}
+.vnav{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.vnav button{position:relative;display:flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;border:2px solid var(--ink);background:#eadfc8;color:var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer}
+.vnav button.on{background:var(--ink);color:var(--card)}.vnav button.nt{background:var(--night);color:var(--nink)}.vnav button.nt.on{background:var(--brick);border-color:var(--brick)}
+.vnav .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--brick);border:2px solid var(--card);animation:vpulse 1s infinite}
+@keyframes vpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.vstrip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:10px 0}
+.vslot{height:40px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .08s,background .15s}
+.vslot:active{transform:scale(.9)}.vslot.empty{background:transparent;border-style:dashed;border-color:#c9b994}
+.vbrushes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.vbr{height:58px;border-radius:12px;border:2px solid var(--line);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;font:inherit;color:var(--ink)}
+.vbr b{font-size:17px;line-height:1;color:var(--ink)}.vbr.on{background:#fff}.vbr:disabled{opacity:.3;cursor:not-allowed}
+.vdesc{font-size:13px;margin:8px 0 2px;min-height:19px}
+.grid>.col{min-width:0}.vpre{min-width:0;display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.vbig{display:flex;gap:8px;margin-top:12px}
+.vbig .btn{flex:1;min-height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.vbig .btn.dk{background:var(--night);color:#f0c9bd;border-color:#0d111c;box-shadow:2px 2px 0 #0d111c}
+.vnote{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:8px}
+.vrecent div{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.vrecent div:last-child{border:0}
+.vrecent svg{flex:none;margin-top:1px}
+.vrings{position:relative;width:100%;max-width:440px;aspect-ratio:1/1;margin:6px auto 0}
+.vrings svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.vface{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s;font:inherit}
+.vface .fc{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:'DM Serif Display',serif;font-size:19px;color:var(--ink)}
+.vface.on{transform:translate(-50%,-50%) scale(1.15);z-index:3}.vface.on .fc{border-width:3px;box-shadow:0 3px 0 var(--ink)}
+.vface .eb{position:absolute;right:-6px;top:-4px;width:22px;height:22px;border-radius:50%;border:2px solid var(--card);display:grid;place-items:center}
+.vface .eb.l2{animation:vblink 1.2s infinite}@keyframes vblink{50%{opacity:.45}}
+.vface .nm{font-size:11px;font-weight:700;color:var(--ink);background:rgba(243,234,215,.92);border-radius:5px;padding:0 4px;margin-top:2px;white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+.vface.seen .fc{opacity:.75}
+.vlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--muted)}.vlegend span{display:flex;gap:4px;align-items:center}
+.vpcard{border:2px solid var(--ink);border-radius:18px;background:var(--card);padding:12px 14px;box-shadow:0 4px 0 var(--ink);margin-top:10px}
+.vpcard .hd{display:flex;gap:10px;align-items:center}
+.vpill{font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.vfiles .card{margin-bottom:12px}
+.vlamps{display:flex;gap:4px}.vlamps i{width:14px;height:14px;border-radius:50%;background:#3a4360;display:block}
+.vtrack{position:relative;height:40px;margin:6px 10px 0}.vtrack:before{content:'';position:absolute;left:0;right:0;top:18px;height:2px;background:#3a4360}
+.vtech{position:absolute;top:0;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #3a4360;background:#1b2131;transition:all .3s}
+.vtech.has{border-color:#d8a137;background:#3b3320}
+input.vyear{width:100%;accent-color:#d8a137;height:30px;padding:0;border:0;background:none}
+.vshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}
+.vbox{position:relative;height:136px;border-radius:4px;border:2px solid #6e5532;background:#c4a574;padding:0;overflow:hidden;text-align:left;cursor:pointer;font:inherit;transition:transform .2s;color:#2a2420}
+.vbox.on{border:3px solid #f0c9bd;transform:translateY(-4px)}
+.vbox .lid{height:16px;background:#a7834f;border-bottom:2px solid #6e5532}
+.vbox .lb2{padding:6px 6px 0;font-family:'Old Standard TT',serif;font-size:13px;font-weight:700;line-height:1.1}
+.vbox .wh{display:block;font-family:Karla,sans-serif;font-weight:400;font-size:11px;color:#4d3f2e;margin-top:2px}
+.vbox .stp{position:absolute;left:6px;bottom:18px;border:2px solid;font-weight:700;font-size:11px;letter-spacing:.06em;padding:1px 5px;transform:rotate(-10deg);animation:vstamp .4s ease-out}
+@keyframes vstamp{0%{transform:scale(2) rotate(-14deg);opacity:0}70%{transform:scale(.95) rotate(-10deg);opacity:1}100%{transform:scale(1) rotate(-10deg)}}
+.vbox .pg{position:absolute;left:6px;right:6px;bottom:6px;height:6px;border-radius:3px;background:#6e5532;overflow:hidden}.vbox .pg i{display:block;height:100%}
+.vbox .gw{position:absolute;inset:0;pointer-events:none;transition:background .4s}
+.vopen{background:#d8c9a3;color:#2a2420;border-radius:6px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.35);margin-top:12px;animation:vup .25s ease-out}
+@keyframes vup{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.vitems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.vitem{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:11px;font-weight:700;line-height:1.1}
+.vitem .rg{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#efe4cc;box-sizing:border-box;transition:border .3s}
+.vsrc{display:grid;grid-template-columns:22px 1fr 38px;gap:4px 8px;align-items:center;font-size:12px;margin:6px 0}
+.vsrc .b{height:7px;background:#bfae86;border-radius:4px;overflow:hidden}.vsrc .b i{display:block;height:100%;background:#7a5a2e}
+.mbox.vsheet{max-width:520px}
+.vmap{position:relative;border-radius:14px;overflow:hidden;border:1px solid #3a4360;margin:6px 0}
+.vmap svg{display:block;width:100%;height:auto}
+.vpin{position:absolute;transform:translate(-50%,-80%);background:none;border:0;padding:4px;min-width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s;font:inherit}
+.vpin.on{transform:translate(-50%,-80%) scale(1.15)}.vpin span{font-size:11px;font-weight:700;color:var(--nink);background:#0d1018cc;border-radius:6px;padding:1px 5px;margin-top:-2px;white-space:nowrap}
+.vpin.off span{color:#7d849c}
+.vcares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vcare{min-height:100px;border-radius:14px;border:2px solid #3a4360;background:var(--night2);color:var(--nink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;cursor:pointer;padding:6px}
+.vcare.on{border-color:#f0c9bd;background:#3b2730}.vcare:disabled{opacity:.38;cursor:not-allowed}.vcare b{font-size:14px}.vcare span{font-size:11.5px;color:var(--nmuted);text-align:center}
+.vrisk{display:flex;gap:12px;align-items:center;background:var(--night2);border-radius:14px;padding:10px 12px;margin-top:10px}
+.vlbl{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--nmuted);margin-top:10px}
+.vtog{-webkit-text-fill-color:currentColor;display:inline-flex;gap:6px;align-items:center;border:2px solid #3a4360;border-radius:999px;padding:6px 12px;background:transparent;color:var(--nink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin:8px 6px 0 0;min-height:40px}
+.vtog.on{border-color:#f0c9bd;background:#3b2730}
+.vchipn{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:#f0c9bd;margin:8px 8px 0 0}
+.vmorn{text-align:center;margin:-4px 0 8px}.vmorn .tm{font-family:'DM Serif Display',serif;font-size:56px;color:#f0c9bd;line-height:1}
+.vmorn .tr{display:flex;gap:14px;justify-content:center;margin-top:10px}.vmorn .tr div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--nmuted)}
+.mbox.vev{padding:0;overflow:hidden}.mbox.vev .vpic{height:120px;display:grid;place-items:center;border-bottom:2px solid var(--ink)}
+.mbox.vev .vin{padding:14px 18px 18px}.mbox.vev.dark .vpic{border-color:#0d111c}
+.mbox.vev .choices .btn{min-height:48px;border-radius:14px}
+#vtoasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:2500;display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
+.vtoast{pointer-events:auto;display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;cursor:pointer;animation:vup .2s ease-out}
+.vtoast .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.vtoast .tt{font-weight:700;font-size:14px}.vtoast .tx{font-size:13px;color:var(--muted)}
+.vads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.vad{border:1.5px solid #2a2420;background:#fffdf6;padding:8px;font-family:'Old Standard TT',serif;display:flex;flex-direction:column;gap:4px}
+.vad .t{font-weight:700;font-size:14px;line-height:1.1}.vad .e{font-size:12px;font-style:italic}.vad .p{font-family:Karla,sans-serif;font-weight:700;font-size:13px}
+.vad .ics{display:flex;gap:4px;align-items:center;min-height:18px}.vad .btn{margin-top:auto;font-family:Karla,sans-serif}
+.vpaper{font-family:'Old Standard TT',serif;text-align:center;border-bottom:3px double var(--ink);font-weight:700;font-size:22px;letter-spacing:.06em;padding-bottom:4px}
+.vstores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.vstore{border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.vstore .aw{height:16px;background:repeating-linear-gradient(90deg,var(--c) 0 14px,#fbf7ee 14px 28px);border-bottom:2px solid var(--ink)}
+.vstore .bd{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}.vstore .bd b{font-size:14px}.vstore .bd .s{font-size:12px;color:var(--muted)}
+.vhomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.vhome{border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:stretch;background:var(--card)}
+.vhome.mine{border-color:var(--teal);box-shadow:0 3px 0 var(--teal)}.vhome .pic{height:84px;display:flex;align-items:flex-end;justify-content:center}
+.vhome b{font-size:14px}.vhome .s{font-size:12px;color:var(--muted)}
+.vtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vtile{border:2px solid var(--line);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--card)}
+.vtile b{font-size:13px}.vtile .s{font-size:11.5px;color:var(--muted)}
+.vstack{display:flex;height:22px;border-radius:8px;overflow:hidden;border:2px solid var(--ink);margin:8px 0 4px}.vstack i{display:block;height:100%}
+.vflow{display:grid;grid-template-columns:64px 1fr 70px;gap:6px;align-items:center;font-size:12.5px;margin:4px 0}.vflow .b{height:12px;border-radius:6px}
+.vdeg{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin:8px 0}.vdeg i{height:10px;border-radius:2px;background:#e5d9c2;display:block}.vdeg i.on{background:var(--mustard)}
+.vjob{display:flex;gap:12px;align-items:center}.vjob .bg2{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex:none;border:2px solid var(--ink)}
+.vlog div{display:flex;gap:8px;align-items:flex-start}
+@media(min-width:701px){.vscenewrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:stretch}.vgauges{grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;gap:10px}.vg .gl{font-size:12px}}
+@media(max-width:700px){
+ .wrap.vw{padding-bottom:150px}
+ .vnav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;gap:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(8px + env(safe-area-inset-bottom,0px))}
+ .vnav button{flex-direction:column;gap:1px;border:0;background:none;border-radius:10px;padding:6px 0;font-size:11px;color:var(--muted);min-height:50px}
+ .vnav button.on,.vnav button.nt.on{background:none;color:var(--brick)}.vnav button.nt{background:none;color:var(--muted)}
+ .vnav .dot{top:2px;right:calc(50% - 18px)}
+ .foot.vfoot{bottom:calc(62px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(251,247,238,.97)}
+ .modal.vsh{align-items:flex-end;padding:0}.modal.vsh .mbox{border-radius:22px 22px 0 0;max-height:94vh;box-shadow:none;border-bottom:0;animation:vup .25s ease-out}
+ .vcard-r{display:none}
+}
+`;document.head.appendChild(st);})();
+
+/* ---------- pop-up toasts ---------- */
+const VTQ=[];let VTON=null;
+function popToast(t,x,o){VTQ.push([t,x,o||{}]);if(VTQ.length>4)VTQ.splice(0,VTQ.length-4);if(!VTON)vNextToast();}
+function vNextToast(){const w=$('#vtoasts')||(()=>{const e=document.createElement('div');e.id='vtoasts';e.setAttribute('aria-live','polite');document.body.appendChild(e);return e;})();
+ w.innerHTML='';VTON=null;const q=VTQ.shift();if(!q)return;const [t,x,o]=q;
+ const d=document.createElement('div');d.className='vtoast';
+ d.innerHTML=`<div class="ic" style="background:${o.col||'#2d6a64'}">${vic(o.icon||'star',20,'#fff',2.2)}</div><div style="flex:1;min-width:0"><div class="tt">${t}</div>${x?`<div class="tx">${x}</div>`:''}</div>${VTQ.length?`<span class="vpill" style="background:#7b6f61">+${VTQ.length}</span>`:''}`;
+ smarten(d);w.appendChild(d);const done=()=>{clearTimeout(VTON);vNextToast();};d.onclick=done;
+ VTON=setTimeout(done,Math.min(7000,2600+String(x||'').length*22));}
+toast=function(t,x){closeModal();render();const bad=/^Not/.test(t);popToast(t,x,{icon:bad?'x':'star',col:bad?'#7b6f61':'#2d6a64'});};
+
+/* ---------- house scene ---------- */
+function vScene(){
+ const n=VNIGHT,tier=S.house?S.house.tier:'apt',need=S.need/100,cars=S.cars.length,hh=household().length,f=S.focus;
+ const sky=n?'#1b2131':'#cfe3dc',gr=n?'#141824':'#b8cfa0',win=n?'#e8c56a':'#9ec3d6',ink='#2a2420',wall='#fbf7ee';
+ let h='';
+ // house by tier
+ if(tier==='apt')h+=`<rect x="70" y="30" width="110" height="98" fill="#e9dcc0" stroke="${ink}" stroke-width="2"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${80+c*34}" y="${40+r*28}" width="22" height="16" fill="${r===1&&c===1?win:(n?'#2a3045':'#c8d8de')}" stroke="${ink}" stroke-width="1.5"/>`).join('')).join('')}<rect x="80" y="112" width="26" height="12" fill="#a7392d" opacity="${Math.min(.95,need)}" stroke="${ink}" stroke-width="1.5"/>`;
+ else{const big=tier==='hill'?1.25:tier==='family'?1.1:1,w=110*big,x=125-w/2,top=128-62*big;
+  h+=`<path d="M${x} ${top+28*big} L${x+w/2} ${top} L${x+w} ${top+28*big} V128 H${x} Z" fill="${wall}" stroke="${ink}" stroke-width="2"/>
+  <rect x="${x+14}" y="${top+40*big}" width="${26*big}" height="${20*big}" fill="${win}" stroke="${ink}" stroke-width="2"/><rect x="${x+w-14-20*big}" y="${top+40*big}" width="${20*big}" height="${30*big}" fill="#2d6a64" stroke="${ink}" stroke-width="2"/>`;
+  if(n)for(let i=0;i<Math.min(4,hh+1);i++)h+=`<circle cx="${x+20+i*7*big}" cy="${top+52*big}" r="${3.2*big}" fill="${ink}"/>`;
+  const gx=x+w,gw=tier==='starter'?44:60;
+  h+=`<path d="M${gx} ${128-40} H${gx+gw} V128 H${gx}" fill="#e9dcc0" stroke="${ink}" stroke-width="2"/><rect x="${gx+10}" y="${128-32}" width="${gw-20}" height="14" fill="#a7392d" opacity="${Math.min(.95,need)}"/><rect x="${gx+10}" y="${128-32}" width="${gw-20}" height="14" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  h+=`<path d="M${x+w/2+18} ${top+12} v-14 M${x+w/2+10} ${top-2} h16" stroke="${ink}" stroke-width="1.5"/>`;
+  if(tier==='hill')h+=`<circle cx="20" cy="96" r="20" fill="#5a8f5a"/><circle cx="44" cy="104" r="16" fill="#4c7d4c"/><rect x="18" y="110" width="5" height="18" fill="#6e5532"/>`;}
+ // cars in the driveway
+ for(let i=0;i<cars;i++)h+=`<g transform="translate(${226+i*0},${130+i*8}) scale(.8)"><rect x="0" y="-10" width="56" height="14" rx="4" fill="${i?'#8a8f9c':'#4f76ab'}" stroke="${ink}" stroke-width="1.5"/><path d="M8 -10 l6 -8 h24 l6 8z" fill="${i?'#8a8f9c':'#4f76ab'}" stroke="${ink}" stroke-width="1.5"/><circle cx="12" cy="5" r="5" fill="${ink}"/><circle cx="44" cy="5" r="5" fill="${ink}"/></g>`;
+ if(S.cabin)h+=`<path d="M300 40 l14 -10 14 10 v12 h-28z" fill="#8a6a44" stroke="${ink}" stroke-width="1.2"/>`;
+ // fence and neighbor
+ h+=`<path d="M0 120 H40 M0 112 v12 M12 112 v12 M24 112 v12 M36 112 v12" stroke="#c9b994" stroke-width="3"/>`;
+ const watcher=S.people.some(p=>p.alive&&p.susp>=45&&!household().includes(p));
+ if(!n&&S.standing>=55)h+=`<g><circle cx="322" cy="104" r="6" fill="${ink}"/><path d="M322 110 v16 M322 116 l10 -9" stroke="${ink}" stroke-width="3" stroke-linecap="round"/></g>`;
+ if(watcher)h+=`<g><rect x="304" y="60" width="36" height="28" fill="${n?'#e8c56a':'#c8d8de'}" stroke="${ink}" stroke-width="2"/><circle cx="322" cy="74" r="5" fill="${ink}"/></g>`;
+ if(f>=30)h+=`<g><rect x="290" y="124" width="58" height="14" rx="4" fill="#1a1d27"/><path d="M298 124 l6 -8 h24 l6 8 z" fill="#1a1d27"/><rect x="314" y="112" width="10" height="4" class="${f>=50?'vlite':''}" fill="#d2483a"/></g>`;
+ const tags=[];const sp=spouse(),pt=partner();
+ tags.push(sp?`Married${kids().length?` · ${kids().length} kid${kids().length>1?'s':''}`:''}`:pt?`Seeing ${esc(first(pt))}`:'Single');
+ tags.push(S.job?TRACKS[S.job.track].titles[S.job.level]:S.biz?ucf(S.biz.name):S.retired?'Retired':'No job');
+ if(S.trip)tags.push(`Trip: ${S.trip}`);
+ if(S.need>=60)tags.push('<span class="r">The need is building</span>');
+ return `<div class="vscene"><svg class="sc" viewBox="0 0 362 150" role="img" aria-label="Your house"><rect width="362" height="150" fill="${sky}"/><circle cx="330" cy="26" r="13" fill="${n?'#ebe3d0':'#f1d27a'}"/><rect y="128" width="362" height="22" fill="${gr}"/>${h}</svg>
+ <div class="tags">${tags.map(t=>t.startsWith('<span')?t:`<span>${esc(t)}</span>`).join('')}</div>
+ <button class="tgl" onclick="VNIGHT=!VNIGHT;render()" aria-label="${n?'Show the day':'Show the night'}">${vic(n?'sun':'moon',22)}</button></div>`;
+}
+function vGauges(){
+ const G=[['Health','heart','#2d6a64',S.health,'Health: rest blocks and a calm life keep it up.'],['Stress','bolt','#b7841f',S.stress,'Stress: high stress makes you careless at night.'],['Standing','star','#4f8f80',S.standing,'Standing: how the town sees you. High standing is cover.'],
+  ['Need','flame','#a7392d',S.need,'The need: at 100 it stops asking.'],['Prep','tool','#4f76ab',S.prep,'Preparation: Other life blocks build it. Careful nights cost it.'],['Police','shield','#5b6478',S.focus,`Police: ${focusLabel()}.`]];
+ return `<div class="vgauges">${G.map(([n,ic,c,v,tip])=>`<button class="vg" onclick="popToast('${n}','${esc(tip).replace(/'/g,'&#39;')}',{icon:'${ic}',col:'${c}'})" aria-label="${n} ${Math.round(v)}">${vic(ic,20,c,2.2)}<span class="gb"><i style="width:${clamp(v)}%;background:${c}"></i></span><span class="gl">${n}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- shell ---------- */
+const render0=render;
+render=function(){
+ if(!S||VIEW==='badges'||S.over||S.pr||(NET.online&&!NET.user)){render0();return;}
+ badgeTick();
+ const caseN=S.log.filter(l=>l.k==='case').length;if(VSEENCASE===null)VSEENCASE=caseN;if(tab==='files')VSEENCASE=caseN;
+ const tabs=[['season','Plan','plan'],['work','Work','work'],['people','People','friends'],['money','Home','home'],['files','Files','files','nt'],['diary','Diary','diary']];
+ const used=Object.values(S.alloc).reduce((a,b)=>a+b,0);
+ const body=({season:vSeason,work:vWork,people:vPeople,money:vMoney,files:vFiles,diary:vDiary})[tab]();
+ $('#app').innerHTML=`<div class="wrap vw">
+ <div class="vtop"><div><div class="ttl">Nice Quiet <i>Neighbor</i></div><div class="who2">${S.first} ${S.last} · ${S.town}</div></div>
+ <div class="vchips"><span class="vchip dk">${halfShort(S.season)} ${S.year} · ${S.age}</span><span class="vchip">${money(S.cash)}</span></div></div>
+ ${S.challenge?`<div class="wk-banner" style="margin:0 0 8px"><b>Weekly: ${esc(S.challenge.title)}</b>${(S.challenge.mutators||[]).map(id=>MUTATORS[id]?`<span title="${esc(MUTATORS[id].blurb)}">${MUTATORS[id].name}</span>`:'').join('')}</div>`:''}
+ <div class="vscenewrap">${vScene()}${vGauges()}</div>
+ <nav class="vnav">${tabs.map(t=>`<button class="${t[3]||''} ${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render();window.scrollTo(0,0)" aria-label="${t[1]}">${vic(t[2],20)}<span>${t[1]}</span>${t[0]==='files'&&caseN>VSEENCASE?'<span class="dot"></span>':''}</button>`).join('')}</nav>
+ ${body}</div>
+ <div class="foot vfoot"><div class="in"><span class="small">${BLOCKS-used?`<b>${BLOCKS-used}</b> unplanned, goes to Rest`:`<b>${S.count?'Count '+S.count:'All 10 planned'}</b>`}</span><button class="btn" onclick="endSeason()">${half((S.season+2)%4)} →</button></div></div>`;
+ smarten($('#app'));save();
+};
+
+/* ---------- 1: one-row planner ---------- */
+function vSyncStrip(){const a=S.alloc,cnt={};(VSTRIP||[]).forEach(k=>{if(k)cnt[k]=(cnt[k]||0)+1;});
+ const same=VSTRIP&&ALLOC.every(([k])=>(cnt[k]||0)===a[k]);
+ if(!same){VSTRIP=[];ALLOC.forEach(([k])=>{for(let i=0;i<a[k];i++)VSTRIP.push(k);});while(VSTRIP.length<BLOCKS)VSTRIP.push(null);VSTRIP=VSTRIP.slice(0,BLOCKS);}}
+function vPaint(i){vSyncStrip();const b=VBRUSH,old=VSTRIP[i];if(b==='school'&&!S.edu.enrolled)return;
+ if(old===b){S.alloc[b]--;VSTRIP[i]=null;}else{if(old)S.alloc[old]--;S.alloc[b]++;VSTRIP[i]=b;}
+ render();}
+function vPreset(id){applyPreset(id);VSTRIP=null;render();}
+function vSeason(){
+ vSyncStrip();
+ const nameOf=k=>({work:S.biz?'Business':'Work',secret:'Other life'})[k]||ALLOC.find(a=>a[0]===k)[1];
+ const descOf=k=>{const d=ALLOC.find(a=>a[0]===k)[2];if(k==='work'&&S.biz)return 'Run the business. More hours, more profit.';if(k==='work'&&S.retired)return 'Retired. Just puttering around.';if(k==='work'&&!S.job)return 'Odd jobs until you find work.';if(k==='school'&&!S.edu.enrolled)return 'Enroll on the Work tab first.';return d;};
+ const slots=VSTRIP.map((k,i)=>k?`<button class="vslot" style="background:${VCOL[k]}" onclick="vPaint(${i})" aria-label="Block ${i+1}: ${nameOf(k)}">${vic(k,18,'#fff',2.2)}</button>`:`<button class="vslot empty" onclick="vPaint(${i})" aria-label="Block ${i+1}: unplanned"></button>`).join('');
+ const brushes=ALLOC.map(([k])=>{const on=VBRUSH===k,dis=k==='school'&&!S.edu.enrolled;return `<button class="vbr ${on?'on':''}" ${dis?'disabled':''} style="${on?`border-color:${VCOL[k]};box-shadow:0 3px 0 ${VCOL[k]}`:''}" onclick="VBRUSH='${k}';render()" aria-label="${nameOf(k)} brush, ${S.alloc[k]} blocks">${vic(k,20,VCOL[k],2.2)}<b>${S.alloc[k]}</b></button>`;}).join('');
+ const cur=JSON.stringify(S.alloc);
+ const pre=PRESETS.map(p=>`<button class="preset ${p.sec?'sec':''} ${JSON.stringify(presetAlloc(p))===cur?'on':''}" onclick="vPreset('${p.id}')" style="flex:none">${p.l}</button>`).join('');
+ const n=S.nights||0,lock=n>=2||(n===1&&S.need<40);
+ const recent=S.log.slice(0,4).map(l=>`<div>${vic(l.k==='case'?'files':l.k==='era'?'scope':'diary',16,l.k==='case'?'#a7392d':'#7b6f61')}<span><span class="w" style="font-weight:700;color:var(--muted);font-size:12px;margin-right:4px">${l.w}</span>${l.t}</span></div>`).join('');
+ return `<div class="grid"><div class="col"><div class="card">
+  <div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Next six months</h3><span class="small muted">pick a brush, tap squares</span></div>
+  <div class="vstrip">${slots}</div><div class="vbrushes">${brushes}</div>
+  <div class="vdesc"><b style="color:${VCOL[VBRUSH]}">${nameOf(VBRUSH)}:</b> <span class="muted">${descOf(VBRUSH)}</span></div>
+  <div class="vpre">${pre}</div>
+  <div class="vbig"><button class="btn dk" ${lock?'disabled':''} onclick="openNight(false)">${vic('moon',20,'#f0c9bd',2.2)}${n>=2?'Out twice already':n===1?(S.need<40?'The need is quiet':'Second night out'):'Go out tonight'}</button></div>
+  ${S.need>=80?`<div class="vnote" style="color:var(--brick)">${vic('flame',16,'#a7392d')}At 100, the need stops asking.</div>`:''}
+ </div></div><div class="col"><div class="card"><h3>Lately</h3><div class="vrecent">${recent}</div></div></div></div>`;
+}
+
+/* ---------- 3: closeness rings ---------- */
+function vPeople(){
+ const order=['spouse','partner','child','mother','father','inlaw','roommate','friend','coworker'];
+ const ppl=S.people.filter(p=>p.alive).sort((a,b)=>order.indexOf(a.role)-order.indexOf(b.role));
+ const hh=household().map(p=>p.id),f=infl(S.year);
+ const colors={spouse:'#e7b2a3',partner:'#f3d3c4',child:'#b9dfd2',mother:'#e9d7a8',father:'#e9d7a8',friend:'#cfd8ea',coworker:'#e2ddd2',inlaw:'#e9d7a8',roommate:'#e2ddd2'};
+ const lv=p=>p.susp>=45?2:p.susp>=20?1:0,LC=['#8a7d6c','#b7841f','#a7392d'],EYE=['M3 12c3 3 6 4 9 4s6-1 9-4','M3 12s4-4 9-4 9 4 9 4-4 3-9 3-9-3-9-3z M12 13a2 2 0 1 0 0-4',VI.witness];
+ if(!ppl.find(p=>p.id===VSEL))VSEL=ppl.length?ppl.slice().sort((a,b)=>b.susp-a.susp)[0].id:null;
+ const inside=ppl.filter(p=>hh.includes(p.id)),out=ppl.filter(p=>!hh.includes(p.id));
+ let faces='';
+ inside.forEach((p,i)=>{const a=(i/(Math.max(1,inside.length)))*Math.PI*2-Math.PI/2,r=inside.length>1?9:0;faces+=vFace(p,50+Math.cos(a)*r,46+Math.sin(a)*r);});
+ out.forEach((p,i)=>{const a=(i/out.length)*Math.PI*2-Math.PI/2+.35,r=Math.min(45,27+(100-p.close)/100*18+(out.length>10&&i%2?3:0));faces+=vFace(p,50+Math.cos(a)*r,50+Math.sin(a)*r);});
+ function vFace(p,x,y){const l=lv(p);return `<button class="vface ${VSEL===p.id?'on':''} ${S.tookOut.includes(p.id)?'seen':''}" style="left:${x}%;top:${y}%" onclick="VSEL=${p.id};render()" aria-label="${esc(p.name)}, ${roleName(p)}, ${noticeLabel(p.susp)[0]}"><span class="fc" style="background:${colors[p.role]||'#eee'}">${p.name[0]}</span><span class="eb ${l===2?'l2':''}" style="background:${LC[l]}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="${EYE[l]}"/></svg></span><span class="nm">${esc(first(p))}</span></button>`;}
+ const p=ppl.find(x=>x.id===VSEL);
+ let card='';
+ if(p){const l=lv(p),nl=noticeLabel(p.susp),acts=[];
+  if(S.tookOut.includes(p.id))acts.push(`<span class="small muted">Seen this half-year</span>`);
+  else acts.push(`<button class="btn teal" ${S.cash<25*f?'disabled':''} onclick="takeOut(${p.id})">Take ${esc(first(p))} ${p.role==='child'&&p.age<12?'for ice cream':'out'} · ${money(25*f)}</button>`);
+  if(p.role==='partner'){acts.push(`<button class="btn" ${p.close<50?'disabled':''} onclick="propose(${p.id})">${vic('ring',16)} Propose${p.close<50?' (closeness 50)':''}</button>`);acts.push(`<button class="btn ghost" onclick="breakUp(${p.id})">Break up</button>`);}
+  if(p.role==='spouse'&&kids().length<5)acts.push(`<button class="btn ${S.trying?'ghost':''}" onclick="S.trying=!S.trying;render()">${vic('baby',16)} ${S.trying?'Stop trying for a baby':'Try for a baby'}</button>`);
+  card=`<div class="vpcard"><div class="hd"><span class="av" style="background:${colors[p.role]||'#eee'}">${p.name[0]}</span><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:17px">${esc(p.name)}</div><div class="small muted">${roleName(p)} · ${p.age}${hh.includes(p.id)?' · lives with you':''}</div></div><span class="vpill" style="background:${LC[l]}">${nl[0]}</span></div>
+  <div class="two">${meter('Closeness',p.close,'#2d6a64')}${meter('Trust',p.trust,'#d8a137')}</div><div class="row">${acts.join('')}</div></div>`;}
+ const n=hangAllList().length,c=hangAllCost();
+ return `<div class="grid"><div class="col"><div class="card">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">Who's close</h3>${n>=2?`<button class="btn sm" ${S.cash<c?'disabled':''} onclick="hangAll()">${vic('party',16)} Everyone · ${money(c)}</button>`:''}</div>
+  <div class="vlegend" style="margin-top:6px"><span>${vic('home',16,'#7b6f61')}Middle: lives with you</span><span><i style="width:12px;height:12px;border-radius:50%;background:#8a7d6c;display:inline-block"></i>Nothing</span><span><i style="width:12px;height:12px;border-radius:50%;background:#b7841f;display:inline-block"></i>Wondering</span><span><i style="width:12px;height:12px;border-radius:50%;background:#a7392d;display:inline-block"></i>Noticing</span></div>
+  ${ppl.length?`<div class="vrings"><svg class="bg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fbf7ee" stroke="#dccfb6" stroke-width=".4"/><circle cx="50" cy="50" r="36" fill="none" stroke="#dccfb6" stroke-width=".4" stroke-dasharray="1.5 2"/><circle cx="50" cy="50" r="19" fill="#efe4cc" stroke="#c9b994" stroke-width=".6"/><path d="M45 61 l5 -4 5 4 v5 h-10z" fill="#fbf7ee" stroke="#2a2420" stroke-width=".6"/><text x="50" y="5.5" text-anchor="middle" font-size="3" font-weight="700" fill="#8a7d6c" font-family="Karla">FARTHER = SEES LESS</text></svg>${faces}</div>`:'<p>No one.</p>'}
+  ${S.hang&&S.hang.reg>=1?`<div class="vnote">${vic('party',16,'#7b6f61')}<span>Your spot: <b>${ucf(S.hang.spot)}</b> · ${S.hang.reg>=5?'a regular (covers late nights)':S.hang.reg>=3?'a familiar face':'still new'}. Needs 2+ Friends blocks.</span></div>`:''}
+  ${S.guest&&S.guest.until>S.t?(()=>{const g=S.people.find(x=>x.id===S.guest.pid);return g&&g.alive?`<div class="vnote" style="color:#a7392d">${vic('witness',16,'#a7392d')}${esc(g.name)} is on your couch and notices late nights.</div>`:'';})():''}
+ </div></div><div class="col">${card}</div></div>`;
+}
+
+/* ---------- 5: evidence boxes ---------- */
+function vFiles(){
+ const fwd=(S.mods&&S.mods.fwd)||0,Y=Math.max(S.year,VYEAR||S.year),c=cap0(Y+fwd);
+ const TECH=[[1950,'Prints and blood typing','print'],[1973,'Vehicle records','vehicle'],[1985,'Print database','paper'],[1987,'DNA profiling','bio'],[1995,'Cell records','digital'],[2005,'Phones and cameras','witness'],[2018,'Genetic genealogy','friends'],[2022,'Cell data + DNA','scope']];
+ const pos=y=>4+TECH.findIndex(t=>t[0]===y)/(TECH.length-1)*92;
+ const latest=TECH.filter(t=>Y>=t[0]).pop();
+ const NM={print:'Prints',bio:'Blood/DNA',witness:'Witness',vehicle:'Your car',digital:'Records'};
+ const lv=Math.round(S.focus<10?0:S.focus<30?1:S.focus<50?1:S.focus<75?2:2),lamp=['#7fc8a9','#d8a137','#d2483a'];
+ const cover=gm()<.95?['good','#9fd8c0']:gm()<1.15?['fair','#ebe3d0']:['thin','#f0c9bd'];
+ const cases=S.cases.slice().reverse();
+ if(!cases.find(x=>x.id===VCASE))VCASE=cases.length?cases[0].id:null;
+ const st=x=>x.status==='closed'?(x.acquitted?'ACQUITTED':x.convicted?'CONVICTED':x.overturned?'OVERTURNED':'CLOSED'):x.status==='open'?'OPEN':'COLD';
+ const danger=x=>Object.keys(x.traces).reduce((a,k)=>a+x.traces[k]*(c[k]||0),0);
+ const boxes=cases.map(x=>{const s=st(x),open=s==='OPEN',closed=x.status==='closed',d=closed?0:danger(x),col=open?'#a7392d':closed?'#6f6355':'#4f6a8a';
+  return `<button class="vbox ${VCASE===x.id?'on':''}" onclick="VCASE=${x.id};render()" aria-label="${esc(ucf(x.name))}, ${s}"><span class="gw" style="box-shadow:inset 0 0 ${Math.round(Math.min(1,Math.max(0,d-.3))*28)}px ${Math.round(Math.min(1,Math.max(0,d-.3))*10)}px rgba(210,72,58,.85)"></span>${d>.6?`<span style="position:absolute;right:5px;top:20px">${vic('flame',18,'#a7392d',2.4)}</span>`:''}<div class="lid"></div><div class="lb2">${esc(ucf(x.name).replace(/^The /,'').replace(/ case$/,''))}<span class="wh">${halfShort(x.season)} ${x.year}${x.home?'':' · '+esc(x.city)}</span></div><span class="stp" style="color:${col};border-color:${col}">${s}</span>${closed?'':`<span class="pg"><i style="width:${Math.min(100,x.progress)}%;background:${x.progress>70?'#d2483a':'#e8c56a'}"></i></span>`}</button>`;}).join('');
+ let open='';const x=cases.find(z=>z.id===VCASE);
+ if(x){const items=['print','bio','witness','vehicle','digital'].map(k=>{const raw=x.traces[k]||0,v=raw*(c[k]||0);const L=raw<.05?['none','#8a7552']:v<.12?['safe','#5a8f5a']:v<.3?['some','#b7841f']:['danger','#a7392d'];
+   return `<div class="vitem"><div class="rg" style="border:${2+Math.round(v*8)}px solid ${L[1]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2a2420" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="${raw<.05?.3:1}" aria-hidden="true"><path d="${VI[k]}"/></svg></div>${NM[k]}<span class="vpill" style="background:${L[1]};padding:1px 6px;font-size:10.5px">${L[0]}</span></div>`;}).join('');
+  const src=x.src||{},tot=Object.values(src).reduce((a,b)=>a+b,0);
+  const rows=SRC.filter(([k])=>src[k]>.05).map(([k,n])=>[n,src[k]]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const bioLeft=(x.traces.bio||0)>.3&&x.status!=='closed';
+  const warn=x.status==='closed'?'This file is closed.':bioLeft&&Y<1987?'DNA profiling arrives in 1987. This box has blood in it.':bioLeft&&Y<2018?'Genetic genealogy (2018) can find you through a cousin.':`Biggest risk in ${Y}: ${NM[['print','bio','witness','vehicle','digital'].sort((a,b)=>(x.traces[b]||0)*(c[b]||0)-(x.traces[a]||0)*(c[a]||0))[0]].toLowerCase()}.`;
+  open=`<div class="vopen"><div class="row" style="justify-content:space-between"><b style="font-family:'DM Serif Display',serif;font-size:20px;font-weight:400">${esc(ucf(x.name))}</b>${x.status!=='closed'?`<span class="small" style="font-weight:700">Detectives ${Math.round(Math.min(100,x.progress))}%</span>`:''}</div>
+   <div class="small" style="font-weight:700;letter-spacing:.06em;color:#5b4a35;margin-top:6px">IN THE BOX · DANGER IN ${Y}</div><div class="vitems">${items}</div>
+   ${rows.length?`<div class="small" style="font-weight:700;letter-spacing:.06em;color:#5b4a35">WHAT'S MOVING IT</div>${rows.map(([n,v])=>`<div class="vsrc"><span></span><span><span style="font-weight:700">${n}</span><span class="b"><i style="width:${Math.max(4,v/tot*100)}%"></i></span></span><b>${Math.round(v/tot*100)}%</b></div>`).join('')}`:''}
+   <div class="row" style="border-top:1px dashed #8a7552;padding-top:8px;margin-top:6px;flex-wrap:nowrap">${vic('alert',20,'#a7392d')}<b class="small">${warn}</b></div>
+   <button class="btn sm ghost" style="margin-top:8px" onclick="caseWhy(${x.id})">Full report</button></div>`;}
+ return `<div class="vfiles grid"><div class="col"><div class="card night">
+  <div class="row" style="justify-content:space-between"><div><h3 style="margin:0">Case files</h3><div class="small muted">Count ${S.count} · cover <b style="color:${cover[1]}">${cover[0]}</b></div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div class="vlamps">${lamp.map((cl,i)=>`<i style="${i===lv?`background:${cl};box-shadow:0 0 10px ${cl}`:''}"></i>`).join('')}</div><span style="font-size:11px;font-weight:700;color:${lamp[lv]}">${focusLabel().toUpperCase()}</span></div></div>
+  <div class="row" style="justify-content:space-between;align-items:baseline;margin-top:12px"><label for="vyr" style="margin:0;color:var(--nmuted);font-size:12px;letter-spacing:.08em">WHAT POLICE CAN DO IN</label><span style="font-family:'DM Serif Display',serif;font-size:26px;color:${Y>S.year?'#d8a137':'#f0c9bd'}">${Y}</span></div>
+  <div class="vtrack">${TECH.map(([y,n,ic])=>`<div class="vtech ${Y>=y?'has':''}" style="left:${pos(y)}%" title="${n}, ${y}">${vic(ic,16,Y>=y?'#d8a137':'#5b6478')}</div>`).join('')}</div>
+  <input id="vyr" class="vyear" type="range" min="${S.year}" max="2030" value="${Y}" oninput="VYEAR=+this.value;render();const e=$('#vyr');if(e)e.focus()">
+  <div class="row small muted" style="justify-content:space-between;margin-top:-4px"><span>${S.year} now</span><span>slide ahead: old boxes heat up</span><span>2030</span></div>
+  <div class="small" style="margin-top:6px">Newest tool: <b>${latest[1]}</b> (${latest[0]})</div>
+  ${cases.length?`<div class="vshelf">${boxes}</div>`:'<p class="muted" style="margin:12px 0 0">Nothing on file. Yet.</p>'}
+ </div></div><div class="col">${open}</div></div>`;
+}
+
+/* ---------- 7: work and home as pictures ---------- */
+const VTRK={plant:'tool',sales:'suitcase',truck:'vehicle',office:'paper',teach:'school',bank:'cash',insure:'shield'};
+function vMoons(n,ic,col){let s='';for(let i=0;i<3;i++)s+=`<span style="opacity:${i<n?1:.18}">${vic(ic,15,col)}</span>`;return s;}
+function vWork(){
+ const j=S.job,f=infl(S.year);let h='<div class="grid"><div class="col">';
+ if(j){const T=TRACKS[j.track],tr=T.travel[j.level],cv=T.cover>=.4?3:T.cover>=.2?2:T.cover>0?1:0,tv=tr>=.5?3:tr>=.2?2:tr>0?1:0;
+  h+=`<div class="card"><div class="vjob"><div class="bg2" style="background:var(--mint)">${vic(VTRK[j.track],30)}</div><div style="flex:1"><h3 style="margin:0">${T.titles[j.level]}</h3><div class="small muted">${T.emp} · ${money(salary())}/yr · ${yrs(j.tenure)}</div>
+   <div class="row" style="gap:12px;margin-top:4px"><span class="row" style="gap:2px" title="Cover for late nights">${vMoons(cv,'moon','#4f76ab')}</span><span class="row" style="gap:2px" title="Work trips">${vMoons(tv,'suitcase','#b7841f')}</span></div></div></div>
+   ${meter('Performance',j.perf,'#2d6a64')}
+   <div class="row"><button class="btn" onclick="askRaise()" ${S.t-S.raiseT<4?'disabled':''}>${S.t-S.raiseT<4?'Raise: next year':'Ask for a raise'}</button><button class="btn ghost" onclick="quitJob()">Quit</button>${S.age>=65?'<button class="btn teal" onclick="askRetireJob()">Retire</button>':''}</div></div>`;
+ } else if(S.biz){const B=S.biz,b=bizDef(),need=canExpand();
+  h+=`<div class="card"><div class="vjob"><div class="bg2" style="background:var(--mint)">${vic('store',30)}</div><div style="flex:1"><h3 style="margin:0">${esc(ucf(B.name))}</h3><div class="small muted">${BIZ_LV[bizLevel()-1]} · since ${B.since} · worth ${money(B.value)}</div></div></div>
+   ${meter('Reputation',B.rep,'#2d6a64')}<p class="small" style="margin:4px 0">${B.last?`Last year: <b style="color:${B.last>=0?'#2d6a64':'#a7392d'}">${B.last>=0?'+':'−'}${money(Math.abs(B.last))}</b>. `:''}${S.alloc.work<3?'<b style="color:#a7392d">Needs 3+ Work blocks.</b>':''}</p>
+   ${need===null?'':need.length?`<p class="small muted" style="margin:4px 0">To grow: ${listJoin(need)}.</p>`:''}
+   <div class="row">${need&&!need.length?'<button class="btn" onclick="askExpand()">Expand</button>':''}<button class="btn ghost" onclick="askSellBiz(0)">Sell</button>${S.age>=65?'<button class="btn teal" onclick="askSellBiz(1)">Sell and retire</button>':''}</div></div>`;
+ } else h+=`<div class="card"><div class="vjob"><div class="bg2" style="background:#eadfc8">${vic(S.retired?'rest':'work',30,'#7b6f61')}</div><div><h3 style="margin:0">${S.retired?'Retired':'No steady job'}</h3><div class="small muted">${S.retired?(S.pension?`Pension ${money(S.pension)}/yr`:'Living on savings'):'Odd jobs only. A job is the best cover.'}</div></div></div></div>`;
+ h+=`<div class="card"><div class="vpaper">HELP WANTED</div><div class="vlegend" style="justify-content:center;margin-top:6px"><span>${vic('moon',14,'#4f76ab')}late nights covered</span><span>${vic('suitcase',14,'#b7841f')}trips</span><span>${vic('school',14,'#7b6f61')}needs a degree</span></div><div class="vads">`;
+ Object.entries(TRACKS).forEach(([k,T])=>{if(j&&j.track===k)return;const lvl=j?Math.min(1,j.level):0,locked=T.deg&&!S.edu.degree,tr=T.travel[lvl],cv=T.cover>=.4?3:T.cover>=.2?2:T.cover>0?1:0,tv=tr>=.5?3:tr>=.2?2:tr>0?1:0;
+  h+=`<div class="vad"><div class="row" style="gap:6px;flex-wrap:nowrap">${vic(VTRK[k],20)}<span class="t">${T.titles[lvl]}</span></div><span class="e">${T.emp}</span><span class="p">${money(T.pay[lvl]*f)}/yr</span>
+  <div class="ics">${cv?`<span class="row" style="gap:0">${vMoons(cv,'moon','#4f76ab')}</span>`:''}${tv?`<span class="row" style="gap:0">${vMoons(tv,'suitcase','#b7841f')}</span>`:''}${T.deg?vic('school',15,'#7b6f61'):''}</div>
+  <button class="btn sm" ${S.applied||locked||S.biz?'disabled':''} onclick="applyJob('${k}')">${locked?'Degree':'Apply'}</button></div>`;});
+ h+=`</div><p class="small muted" style="margin:8px 0 0">${S.biz?'Sell the business to take a job.':S.applied?'Applied already this half-year.':'One application every six months.'}</p></div></div><div class="col">`;
+ if(!S.biz){const opts=BIZ.filter(b=>S.year>=b.from&&S.year<=b.to),AW=['#a7392d','#2d6a64','#4f76ab','#b7841f','#7d6fa6','#c4685a','#5a8f5a'];
+  h+=`<div class="card"><h3>Open a business</h3><div class="vstores">${opts.map((b,i)=>{const c=bizCost(b);return `<div class="vstore" style="--c:${AW[i%AW.length]}"><div class="aw"></div><div class="bd"><div class="row" style="gap:6px;flex-wrap:nowrap">${vic('store',18)}<b>${b.n}</b></div><span class="s">${money(c)} · about ${money(b.profit*infl(S.year)*.8)}/yr</span><span class="s">${b.perk}</span><button class="btn sm" style="margin-top:auto" ${S.cash<c?'disabled':''} onclick="startBiz('${b.id}')">${S.cash<c?'Save up':'Open'}</button></div></div>`;}).join('')}</div></div>`;}
+ h+=`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${vic('school',22)} State College</h3>${S.edu.degree?'<span class="vpill" style="background:#2d6a64">Degree</span>':`<span class="small muted">${money(300*f)} per half-year</span>`}</div>
+  ${S.edu.degree?'':`<div class="vdeg">${Array.from({length:20},(_,i)=>`<i class="${i<S.edu.progress/2?'on':''}"></i>`).join('')}</div><div class="small muted">${S.edu.progress} of 40 · each School block adds 2</div>
+  <div style="margin-top:8px">${S.edu.enrolled?'<button class="btn ghost" onclick="enroll(false)">Drop out</button>':'<button class="btn" onclick="enroll(true)">Enroll</button>'}</div>`}</div>`;
+ if(S.age>=60)h+=`<div class="card"><div class="row" style="justify-content:space-between"><span><b>Finish your story</b><br><span class="small muted">Count your score as it stands.</span></span><button class="btn teal" onclick="retire()">Finish game</button></div></div>`;
+ return h+'</div></div>';
+}
+function vHousePic(id,mine){const s={apt:[46,64],starter:[56,46],family:[74,58],hill:[96,72]}[id],w=s[0],hh=s[1],ink='#2a2420';
+ const trees=id==='hill'?3:id==='family'?2:id==='starter'?1:0;let t='';for(let i=0;i<trees;i++)t+=`<circle cx="${8+i*12}" cy="${84-22-i*4}" r="${9+i*2}" fill="#5a8f5a" opacity=".9"/>`;
+ const body=id==='apt'?`<rect x="${60-w/2}" y="${84-hh}" width="${w}" height="${hh}" fill="#e9dcc0" stroke="${ink}" stroke-width="2"/>${[0,1,2].map(r=>`<rect x="${60-w/2+8}" y="${84-hh+8+r*18}" width="10" height="9" fill="#9ec3d6" stroke="${ink}"/><rect x="${60+w/2-18}" y="${84-hh+8+r*18}" width="10" height="9" fill="#9ec3d6" stroke="${ink}"/>`).join('')}`
+  :`<path d="M${60-w/2} ${84-hh*.55} L60 ${84-hh} L${60+w/2} ${84-hh*.55} V84 H${60-w/2}Z" fill="${mine?'#fbf7ee':'#fff'}" stroke="${ink}" stroke-width="2"/><rect x="${60-w/2+8}" y="${84-hh*.45}" width="${w*.22}" height="${hh*.22}" fill="#9ec3d6" stroke="${ink}"/><rect x="${60+w/2-8-w*.16}" y="${84-hh*.42}" width="${w*.16}" height="${hh*.42}" fill="#2d6a64" stroke="${ink}"/>`;
+ return `<svg width="120" height="88" viewBox="0 0 120 88" aria-hidden="true">${t}${body}<path d="M0 85 H120" stroke="#c9b994" stroke-width="3"/></svg>`;}
+function vMoney(){
+ const f=infl(S.year),ex=expenses(),inc=salary()/4+spouseIncome()/4,exT=Object.values(ex).reduce((a,b)=>a+b,0);
+ const eq=S.house?Math.max(0,S.house.value-S.house.loan):0,carV=S.cars.reduce((a,b)=>a+b,0),cab=S.cabin?S.cabin.value:0;
+ const parts=[['Cash',Math.max(0,S.cash),'#d8a137'],['Savings',S.savings,'#2d6a64'],['Index fund',S.invest,'#4f76ab'],['Shares',(typeof stkValue==='function'?stkValue():0),'#7d6fa6'],['House',eq,'#c4685a'],['Cars',carV,'#8a8f9c'],['Cabin',cab,'#8a6a44']].filter(p=>p[1]>0);
+ const tot=parts.reduce((a,p)=>a+p[1],0)||1,mx=Math.max(inc,exT,1);
+ let h=`<div class="grid"><div class="col"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">What you have</h3><b style="font-size:18px">${money(netWorth())}</b></div>
+  <div class="vstack">${parts.map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}"></i>`).join('')}</div>
+  <div class="vlegend">${parts.map(p=>`<span><i style="width:10px;height:10px;border-radius:3px;background:${p[2]};display:inline-block"></i>${p[0]} ${money(p[1])}</span>`).join('')}${S.house&&S.house.loan>0?`<span style="color:#a7392d">Mortgage −${money(S.house.loan)}</span>`:''}</div>
+  <div class="small" style="font-weight:700;margin-top:12px">Every six months</div>
+  <div class="vflow"><span>${vic('cash',14,'#2d6a64')} In</span><span class="b" style="width:${inc/mx*100}%;background:#2d6a64"></span><b>${money(inc*2)}</b></div>
+  <div class="vflow"><span>${vic('cash',14,'#a7392d')} Out</span><span class="b" style="width:${exT/mx*100}%;background:#a7392d"></span><b>${money(exT*2)}</b></div></div>
+  <div class="card"><h3>Bank</h3><label for="amt">Amount</label><input id="amt" type="number" min="0" step="10" value="${Math.max(0,Math.round(S.cash/2))}">
+  <div class="row" style="margin-top:10px"><button class="btn sm" onclick="deposit('savings',1)">To savings</button><button class="btn sm ghost" onclick="deposit('savings',-1)">From savings</button><button class="btn sm" onclick="deposit('invest',1)">Buy index fund</button><button class="btn sm ghost" onclick="deposit('invest',-1)">Sell index fund</button></div>
+  <div class="vnote">${vic('alert',14,'#7b6f61')}Savings ${(savRate(S.year)*100).toFixed(1)}%/yr. The index fund grows faster and can crash.</div></div>${typeof stkPage==='function'?stkPage():''}</div><div class="col">`;
+ const hs=S.house,bank=S.cash+S.savings;
+ h+=`<div class="card"><h3>Where you live</h3><div class="vlegend">${vic('friends',14,'#5a8f5a')}<span>More trees, more privacy</span></div><div class="vhomes">`;
+ h+=`<div class="vhome ${hs?'':'mine'}"><div class="pic">${vHousePic('apt',!hs)}</div><b>Apartment</b><span class="s">${hs?'Rent. Thin walls, landlord has a key.':'You live here. The landlord has a key.'}</span></div>`;
+ HOMES.forEach(x=>{const mine=hs&&hs.tier===x.id,pr=homePrice(x),down=pr*.2,avail=S.cash+(hs?hs.value*.94-hs.loan:0);
+  h+=`<div class="vhome ${mine?'mine':''}"><div class="pic">${vHousePic(x.id,mine)}</div><b>${x.name}</b>${mine?`<span class="s">${hs.loan>0?`Mortgage ${money(hs.loan)} left`:'Paid off'}</span>${hs.loan>0?`<button class="btn sm" ${bank<hs.loan?'disabled':''} onclick="payOff()">Pay off</button>`:''}<button class="btn sm ghost" onclick="sellHome()">Sell, rent</button>`
+   :`<span class="s">${money(pr)} · ${money(down)} down</span><button class="btn sm" ${avail<down?'disabled':''} onclick="buyHome('${x.id}')">${hs?'Move':'Buy'}</button>`}</div>`;});
+ h+=`</div></div><div class="card"><h3>Extras</h3><div class="vtiles">
+  <div class="vtile">${vic('vehicle',28)}<b>${S.cars.length?S.cars.length+' car'+(S.cars.length>1?'s':''):'No car'}</b><span class="s">A 2nd car nobody pictures you in · ${money(carPrice())}</span><button class="btn sm" ${S.cash<carPrice()||S.cars.length>=3||(M().noCar2&&S.cars.length>=1)?'disabled':''} onclick="buyCar()">Buy</button>${S.cars.length?`<button class="btn sm ghost" onclick="sellCar(${S.cars.length-1})">Sell one</button>`:''}</div>
+  <div class="vtile">${vic('cabin',28)}<b>Cabin</b><span class="s">${S.cabin?'Yours. Fewer traces, a fishing story.':'Fewer traces, a fishing story · '+money(cabinPrice())}</span>${S.cabin?'<button class="btn sm ghost" onclick="sellCabin()">Sell</button>':`<button class="btn sm" ${S.cash<cabinPrice()||M().noCar2?'disabled':''} onclick="buyCabin()">Buy</button>`}</div>
+  <div class="vtile">${vic('scales',28)}<b>Lawyer</b><span class="s">${money(240*f)} a half-year. Helps at interviews and trial.</span><button class="btn sm ${S.retainer?'ghost':''}" onclick="S.retainer=!S.retainer;render()">${S.retainer?'Cancel':'Hire'}</button></div>
+  ${typeof stkInsTile==='function'?stkInsTile():''}
+ </div></div>`;
+ return h+'</div></div>';
+}
+function vDiary(){return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Diary</h3><button class="btn sm ghost" onclick="openBadges()">${vic('star',14)} Badges · ${BADGES.filter(b=>BADGE.have[b.id]).length} of ${BADGES.length}</button></div>
+ <div class="setrow" style="margin:6px 0 8px"><label><input type="checkbox" id="setcut2" ${CUTS_ON?'checked':''} onchange="setCuts(this.checked)"> Cutscenes</label><label><input type="checkbox" id="setsnd2" ${SOUND_ON?'checked':''} onchange="SOUND_ON=this.checked;PREF.set('nqn_sound',SOUND_ON)"> Sound</label><label><input type="checkbox" id="setmus2" ${MUSIC_ON?'checked':''} onchange="setMusic(this.checked)"> Music</label></div>
+ <div class="log vlog">${S.log.map(l=>`<div class="${l.k}">${vic(l.k==='case'?'files':l.k==='era'?'scope':'diary',15,l.k==='case'?'#a7392d':l.k==='era'?'#2d6a64':'#b3a690')}<span><span class="w">${l.w}</span>${l.t}</span></div>`).join('')}</div></div>`;}
+
+/* ---------- 4: night out on a map ---------- */
+drawNight=function(){
+ const T=nightTargets(),o=nightOpts(),t=T.find(x=>x.id===NS.target);
+ const P={stranger:[64,26],acq:[34,58],trip:[90,74]};
+ const pins=['stranger','acq','trip'].map(id=>{const tg=T.find(x=>x.id===id),on=NS.target===id,[x,y]=P[id];
+  const lab=id==='stranger'?'Stranger':id==='acq'?(['Store clerk','Diner regular','Bowler','Neighbor','Gas attendant','Picnic face','Night manager','Bus rider'][ACQ.indexOf(S.acq)]||'Someone you know'):(tg?S.trip:'No trip');
+  return `<button class="vpin ${on?'on':''} ${tg?'':'off'}" style="left:${x}%;top:${y}%" ${tg?`onclick="NS.target='${id}';drawNight()"`:`onclick="popToast('No trip this half-year','A job with travel opens this pin.',{icon:'suitcase',col:'#4a5270'})"`} aria-label="${tg?esc(tg.l):'No work trip this half-year'}"><svg width="22" height="28" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29s10-10 10-17A10 10 0 0 0 2 12c0 7 10 17 10 17z" fill="${tg?(on?'#d2483a':'#f0c9bd'):'#4a5270'}" stroke="#0a0c12" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="#141a28"/></svg><span>${esc(lab)}</span></button>`;}).join('');
+ const icons={impulsive:'hand',careful:'glove',meticulous:'lens'};
+ const cares=CARE.map(c=>{const pc=prepCost(c),banned=c.id==='impulsive'&&M().noImpulsive&&!NS.forced,dis=pc>S.prep||banned;
+  return `<button class="vcare ${NS.care===c.id?'on':''}" ${dis?'disabled':''} onclick="NS.care='${c.id}';drawNight()">${vic(icons[c.id],30,'#ebe3d0',1.8)}<b>${c.l}</b><span>${banned?'not this week':pc>S.prep?`needs ${pc} prep`:pc?`${pc} prep`:'free'}</span></button>`;}).join('');
+ let risk=['Pick who and how','#9aa0b3'],ang=-80;if(o){risk=riskEstimate(o);ang={'Very low':-70,'Low':-40,'Moderate':0,'High':40,'Reckless':70}[risk[0]];}
+ const care=o?o.care:.3,lvl=o?Math.min(1,.15+(1-care)*.9):.25;
+ const tr=[['print','Prints'],['bio','Blood'],['vehicle','Car'],['witness','Witness']].map(([k,n],i)=>`<span title="${n}" style="opacity:${Math.max(.15,Math.min(1,lvl-(k==='vehicle'&&o&&o.car2?.5:0)-(o&&o.cabin&&k!=='vehicle'?.3:0)+(k==='witness'&&t&&t.home?.15:0)-i*.05)).toFixed(2)}">${vic(k,22,'#f0c9bd')}</span>`).join('');
+ let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="kick">${half(S.season)} ${S.year} · after dark</div><h2 style="margin:0">${(S.nights||0)>=1?'A second night out':'A night out'}</h2></div>${NS.forced?'':`<button class="btn ghost" style="color:var(--nink);border-color:#3a4360;box-shadow:none;width:44px;height:44px;padding:0;display:grid;place-items:center" onclick="closeModal()" aria-label="Not tonight">${vic('x',18,'#ebe3d0')}</button>`}</div>
+ <div class="row" style="gap:14px;margin-top:6px">${['flame','tool'].map((ic,i)=>`<span class="row" style="gap:5px;font-size:13px">${vic(ic,16,i?'#8fa7c9':'#d2483a')}${i?'Prep':'Need'} <b>${Math.round(i?S.prep:S.need)}</b></span>`).join('')}${(S.nights||0)>=1?`<span class="vchipn">${vic('alert',14,'#f0c9bd')}Twice: +15 prep, home notices more</span>`:''}</div>
+ <div class="vlbl">1 · WHO</div>
+ <div class="vmap"><svg viewBox="0 0 358 170" aria-hidden="true"><rect width="358" height="170" fill="#141a28"/><path d="M0 70 H358 M0 128 H300 M120 0 V170 M230 0 V170 M300 128 L358 170" stroke="#2f3850" stroke-width="10"/><path d="M0 70 H358 M120 0 V170 M230 0 V170" stroke="#465172" stroke-width="1" stroke-dasharray="6 6"/>
+ <rect x="20" y="12" width="40" height="40" fill="#222a3d"/><rect x="140" y="12" width="70" height="40" fill="#222a3d"/><rect x="250" y="12" width="40" height="40" fill="#222a3d"/><rect x="20" y="86" width="80" height="28" fill="#222a3d"/><rect x="140" y="86" width="70" height="28" fill="#222a3d"/><rect x="250" y="86" width="40" height="28" fill="#222a3d"/><rect x="20" y="142" width="80" height="24" fill="#222a3d"/><rect x="140" y="142" width="70" height="24" fill="#222a3d"/>
+ <path d="M30 148 l10 -8 10 8 v14 h-20z" fill="#3a4360"/><circle cx="40" cy="154" r="34" fill="#e8c56a" opacity=".08"/><text x="56" y="160" font-size="10" fill="#9aa0b3" font-family="Karla">home</text>${S.patrol>0?'<rect x="150" y="62" width="26" height="12" rx="3" fill="#0a0c12"/><rect x="158" y="58" width="8" height="4" class="vlite"/>':''}</svg>${pins}</div>
+ <div class="small" style="color:#c9cde0;min-height:20px">${t?`<b>${esc(t.l)}.</b> ${t.x}`:'Tap a pin.'}</div>
+ <div class="vlbl">2 · HOW CAREFUL</div><div class="vcares">${cares}</div>`;
+ if(S.cabin&&t&&t.home)h+=`<button class="vtog ${NS.cabin?'on':''}" onclick="NS.cabin=!NS.cabin;drawNight()">${vic('cabin',16)} Use the cabin</button>`;
+ if(S.cars.length>=2)h+=`<span class="vchipn">${vic('vehicle',16,'#f0c9bd')}Second car</span>`;
+ if(S.patrol>0&&t&&t.home)h+=`<span class="vchipn">${vic('shield',16,'#f0c9bd')}Extra patrols in ${S.town}</span>`;
+ h+=`<div class="vrisk"><svg width="96" height="56" viewBox="0 0 96 56" role="img" aria-label="Risk: ${risk[0]}"><path d="M8 50 A40 40 0 0 1 28 15" stroke="#7fc8a9" stroke-width="8" fill="none"/><path d="M28 15 A40 40 0 0 1 68 15" stroke="#d8a137" stroke-width="8" fill="none"/><path d="M68 15 A40 40 0 0 1 88 50" stroke="#d2483a" stroke-width="8" fill="none"/><line x1="48" y1="50" x2="48" y2="16" stroke="#ebe3d0" stroke-width="3" stroke-linecap="round" transform="rotate(${ang} 48 50)"/><circle cx="48" cy="50" r="5" fill="#ebe3d0"/></svg>
+ <div style="flex:1"><div class="small" style="color:var(--nmuted);font-weight:700">RISK IN ${S.year}</div><div style="font-size:18px;font-weight:700;color:${risk[1]}">${risk[0]}</div><div class="row" style="gap:6px;margin-top:2px">${tr}</div></div></div>
+ <div class="choices"><button class="btn red" style="min-height:52px;text-align:center" ${o?'':'disabled'} onclick="goNight()">Go out</button></div>`;
+ showModal(h,true);$('#mbox').classList.add('vsheet');$('#modal').classList.add('vsh');
+};
+
+/* ---------- 6: picture event cards, morning, results as pop-ups ---------- */
+const VEVK=[
+ [/It can.t wait/i,'flame','#3b2730'],[/detective|warrant|patrol|police|sketch|tip|jail|wall|cell|prison|lockdown|shakedown|trial|parole|death row|chaplain|halfway|come for you|copycat|transfer|bunk|yard|visiting|infirmary|lights out|day one|three to a cell|furman/i,'shield','#c9cfdc'],
+ [/someone new|proposal|big day|arrival|player|request/i,'heart','#e7b2a3'],[/funeral|gone|goodbye|pain|doctor|last page/i,'lily','#d7d2c4'],
+ [/dna|genealogy|metadata|afis|cell data|new law|history|moon|1999|email|group chat|tagged|online|draft night/i,'scope','#b9dfd2'],
+ [/book|documentary|podcast|true-crime|collector|art show|mail|letter|lawsuit|greetings/i,'paper','#efe4cc'],
+ [/fishing|hunting/i,'fish','#b8cfa0'],[/promoted|layoffs|let go|water cooler|breaker|company|application|moving away|car trouble/i,'work','#cfd8ea'],
+ [/mother|school|graduation|cap and gown|couch|help me move|old house|wants to talk|reunion|ordinary/i,'family','#e9d7a8'],
+ [/party|cookout|picnic|bowling|poker|karaoke|trivia|golf|super bowl|hold|movie|feature|lodge|hangout|christmas|5k|volunteers|watch|aisle|hands|where.ve you been/i,'party','#b9dfd2']];
+function vEvPic(t){for(const [re,ic,bg] of VEVK)if(re.test(t))return [ic,bg];return ['diary','#efe4cc'];}
+drawEvent=function(){const e=curEv,dark=!!e.dark,[ic,bg]=vEvPic(e.t);
+ let h=`<div class="vpic" style="background:${dark?'#262e42':bg}">${vic(ic,84,dark?'#f0c9bd':'#2a2420',1.2)}</div><div class="vin"><div class="kick">${half(S.season)} ${S.year} · age ${S.age}</div><h2>${e.t}</h2><p style="margin:0">${e.x}</p><div class="choices">`;
+ e.c.forEach((c,i)=>{h+=`<button class="btn ${c.night?'red':i===0?'':'ghost'}" ${c.dis?'disabled':''} onclick="choose(${i})">${c.night?vic('moon',16)+' ':''}${c.l}</button>`;});
+ showModal(h+'</div></div>',dark);$('#mbox').classList.add('vev');};
+choose=function(i){const c=curEv.c[i];if(c.night){openNight(true);return;}
+ stream('choice',S.t,curEv.t,i);
+ const r=c.f?c.f():null;if(S.over)return;if(r==='__hold')return;
+ if(r){const plain=String(r).replace(/<[^>]+>/g,'');
+  if(plain.length<=240&&!/<(button|input)/i.test(r)){const [ic]=vEvPic(curEv.t);popToast(curEv.t,r,{icon:ic,col:curEv.dark?'#1b2131':'#2d6a64'});nextEvent();}
+  else{const [ic,bg]=vEvPic(curEv.t);showModal(`<div class="vpic" style="background:${bg};height:80px">${vic(ic,56,'#2a2420',1.4)}</div><div class="vin"><h2>${curEv.t}</h2><p>${r}</p><div class="choices"><button class="btn" onclick="nextEvent()">Continue</button></div></div>`);$('#mbox').classList.add('vev');}}
+ else nextEvent();};
+const showModal0=showModal;
+showModal=function(h,dark){$('#modal').classList.remove('vsh');
+ if(S&&!S.pr&&/<h2>Morning<\/h2>/.test(h)){const c=S.cases[S.cases.length-1];const tr=c?['print','bio','vehicle','witness'].map(k=>`<div style="opacity:${Math.max(.18,Math.min(1,(c.traces[k]||0)*1.4)).toFixed(2)}">${vic(k,28,'#f0c9bd',1.8)}${({print:'Prints',bio:'Blood',vehicle:'Car',witness:'Witness'})[k]}</div>`).join(''):'';
+  h=`<div class="vmorn"><div class="tm">${/cabin/.test(h)?'Sunday':/trip/.test(h)?'7:00 a.m.':'3:10 a.m.'}</div><div class="tr">${tr}</div><div class="small" style="color:var(--nmuted);margin-top:6px">Brighter icons: more left behind</div></div>`+h;}
+ showModal0(h,dark);};
+
+/* ================= stock market (2026-12) =================
+   Named era stocks, gold, savings bonds, your employer's stock, hot tips and spouse life insurance.
+   Prices follow history year by year plus noise from their own seeded stream, so a weekly challenge
+   gives everyone the same market. Everything lives in S.stk, created on first use, so old saves load. */
+const STK=[
+ {id:'steel',n:'Allegheny Steel',tk:'ALGS',ic:'tool',from:1950,to:1986,p0:20,sd:.06,end:['bankrupt',.1],d:y=>y<1966?.03:y<1975?0:-.045},
+ {id:'tv',n:'Crestline Television',tk:'CRTV',ic:'digital',from:1950,to:1989,p0:12,sd:.07,end:['buyout',1.3],d:y=>y<1966?.045:y<1976?.005:-.025},
+ {id:'oil',n:'Gulf Plains Oil',tk:'GPO',ic:'flame',from:1950,to:2200,p0:25,sd:.07,d:()=>.014},
+ {id:'comp',n:'Arcadia Computing',tk:'ARCD',ic:'digital',from:1975,to:2200,p0:8,sd:.1,d:y=>y<1980?.02:y<2000?.055:y<2003?-.1:.025},
+ {id:'dot',n:'Netstream.com',tk:'NSTM',ic:'witness',from:1996,to:2002,p0:10,sd:.12,end:['bankrupt',0],d:y=>y<2000?.16:-.32},
+ {id:'app',n:'Pocketwise',tk:'PKT',ic:'digital',from:2008,to:2200,p0:15,sd:.11,d:y=>y<2022?.045:.0},
+ {id:'gold',n:'Gold',tk:'GOLD',ic:'star',safe:1,from:1950,to:2200,p0:35,sd:0,d:y=>y<1971?0:y<1981?.07:y<1983?-.09:y<2001?-.004:y<2012?.045:y<2016?-.03:.02},
+ {id:'bond',n:'Savings bonds',tk:'BOND',ic:'paper',safe:1,from:1950,to:2200,p0:25,sd:0,d:y=>(savRate(y)+.015)/4}
+];
+
+/* Each life deals the companies their own story (seeded, so a weekly challenge shares one market).
+   Market-wide crashes stay on their real dates in stkShock. */
+function stkPlan(){const pc=CUR;stream('stockplan',0);const P={};
+ const W=[.055,.035,.02,.01,0,-.02,-.045];
+ const walk=(id,from,o)=>{const ph=[];let y=from,end=null,to=2200;
+  if(o&&o.bubble){const b=RI(3,5);ph.push({u:y+b,d:.14});y+=b;
+   if(chance(.55)){ph.push({u:y+2,d:-.3});to=y+2;end=['bankrupt',0];P[id]={from,to,end,ph};return;}
+   ph.push({u:y+1,d:-.12});y+=1;}
+  while(y<2070){const len=RI(4,11),d=pick(W);ph.push({u:y+len,d});y+=len;
+   if(y>1962&&y<2060&&chance(.13)){to=y;end=d<0?['bankrupt',R(0,.15)]:['buyout',R(1.15,1.5)];break;}}
+  P[id]={from,to,end,ph};};
+ walk('steel',1950);walk('tv',1950);walk('oil',1950);walk('comp',RI(1966,1984));walk('dot',RI(1992,2004),{bubble:1});walk('app',RI(2003,2013));
+ CUR=pc;return P;}
+function stkApply(d){const pl=S&&S.stk&&S.stk.plan&&S.stk.plan[d.id];if(!pl)return d;
+ return Object.assign({},d,{from:pl.from,to:pl.to,end:pl.end,d:y=>{const ph=pl.ph.find(p=>y<p.u);return ph?ph.d:.015;}});}
+function stkShock(y,s){return (y===1987&&s===2)?-.2:(y===2008&&s===2)?-.2:(y===2008&&s===3)?-.1:(y===2020&&s===0)?-.15:(y>=2000&&y<=2002)?-.02:(y===1973||y===1974)?-.03:0;}
+function stkDefs(){const L=STK.map(stkApply);Object.entries(TRACKS).forEach(([k,T])=>L.push({id:'emp_'+k,n:T.emp,tk:T.emp.replace(/[^A-Z]/g,'').slice(0,4)||'EMP',ic:VTRK[k]||'work',emp:k,from:1950,to:2200,p0:18,sd:.05,d:()=>.018}));return L;}
+function stkDef(id){return stkDefs().find(d=>d.id===id);}
+function stkInit(){if(!S)return null;if(!S.stk)S.stk={px:{},hist:{},h:{},ins:null,tip:null,news:[]};const K=S.stk;if(!K.plan)K.plan=stkPlan();
+ stkDefs().forEach(d=>{if(S.year>=d.from&&S.year<=d.to&&K.px[d.id]==null){K.px[d.id]=+(d.p0*(d.id==='gold'?1:infl(Math.max(1950,d.from)))).toFixed(2);K.hist[d.id]=[K.px[d.id]];}});return K;}
+function stkListed(d){const K=stkInit();return S.year>=d.from&&S.year<=d.to&&K.px[d.id]!=null;}
+function stkValue(){if(!S||!S.stk)return 0;const K=S.stk;let v=0;for(const id in K.h)v+=(K.h[id]||0)*(K.px[id]||0);return v;}
+function stkNews(t,x,ic,col){S.stk.news.push({t,x,ic,col});}
+function stkQuarter(){if(!S||S.pr)return;if(!S.stk||!S.stk.plan)stkInit();const K=S.stk;const pc=CUR;stream('stocks',S.t);const y=S.year,s=S.season;
+ stkDefs().forEach(d=>{if(K.px[d.id]==null)return;
+  if(y>d.to){const sh=K.h[d.id]||0;if(sh>0){const f=d.end?d.end[1]:1,pay=sh*K.px[d.id]*f;S.cash+=pay;
+    log(d.end&&d.end[0]==='bankrupt'?`${d.n} goes bankrupt. Your shares come back as ${money(pay)}.`:`${d.n} is bought out. Your shares pay ${money(pay)}.`);
+    stkNews(d.end&&d.end[0]==='bankrupt'?`${d.n} goes bust`:`${d.n} bought out`,`Your shares paid ${money(pay)}.`,d.end&&d.end[0]==='bankrupt'?'alert':'cash',d.end&&d.end[0]==='bankrupt'?'#a7392d':'#2d6a64');}
+   delete K.h[d.id];delete K.px[d.id];delete K.hist[d.id];return;}
+  const sh=d.safe?(d.id==='gold'&&stkShock(y,s)<-.05?.06:0):stkShock(y,s);
+  const r=d.d(y,s)+sh+d.sd*gauss()+(d.id==='gold'&&y>=1971?.05*gauss():0);
+  K.px[d.id]=Math.max(.25,K.px[d.id]*(1+r));const H=K.hist[d.id]=(K.hist[d.id]||[]);H.push(+K.px[d.id].toFixed(2));if(H.length>16)H.shift();});
+ stkDefs().forEach(d=>{if(y>=d.from&&y<=d.to&&K.px[d.id]==null){K.px[d.id]=+(d.p0*(d.id==='gold'?1:infl(Math.max(1950,d.from)))).toFixed(2);K.hist[d.id]=[K.px[d.id]];
+  if(!d.emp){log(`New on the stock page: ${d.n} (${d.tk}).`);stkNews('New on the stock page',`${d.n} starts trading.`,d.ic,'#4f76ab');}}});
+ // spouse life insurance
+ if(K.ins){const p=S.people.find(x=>x.id===K.ins.pid);
+  if(!p||p.role==='ex'){K.ins=null;log('Your life insurance policy lapses after the divorce.');}
+  else if(!p.alive){const pay=K.ins.pay,tier=K.ins.tier;S.cash+=pay;addFocus([6,14,26][tier]);K.ins=null;
+   log(`The insurance company pays ${money(pay)} on ${p.name}’s policy.`);if(tier>=1)log(`A detective asks, very politely, how large ${first(p)}’s life insurance policy was.`,'case');
+   stkNews('The policy pays out',`${money(pay)}. ${tier>=1?'Police noticed the size of it.':''}`,'shield',tier>=1?'#a7392d':'#2d6a64');}
+  else S.cash-=K.ins.prem;}
+ // hot tip comes due
+ if(K.tip&&S.t>=K.tip.due){const T=K.tip;K.tip=null;
+  if(T.real){const pay=Math.round(T.amt*2.2);S.cash+=pay;log(`The tip about ${T.what} was real. Your ${money(T.amt)} is now ${money(pay)}.`);stkNews('The tip was real!',`${money(T.amt)} turned into ${money(pay)}.`,'cash','#2d6a64');
+   if(pay>=4000*infl(S.year)){S.standing=clamp(S.standing+3);const fr=S.people.filter(p=>p.alive&&p.role==='friend');if(fr.length){const p=pick(fr);p.susp=clamp(p.susp+6);log(`${first(p)} wonders out loud where all your money is coming from.`);}}}
+  else{log(`The tip about ${T.what} was a scam. The ${money(T.amt)} is gone.`);stkNews('The tip was a scam',`${money(T.amt)} gone.`,'alert','#a7392d');}}
+ CUR=pc;}
+const finances0=finances;finances=function(){finances0();stkQuarter();
+ if(S.cash<0&&S.stk){const K=S.stk,order=['bond','gold'].concat(Object.keys(K.h).filter(i=>i!=='bond'&&i!=='gold'));
+  for(const id of order){if(S.cash>=0)break;const sh=K.h[id]||0,px=K.px[id]||0;if(!sh||!px)continue;const need=-S.cash,sell=Math.min(sh,need/px);K.h[id]=sh-sell;S.cash+=sell*px;if(K.h[id]<1e-6)delete K.h[id];}}};
+const netWorth0=netWorth;netWorth=function(){return netWorth0()+stkValue();};
+const liquidate0=liquidate;liquidate=function(){const nw=liquidate0();if(S.stk){S.stk.h={};S.stk.tip=null;}return nw;};
+const divorce0=divorce;divorce=function(){if(spouse()&&S.stk)for(const id in S.stk.h)S.stk.h[id]/=2;divorce0();};
+const loseJob0=loseJob;loseJob=function(why){const tr=S.job&&S.job.track;loseJob0(why);
+ if(why==='laid off'&&tr&&S.stk&&S.stk.px['emp_'+tr]){S.stk.px['emp_'+tr]*=.65;const H=S.stk.hist['emp_'+tr];if(H)H.push(+S.stk.px['emp_'+tr].toFixed(2));log(`${TRACKS[tr].emp} stock drops 35% on news of the layoffs.`);}};
+// hot tips
+const startSeason0=startSeason;startSeason=function(){startSeason0();if(S.pr)return;stkInit();const pc=CUR;stream('stocktip',S.t);
+ const ok=!S.stk.tip&&S.cash>=150*infl(S.year)&&S.year>=1950;if(chance(.07)&&ok){const y=S.year;
+  const W=y<1960?['a uranium mine in Utah','a hula hoop maker','a frozen-dinner company']:y<1975?['a color TV maker','a fast-food chain','a jet engine company']:y<1990?['a cable TV startup','a video game company','a home computer maker']:y<2005?['a dot-com','a cell phone maker','a biotech firm']:['a cryptocurrency','an electric car startup','an AI company'];
+  const who=pick(['a regular at the diner','your brother-in-law','a guy at the bowling alley','a coworker','your barber','a man at church']);
+  queue('stktip',{what:pick(W),who,real:chance(.4)});}
+ CUR=pc;};
+EV.stktip=d=>{const f=infl(S.year),amt=Math.round(Math.min(S.cash*.3,1500*f));if(amt<50*f)return null;
+ return{t:'A sure thing',x:`${ucf(d.who)} leans in: ${d.what} is going to double by this time next year. "Get in now."`,c:[
+  {l:`Put in ${money(amt)}`,f:()=>{S.cash-=amt;stkInit().tip={what:d.what,amt,real:d.real,due:S.t+4};log(`You put ${money(amt)} into ${d.what} on a tip.`);return `You hand over ${money(amt)}. Now you wait a year.`;}},
+  {l:'Pass',f:()=>null}]};};
+// buying and selling
+function stkTrade(id,side){const d=stkDef(id),K=stkInit(),px=K.px[id];if(!d||px==null)return;
+ const disc=d.emp&&S.job&&S.job.track===d.emp?.9:1,max=side==='buy'?Math.max(0,Math.floor(S.cash)):Math.floor((K.h[id]||0)*px);
+ if(max<1){popToast(side==='buy'?'No cash to spend':'You own none',side==='buy'?'Move money out of savings first.':'',{icon:'cash',col:'#7b6f61'});return;}
+ const st=Math.max(1,Math.round(max/20)),def=side==='buy'?Math.min(max,Math.round(max/4/st)*st||max):max;
+ showModal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="kick">${d.tk} · ${money(px)} a share${disc<1?' · 10% employee price':''}</div><h2 style="margin:0">${side==='buy'?'Buy':'Sell'} ${esc(d.n)}</h2></div>${vic(d.ic,36,'#2a2420',1.6)}</div>
+  <div style="font-family:'DM Serif Display',serif;font-size:44px;text-align:center;margin:10px 0 0" id="stkAmt">${money(def)}</div>
+  <div class="small muted" style="text-align:center" id="stkSh">${(def/(px*disc)).toFixed(1)} shares</div>
+  <label for="stkR" class="small" style="margin-top:8px">${side==='buy'?`Cash available: ${money(max)}`:`You hold ${money(max)}`}</label>
+  <input id="stkR" type="range" min="0" max="${max}" step="${st}" value="${def}" style="width:100%;height:36px;accent-color:#2d6a64;border:0;padding:0" oninput="$('#stkAmt').textContent=money(+this.value);$('#stkSh').textContent=(this.value/(${px*disc})).toFixed(1)+' shares'">
+  <div class="row" style="gap:6px;margin-top:6px">${[.25,.5,1].map(q=>`<button class="btn sm ghost" onclick="const r=$('#stkR');r.value=${Math.round(max*q)};r.oninput()">${q===1?'All':q*100+'%'}</button>`).join('')}</div>
+  <div class="choices"><button class="btn ${side==='buy'?'':'red'}" onclick="stkDo('${id}','${side}',+$('#stkR').value)">${side==='buy'?'Buy':'Sell'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);}
+function stkDo(id,side,amt){const d=stkDef(id),K=stkInit(),px=K.px[id];if(!d||px==null||!amt||amt<=0){closeModal();return;}
+ const disc=d.emp&&S.job&&S.job.track===d.emp?.9:1;
+ if(side==='buy'){amt=Math.min(amt,S.cash);S.cash-=amt;K.h[id]=(K.h[id]||0)+amt/(px*disc);}
+ else{const sh=Math.min(K.h[id]||0,amt/px);K.h[id]-=sh;S.cash+=sh*px;if(K.h[id]<1e-6)delete K.h[id];}
+ closeModal();render();popToast(side==='buy'?`Bought ${d.tk}`:`Sold ${d.tk}`,`${money(amt)} ${side==='buy'?'in':'out'}.`,{icon:d.ic,col:side==='buy'?'#2d6a64':'#4f76ab'});}
+function stkInsure(tier){const sp=spouse();if(!sp)return;const f=infl(S.year),pay=[10000,25000,60000][tier]*f;stkInit().ins={pid:sp.id,tier,pay,prem:pay*.004};
+ log(`You take out a ${money(pay)} life insurance policy on ${sp.name}.`);render();popToast('Policy signed',`${money(pay)} if anything happens to ${esc(first(sp))}.`,{icon:'shield',col:tier===2?'#a7392d':'#2d6a64'});}
+function stkSpark(H,col){if(!H||H.length<2)return '';const mn=Math.min(...H),mx=Math.max(...H),w=90,h=28;
+ const pts=H.map((v,i)=>`${(i/(H.length-1)*w).toFixed(1)},${(h-2-(mx>mn?(v-mn)/(mx-mn):.5)*(h-4)).toFixed(1)}`).join(' ');
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;}
+function stkPage(){const K=stkInit();const defs=stkDefs().filter(d=>K.px[d.id]!=null&&(!d.emp||(S.job&&S.job.track===d.emp)||(K.h[d.id]||0)>0));
+ const cards=defs.map(d=>{const px=K.px[d.id],H=K.hist[d.id]||[px],prev=H.length>2?H[H.length-3]:H[0],ch=prev?(px-prev)/prev:0,up=ch>=0,col=Math.abs(ch)<.005?'#7b6f61':up?'#2d6a64':'#a7392d',own=(K.h[d.id]||0)*px;
+  return `<div class="vtick ${own>0?'own':''}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:6px"><span class="tk">${d.tk}</span><span style="color:${col};font-weight:700;font-size:13px">${up?'▲':'▼'} ${Math.abs(ch*100).toFixed(0)}%</span></div>
+  <div class="nm2">${esc(d.n)}${d.emp?' · your employer':''}</div><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:nowrap"><b style="font-size:17px">${money(px)}</b>${stkSpark(H,col)}</div>
+  ${own>0?`<div class="small" style="font-weight:700;color:#2d6a64">You own ${money(own)}</div>`:''}
+  <div class="row" style="gap:6px;margin-top:auto"><button class="btn sm" onclick="stkTrade('${d.id}','buy')">Buy</button>${own>0?`<button class="btn sm ghost" onclick="stkTrade('${d.id}','sell')">Sell</button>`:''}</div></div>`;}).join('');
+ const tip=K.tip?`<div class="vnote">${vic('chat',16,'#b7841f')}Waiting on your tip: ${money(K.tip.amt)} in ${esc(K.tip.what)}.</div>`:'';
+ return `<div class="card"><div class="vpaper">THE STOCK PAGE</div><div class="row small muted" style="justify-content:space-between;margin-top:4px"><span>${S.town} Courier · ${half(S.season)} ${S.year}</span><span>▲▼ = last six months</span></div>
+ <div class="vticks">${cards}</div>${tip}<div class="vnote">${vic('alert',14,'#7b6f61')}Gold and bonds hold up in crashes. Companies come and go with the times.</div></div>`;}
+function stkInsTile(){const K=stkInit(),sp=spouse(),f=infl(S.year);
+ if(K.ins){const p=S.people.find(x=>x.id===K.ins.pid);return `<div class="vtile">${vic('shield',28,K.ins.tier===2?'#a7392d':'#2a2420')}<b>Life insurance</b><span class="s">${money(K.ins.pay)} on ${p?esc(first(p)):'your spouse'} · ${money(K.ins.prem*2)} a half-year</span><button class="btn sm ghost" onclick="S.stk.ins=null;render()">Cancel</button></div>`;}
+ if(!sp)return `<div class="vtile" style="opacity:.6">${vic('shield',28)}<b>Life insurance</b><span class="s">Needs a spouse.</span></div>`;
+ return `<div class="vtile">${vic('shield',28)}<b>Life insurance</b><span class="s">On ${esc(first(sp))}. Bigger pays more, and police notice.</span><div class="row" style="gap:4px;justify-content:center">${[10000,25000,60000].map((v,i)=>`<button class="btn sm ${i===2?'red':''}" onclick="stkInsure(${i})">${money(v*f)}</button>`).join('')}</div></div>`;}
+(function(){const st=document.createElement('style');st.textContent=`
+.vticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.vtick{border:1.5px solid #2a2420;background:#fffdf6;padding:8px;display:flex;flex-direction:column;gap:3px;min-height:150px}
+.vtick.own{box-shadow:inset 0 0 0 2px #2d6a64}
+.vtick .tk{font-family:'Old Standard TT',serif;font-weight:700;font-size:16px;letter-spacing:.04em}.vtick .nm2{font-size:12px;color:var(--muted);font-style:italic;font-family:'Old Standard TT',serif}
+`;document.head.appendChild(st);})();
+// show market news as pop-ups once the screen is drawn
+const render1=render;render=function(){render1();if(S&&S.stk&&S.stk.news&&S.stk.news.length&&!S.pr){const N=S.stk.news.splice(0);N.forEach(n=>popToast(n.t,n.x,{icon:n.ic,col:n.col}));}};
+
 render();
 netInit();
 </script>
