@@ -9,6 +9,7 @@ const GAMES = {
   neighbor: "Nice Quiet Neighbor",
   custody: "Chain of Custody",
   family: "Family Business",
+  deaddrop: "Dead Drop",
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -129,5 +130,6 @@ export const config = {
     "/neighbor", "/neighbor/", "/neighbor/index.html",
     "/custody", "/custody/", "/custody/index.html",
     "/family", "/family/", "/family/index.html",
+    "/deaddrop", "/deaddrop/", "/deaddrop/index.html",
   ],
 };

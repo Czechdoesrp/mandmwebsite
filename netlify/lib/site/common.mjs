@@ -70,6 +70,7 @@ export const PAGES = [
   { key: "neighbor", label: "Nice Quiet Neighbor", path: "/neighbor/" },
   { key: "custody", label: "Chain of Custody", path: "/custody/" },
   { key: "family", label: "Family Business", path: "/family/" },
+  { key: "deaddrop", label: "Dead Drop", path: "/deaddrop/" },
 ];
 // Hall of Fame slot i belongs to this page (same order as DEFAULT_CONTENT.leaderboards).
 export const BOARD_PAGES = ["murder", "neighbor", "custody", "family"];

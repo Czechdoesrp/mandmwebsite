@@ -536,7 +536,7 @@
   });
 
   /* pages on/off */
-  var PAGES = [['home','Home page','/'],['murder','Murder & Motive','/murder/'],['neighbor','Nice Quiet Neighbor','/neighbor/'],['custody','Chain of Custody','/custody/'],['family','Family Business','/family/']];
+  var PAGES = [['home','Home page','/'],['murder','Murder & Motive','/murder/'],['neighbor','Nice Quiet Neighbor','/neighbor/'],['custody','Chain of Custody','/custody/'],['family','Family Business','/family/'],['deaddrop','Dead Drop','/deaddrop/']];
   function drawPages(p){
     $('pageList').innerHTML = PAGES.map(function(x){
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><label class="check"><input type="checkbox" data-pg="' + x[0] + '"' + (p[x[0]] === false ? '' : ' checked') + '> ' + x[1] + '</label>' +
