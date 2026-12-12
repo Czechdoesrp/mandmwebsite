@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beyond the Alibi</title>
-<meta name="description" content="A true crime community for real cases, theories and discussion, with free detective games: Murder & Motive and Nice Quiet Neighbor.">
+<meta name="description" content="A true crime community for real cases, theories and discussion, with free detective games: Murder & Motive, Nice Quiet Neighbor, Family Business and Chain of Custody.">
 <meta property="og:title" content="Beyond the Alibi">
 <meta property="og:description" content="A true crime community for real cases, theories and discussion. Free detective games inside.">
 <meta property="og:image" content="https://beyondthealibi.com/assets/og.jpg">
@@ -13,384 +13,369 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://beyondthealibi.com/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0a0808">
+<meta name="theme-color" content="#080a0f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Libre+Franklin:wght@400;600;700&family=Oswald:wght@600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* Layout: a docuseries title sequence. The trailer plays on a broadcast monitor beside one big headline,
+     the featured case runs like a cold open, Discord posts read as a case log, and the games are season posters. */
+  :root{
+    color-scheme:dark;
+    --ink:#080a0f;        /* night-grade blue black */
+    --panel:#0f141c;
+    --panel-2:#161d28;
+    --line:#243041;
+    --text:#e9edf3;
+    --dim:#8e99aa;
+    --red:#d3202a;        /* the logo's "Alibi" red */
+    --red-deep:#5c0d12;
+    --tape:#e2b33a;
+    --discord:#5865f2;
+    --f-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+    --f-body:'Archivo','Helvetica Neue',Arial,sans-serif;
+    --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:84px}
+  body{margin:0;min-height:100vh;background:var(--ink);color:var(--text);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--tape);outline-offset:3px}
+  .wrap{width:100%;max-width:1200px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+
+  /* ---------- shared bits ---------- */
+  .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .eyebrow b{color:var(--red);font-weight:500}
+  .h2{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:clamp(34px,5vw,52px);line-height:.95;letter-spacing:.01em;margin:6px 0 0;text-wrap:balance}
+  .h2 em{font-style:normal;color:var(--red)}
+  .rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(211,32,42,.22);animation:blink 1.6s steps(2,start) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;cursor:pointer;
+    font:700 14px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:14px 20px;border-radius:2px;border:1px solid transparent;
+    background:var(--text);color:var(--ink);transition:transform .12s ease,filter .12s ease,border-color .12s ease}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+  .btn.discord{background:var(--discord);color:#fff}
+  .btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--text)}
+  .btn.sm{padding:10px 14px;font-size:12px}
+  .sec{padding-block:72px 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+
+  /* ---------- top bar ---------- */
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:30;background:var(--ink)}
+  .top{position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;background:rgba(8,10,15,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:22px;padding-block:10px}
+  .brand{display:block;line-height:0;margin-right:auto}
+  .brand img{width:clamp(150px,22vw,210px);height:auto}
+  .nav{display:flex;gap:22px}
+  .nav a{font:600 13px var(--f-body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--dim)}
+  .nav a:hover{color:var(--text)}
+  @media (max-width:760px){.nav{display:none}}
+
   /* ---------- hero ---------- */
-  .hero{padding-block:28px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-  .hero h1{margin:0;line-height:0}
-  .hero h1 img{width:min(920px,100%);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7))}
-  .hero .line{font-family:var(--f-type);font-size:clamp(15px,2.4vw,18px);color:var(--paper);margin:0;max-width:58ch;text-wrap:balance}
-  .hero .line b{color:var(--blood);font-weight:400}
-
-  .quick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
-  .quick a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 12px var(--f-body);letter-spacing:.1em;text-transform:uppercase;
-    padding:9px 14px;border-radius:3px;border:1px solid var(--rule);background:rgba(20,16,16,.7);color:var(--bone);transition:border-color .15s ease, transform .12s ease}
-  .quick a:hover{transform:translateY(-1px);border-color:var(--paper)}
-  .quick a.k{color:#ff8a8a;border-color:var(--blood-deep)}
-  .quick a.k:hover{border-color:var(--blood)}
-  .quick a.f{color:#e9cf86;border-color:#5c4a1c}
-  .quick a.f:hover{border-color:#e9cf86}
-  .quick a.c{color:#f5c518;border-color:#5a4a10}
-  .quick a.c:hover{border-color:#f5c518}
-  .quick a.e{color:#e2b866;border-color:#5e4520}
-  .quick a.e:hover{border-color:#e2b866}
-  .quick a span{font-family:var(--f-type);font-weight:400;letter-spacing:.06em;color:var(--muted);text-transform:none}
-
-  /* ---------- now showing + feed ---------- */
-  .board{padding-block:46px 30px;display:flex;flex-direction:column;gap:56px}
-  .stage{display:grid;gap:34px;align-items:start}
+  .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(ellipse 60% 70% at 85% 30%, rgba(211,32,42,.20), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 0% 100%, rgba(60,90,140,.16), transparent 70%),
+      var(--ink)}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+  .stage{position:relative;z-index:1;display:grid;gap:40px;align-items:center;padding-block:56px 64px}
   @media (min-width:900px){
-    .stage.vertical{grid-template-columns:minmax(300px,390px) minmax(0,1fr)}
+    .stage.vertical{grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:64px}
   }
-  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .copy h1{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(58px,10.5vw,132px);line-height:.84;letter-spacing:-.005em;margin:0;text-wrap:balance}
+  .copy h1 span{color:var(--red);display:block}
+  .copy .lede{font-size:clamp(17px,2vw,20px);line-height:1.55;color:#c8d0dc;margin:0;max-width:44ch}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .quick{list-style:none;margin:6px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px}
+  .quick a{font:500 13px var(--f-mono);text-decoration:none;color:var(--dim);display:inline-flex;gap:8px;align-items:center}
+  .quick a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g,var(--red))}
+  .quick a:hover{color:var(--text)}
 
-  .photo{
-    position:relative;background:var(--paper);padding:12px 12px 40px;border-radius:2px;
-    box-shadow:0 26px 50px rgba(0,0,0,.65), inset 0 0 40px rgba(110,80,40,.25);
-    transform:rotate(-1.2deg);margin-top:10px;
-  }
-  .vertical .photo{max-width:390px;width:100%;margin-inline:auto}
-  .photo::before{ /* push pin */
-    content:"";position:absolute;top:-12px;right:24px;width:24px;height:24px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #ff6a6a, var(--blood) 45%, var(--blood-deep));
-    box-shadow:0 5px 8px rgba(0,0,0,.55);z-index:3;
-  }
-  .photo .cap{position:absolute;left:14px;right:14px;bottom:9px;font-family:var(--f-type);font-size:13px;color:#3a2d1c;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* broadcast monitor */
+  .monitor{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .vertical .monitor{width:100%;max-width:380px;justify-self:center}
+  .horizontal .monitor{width:100%;max-width:960px}
+  .frame{position:relative;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 40px 80px rgba(0,0,0,.6)}
   .screen{position:relative;background:#000;overflow:hidden;aspect-ratio:9/16;max-width:100%}
   .horizontal .screen{aspect-ratio:16/9}
   .screen video,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
   .horizontal .screen video{object-fit:contain}
-  .sound{
-    position:absolute;right:12px;bottom:12px;z-index:2;border:1px solid rgba(236,228,212,.4);
-    background:rgba(10,8,8,.78);color:var(--bone);font:600 13px var(--f-body);
-    padding:9px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)
-  }
+  .osd{position:absolute;left:16px;right:16px;top:14px;z-index:2;display:flex;justify-content:space-between;pointer-events:none;
+    font:500 12px var(--f-mono);letter-spacing:.1em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+  .osd span{display:inline-flex;align-items:center;gap:8px}
+  .corner{position:absolute;width:18px;height:18px;border-color:rgba(255,255,255,.55);border-style:solid;z-index:2;pointer-events:none}
+  .corner.tl{top:8px;left:8px;border-width:2px 0 0 2px}.corner.tr{top:8px;right:8px;border-width:2px 2px 0 0}
+  .corner.bl{bottom:8px;left:8px;border-width:0 0 2px 2px}.corner.br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+  .sound{position:absolute;right:16px;bottom:16px;z-index:3;border:1px solid rgba(233,237,243,.4);background:rgba(8,10,15,.8);color:var(--text);
+    font:600 13px var(--f-body);padding:9px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
+  .monitor figcaption{display:flex;justify-content:space-between;gap:12px;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .monitor figcaption b{color:var(--text);font-weight:500}
+  .monitor figcaption span:first-child{white-space:nowrap;flex-shrink:0}
+  .monitor figcaption span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
-  /* feed */
-  .feed-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-  .feed{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
-  @media (min-width:900px){
-    .vertical .feed{max-height:640px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
-  }
-  .post{
-    display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;
-    background:var(--board);border:1px solid var(--rule);border-radius:4px;padding:14px 16px;
-  }
-  .post .av{width:40px;height:40px;border-radius:50%;background:var(--board-2)}
-  .post .who{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  /* ---------- featured case (case of the month) ---------- */
+  .case{display:grid;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  @media (min-width:820px){.case.has-img{grid-template-columns:minmax(260px,400px) minmax(0,1fr)}}
+  .case .pic{margin:0;position:relative;background:#000;min-height:260px}
+  .case .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.5) contrast(1.1) brightness(.9)}
+  .case .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,10,15,.85))}
+  .case .pic figcaption{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;font:500 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .case .txt{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:16px;min-width:0}
+  .case .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .status{font:500 12px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--red);color:#ff6b72;border-radius:2px}
+  .status.solved{border-color:#3d9a62;color:#6fd197}
+  .case h3{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(40px,6vw,76px);line-height:.88;margin:0;text-wrap:balance}
+  .facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0;padding:14px 0;border-block:1px solid var(--line)}
+  .facts dt{font:500 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .facts dd{margin:2px 0 0;font-weight:600}
+  .case .summary{margin:0;font-size:17px;line-height:1.65;color:#c8d0dc;max-width:62ch;white-space:pre-line}
+  .case .btn{align-self:flex-start}
+
+  /* ---------- case log + sidebar ---------- */
+  .log{display:grid;gap:40px;align-items:start}
+  @media (min-width:980px){.log.with-side{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  @media (min-width:980px){.with-side .feed{max-height:760px;overflow-y:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}}
+  .post{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .post .av{width:40px;height:40px;border-radius:50%;background:var(--panel-2)}
+  .post .who{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
   .post .name{font-weight:700;font-size:15px}
   .post .bot{font-size:10px;font-weight:700;background:var(--discord);color:#fff;border-radius:3px;padding:1px 5px;letter-spacing:.04em}
-  .post time{font-family:var(--f-type);font-size:12px;color:var(--muted)}
-  .post .body{font-size:15px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+  .post time{font:400 12px var(--f-mono);color:var(--dim)}
+  .post .body{font-size:15px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere;color:#d4dae3}
   .post .body a{color:#8fb3ff}
-  .post .body code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--board-2);padding:1px 5px;border-radius:3px}
-  .post .body pre{background:var(--board-2);padding:10px;border-radius:4px;overflow-x:auto;white-space:pre-wrap}
-  .post .body blockquote{margin:6px 0;padding-left:10px;border-left:3px solid var(--rule);color:var(--muted)}
-  .post .body h3,.post .body h4,.post .body h5{font-family:var(--f-display);font-weight:400;margin:6px 0 2px;line-height:1.15}
-  .post .body h3{font-size:24px}.post .body h4{font-size:20px}.post .body h5{font-size:17px}
-  .post .body small{color:var(--muted);font-size:12px}
+  .post .body code{font-family:var(--f-mono);font-size:13px;background:var(--panel-2);padding:1px 5px;border-radius:3px}
+  .post .body pre{background:var(--panel-2);padding:10px;border-radius:4px;overflow-x:auto;white-space:pre-wrap}
+  .post .body blockquote{margin:6px 0;padding-left:10px;border-left:3px solid var(--line);color:var(--dim)}
+  .post .body h3,.post .body h4,.post .body h5{font-family:var(--f-display);font-weight:800;text-transform:uppercase;margin:6px 0 2px;line-height:1.05;color:var(--text)}
+  .post .body h3{font-size:26px}.post .body h4{font-size:21px}.post .body h5{font-size:18px}
+  .post .body small{color:var(--dim);font-size:12px}
   .post .body .emoji{width:20px;height:20px;vertical-align:-4px}
-  .post .body .spoiler{background:var(--bone);color:transparent;border-radius:3px;cursor:pointer}
-  .post .body .spoiler.open{background:var(--board-2);color:inherit}
+  .post .body .spoiler{background:var(--text);color:transparent;border-radius:3px;cursor:pointer}
+  .post .body .spoiler.open{background:var(--panel-2);color:inherit}
   .post .media{display:grid;gap:8px;margin-top:10px}
-  .post .media img,.post .media video{width:100%;max-height:360px;object-fit:cover;border-radius:4px;display:block;background:var(--board-2)}
-  .embed{margin-top:10px;background:var(--board-2);border-left:4px solid var(--rule);border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
-  .embed .prov{font-size:12px;color:var(--muted)}
+  .post .media img,.post .media video{width:100%;max-height:360px;object-fit:cover;border-radius:4px;display:block;background:var(--panel-2)}
+  .embed{margin-top:10px;background:var(--panel);border-left:4px solid var(--line);border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+  .embed .prov{font-size:12px;color:var(--dim)}
   .embed .t{font-weight:700}
-  .embed .d{font-size:14px;color:var(--muted)}
+  .embed .d{font-size:14px;color:var(--dim)}
   .embed img{border-radius:4px;max-height:280px;object-fit:cover;margin-top:4px}
-  .note{background:var(--board);border:1px dashed var(--rule);border-radius:4px;padding:20px;color:var(--muted);font-size:15px}
-  .note strong{color:var(--bone);font-family:var(--f-display);font-weight:400;font-size:22px;display:block;margin-bottom:4px}
-  .skel{height:84px;border-radius:4px;background:linear-gradient(90deg,var(--board),var(--board-2),var(--board));background-size:200% 100%;animation:sk 1.4s ease infinite}
+  .note{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:22px;color:var(--dim);font-size:15px;margin-top:18px}
+  .note strong{color:var(--text);font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:24px;display:block;margin-bottom:4px}
+  .skel{height:84px;margin-top:14px;border-radius:4px;background:linear-gradient(90deg,var(--panel),var(--panel-2),var(--panel));background-size:200% 100%;animation:sk 1.4s ease infinite}
   @keyframes sk{to{background-position:-200% 0}}
 
-  /* ---------- games: evidence bags ---------- */
-  .games-head{display:flex;flex-direction:column;gap:2px}
-  .games{display:grid;gap:22px;margin-top:20px}
-  @media (min-width:760px){.games{grid-template-columns:1fr 1fr}}
-  @media (min-width:1400px){.games{grid-template-columns:repeat(4,1fr)}}
-  .bag{
-    display:flex;flex-direction:column;text-decoration:none;color:var(--bone);
-    background:var(--board);border:1px solid var(--rule);border-radius:4px;overflow:hidden;
-    transition:transform .15s ease,border-color .15s ease;
-  }
-  .bag:hover{transform:translateY(-3px);border-color:var(--paper)}
-  .bag-top{background:var(--blood);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;
-    font-family:var(--f-tape);font-weight:700;letter-spacing:.24em;font-size:14px}
-  .bag-top .zip{flex:1;height:6px;margin:0 14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 6px,transparent 6px 10px);border-radius:3px}
-  .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
-  .fields div{padding:9px 16px;border-right:1px solid var(--rule);min-width:0}
-  .fields div:last-child{border-right:0}
-  .fields dt{font-family:var(--f-type);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .fields dd{margin:0;font-family:var(--f-type);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bag-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
-  .bag h3{font-family:var(--f-display);font-weight:400;font-size:clamp(32px,4.4vw,42px);line-height:1;margin:0}
-  .bag .role{font-family:var(--f-type);color:var(--paper);font-size:15px;margin:0}
-  .bag p{margin:0;color:var(--muted);font-size:15px;max-width:52ch}
-  .bag .btn{margin-top:auto;align-self:stretch}
-  .bag.b h3{color:var(--blood)}
-  .bag.b .bag-top{background:#26090b;color:var(--blood);border-bottom:1px solid var(--blood-deep)}
-  .bag.b .bag-top .zip{background:repeating-linear-gradient(90deg,rgba(195,20,29,.6) 0 6px,transparent 6px 10px)}
-  .bag.c h3{color:#e9cf86}
-  .bag.c .bag-top{background:#0e3a2c;color:#e9cf86;border-bottom:1px solid #2a6450}
-  .bag.c .bag-top .zip{background:repeating-linear-gradient(90deg,rgba(233,207,134,.6) 0 6px,transparent 6px 10px)}
-  .bag.c .btn{background:#0e3a2c;border-color:#e9cf86;color:#e9cf86}
-  .bag.d h3{color:#f5c518}
-  .bag.d .bag-top{background:#0c2132;color:#f5c518;border-bottom:1px solid #24476a}
-  .bag.d .bag-top .zip{background:repeating-linear-gradient(90deg,rgba(245,197,24,.6) 0 6px,transparent 6px 10px)}
-  .bag.d .btn{background:#0c2132;border-color:#f5c518;color:#f5c518}
-  .bag.e h3{color:#e2b866}
-  .bag.e .bag-top{background:#d9b26a;color:#1d150b}
-  .bag.e .bag-top .zip{background:repeating-linear-gradient(90deg,rgba(29,21,11,.55) 0 6px,transparent 6px 10px)}
-  .bag.e .btn{background:#2a1f12;border-color:#e2b866;color:#e2b866}
-  .bag.e .new{display:inline-block;margin-left:10px;vertical-align:middle;font:700 11px var(--f-body);letter-spacing:.16em;text-transform:uppercase;background:#c3141d;color:#fff;padding:3px 8px;border-radius:2px}
-  @media (min-width:760px){.bag.e{grid-column:1/-1}}
-
-
-  /* ---------- case of the month: manila case folder ---------- */
-  .cotw{padding-top:34px}
-  .folder{
-    position:relative;background:var(--paper);color:var(--paper-ink);border-radius:0 6px 6px 6px;
-    padding:26px 22px 24px;display:grid;gap:24px;
-    box-shadow:0 30px 60px rgba(0,0,0,.6), inset 0 0 60px rgba(120,90,40,.28);
-  }
-  .folder::before{
-    content:"CASE OF THE MONTH";position:absolute;left:0;top:-32px;height:32px;display:flex;align-items:center;
-    background:var(--paper);color:var(--paper-ink);padding:0 18px;border-radius:6px 6px 0 0;
-    font-family:var(--f-tape);font-weight:700;font-size:13px;letter-spacing:.2em;
-  }
-  @media (min-width:780px){.folder.has-img{grid-template-columns:minmax(220px,300px) minmax(0,1fr);padding:30px}}
-  .folder .pic{position:relative;background:#f4efe4;padding:10px 10px 34px;transform:rotate(-2deg);box-shadow:0 12px 24px rgba(0,0,0,.35);align-self:start;max-width:320px;width:100%;justify-self:center}
-  .folder .pic::before{content:"";position:absolute;top:-10px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #ff6a6a, var(--blood) 45%, var(--blood-deep));box-shadow:0 4px 7px rgba(0,0,0,.5)}
-  .folder .pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(.35) contrast(1.05)}
-  .folder .pic span{position:absolute;left:10px;right:10px;bottom:9px;font-family:var(--f-type);font-size:13px;color:#4a3a24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .folder .txt{display:flex;flex-direction:column;gap:12px;min-width:0}
-  .folder .lbl{font-family:var(--f-type);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7a6446;margin:0}
-  .folder h3{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,5.4vw,52px);line-height:1;margin:0;color:#1d140b;text-wrap:balance;padding-right:110px}
-  .folder .facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;font-family:var(--f-type);font-size:15px}
-  .folder .facts dt{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7a6446}
-  .folder .facts dd{margin:0}
-  .folder .summary{margin:0;font-size:16px;line-height:1.6;color:#3a2c1b;max-width:62ch;white-space:pre-line}
-  .folder .btn{align-self:flex-start;margin-top:4px}
-  .stamp{
-    align-self:flex-start;font-family:var(--f-tape);font-weight:700;font-size:17px;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--blood);border:3px solid var(--blood);border-radius:4px;padding:2px 10px;transform:rotate(8deg);opacity:.85;
-    mix-blend-mode:multiply;
-  }
-  @media (min-width:780px){.stamp{position:absolute;top:18px;right:18px}}
-  @media (max-width:779px){.folder .pic{max-width:250px}.folder h3{padding-right:0}}
-  .stamp.solved{color:#24613a;border-color:#24613a}
-
-  /* ---------- docket + hall of fame ---------- */
-  .duo{display:grid;gap:40px}
-  @media (min-width:880px){.duo.both{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
-  .duo .col{gap:16px}
-  .docket{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-  .ev{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start;background:var(--board);border:1px solid var(--rule);border-radius:4px;padding:14px}
-  .ev .date{border:1px solid var(--rule);border-radius:3px;text-align:center;padding:6px 0 7px;background:var(--night)}
-  .ev .date b{display:block;font-family:var(--f-tape);font-size:12px;letter-spacing:.16em;color:var(--blood)}
-  .ev .date strong{display:block;font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1}
-  .ev .date span{display:block;font-family:var(--f-type);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-  .ev h3{margin:0;font-size:17px;font-weight:700;line-height:1.3}
-  .ev .meta{font-family:var(--f-type);font-size:13px;color:var(--paper);margin:3px 0 0}
-  .ev p{margin:6px 0 0;color:var(--muted);font-size:14px}
-  .ev a.more{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--tape);text-decoration:none}
+  .side{display:flex;flex-direction:column;gap:36px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .card-h h2{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;margin:0}
+  .card-h p{margin:0;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:right}
+  .docket{list-style:none;margin:0;padding:0}
+  .ev{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:16px 18px}
+  .ev + .ev{border-top:1px solid var(--line)}
+  .ev .date{text-align:center;line-height:1}
+  .ev .date b{display:block;font:500 11px var(--f-mono);letter-spacing:.14em;color:#ff6b72}
+  .ev .date strong{display:block;font-family:var(--f-display);font-weight:900;font-size:38px;margin:3px 0 2px}
+  .ev .date span{display:block;font:400 11px var(--f-mono);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+  .ev h3{margin:0;font-size:16px;font-weight:700;line-height:1.3}
+  .ev .meta{font:400 12px var(--f-mono);color:var(--dim);margin:4px 0 0}
+  .ev p{margin:6px 0 0;color:#b9c2cf;font-size:14px}
+  .ev a.more{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--tape);text-decoration:none}
   .ev a.more:hover{text-decoration:underline}
-
-  .hof{background:var(--board);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
-  .hof-tabs{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--rule)}
-  .hof-tabs button{min-width:0;line-height:1.3;background:none;border:0;color:var(--muted);font:600 13px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:13px 8px;cursor:pointer;border-bottom:3px solid transparent}
-  .hof-tabs button[aria-selected="true"]{color:var(--bone);border-bottom-color:var(--blood)}
-  .hof ol{list-style:none;margin:0;padding:6px 0}
-  .hof li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px}
-  .hof li + li{border-top:1px solid var(--rule)}
-  .hof .rk{font-family:var(--f-display);font-size:28px;line-height:1;color:var(--muted);text-align:center}
+  .hof-tabs{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--line)}
+  .hof-tabs button{min-width:0;line-height:1.3;background:none;border:0;color:var(--dim);font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:12px 8px;cursor:pointer;border-bottom:2px solid transparent}
+  .hof-tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--red)}
+  .hof ol{list-style:none;margin:0;padding:4px 0}
+  .hof li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 18px}
+  .hof li + li{border-top:1px solid var(--line)}
+  .hof .rk{font-family:var(--f-display);font-weight:900;font-size:30px;line-height:1;color:var(--dim);text-align:center}
   .hof li:first-child .rk{color:var(--tape)}
   .hof .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hof .sc{font-family:var(--f-type);font-variant-numeric:tabular-nums;color:var(--paper)}
-  .hof .empty{padding:18px 16px;color:var(--muted);font-size:15px}
+  .hof .sc{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:#c8d0dc}
+  .hof .empty{padding:18px;color:var(--dim);font-size:15px;margin:0}
+
+  /* ---------- games: season posters ---------- */
+  .posters{display:grid;gap:18px}
+  @media (min-width:600px){.posters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:1040px){.posters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (min-width:600px){.poster.e{grid-column:1/-1;min-height:280px}.poster.e p{max-width:62ch}}
+  .poster{--g:var(--red);--bg:#1a0b0d;position:relative;display:flex;flex-direction:column;gap:14px;min-height:440px;padding:22px 22px 20px;text-decoration:none;color:var(--text);
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;isolation:isolate;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--ink) 92%);transition:transform .18s ease,border-color .18s ease}
+  .poster::before{content:attr(data-letter);position:absolute;right:-14px;top:-40px;z-index:-1;font-family:var(--f-display);font-weight:900;font-size:300px;line-height:1;color:var(--g);opacity:.09}
+  .poster:hover{transform:translateY(-4px);border-color:var(--g)}
+  .poster .tag{display:flex;justify-content:space-between;gap:10px;font:500 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .poster .tag b{color:var(--g);font-weight:500}
+  .poster h3{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(46px,4.6vw,58px);line-height:.86;margin:auto 0 0;color:var(--g);text-wrap:balance}
+  .poster .role{margin:0;font-weight:700;font-size:16px}
+  .poster p{margin:0;color:#b9c2cf;font-size:15px;line-height:1.55}
+  .poster .go{margin-top:6px;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font:700 13px var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+  .poster .go span:last-child{font-family:var(--f-mono);font-weight:500;color:var(--g)}
+  .poster.a,.quick .a{--g:#ff5a61;--bg:#2a0d10}
+  .poster.b,.quick .b{--g:#ff8a8a;--bg:#24090c}
+  .poster.c,.quick .c{--g:#e9cf86;--bg:#0e3a2c}
+  .poster.d,.quick .d{--g:#f5c518;--bg:#0c2132}
+  .poster.e,.quick .e{--g:#e2b866;--bg:#2a1f12}
+  .poster .new{background:#d7262e;color:#fff;padding:2px 7px;border-radius:2px;letter-spacing:.14em}
 
   /* ---------- who we are ---------- */
-  .code{display:grid;gap:28px;border-top:1px solid var(--rule);padding-top:40px}
-  @media (min-width:880px){.code{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
-  .code .body{margin:12px 0 0;color:var(--bone);font-size:17px;line-height:1.65;max-width:58ch;white-space:pre-line}
+  .about{display:grid;gap:32px;padding-block:56px;border-block:1px solid var(--line)}
+  @media (min-width:880px){.about{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px}}
+  .about .body{margin:16px 0 22px;font-size:18px;line-height:1.65;color:#c8d0dc;max-width:56ch;white-space:pre-line}
+  .rules{align-self:start}
+  .rules h3{margin:0 0 6px;font:500 12px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tape)}
   .rules ul{list-style:none;margin:0;padding:0}
-  .rules{align-self:start;background:var(--board);border:1px solid var(--rule);border-radius:4px}
-  .rules h3{margin:0;padding:14px 18px;border-bottom:1px solid var(--rule);font-family:var(--f-tape);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--tape)}
-  .rules li{padding:13px 18px 13px 44px;position:relative;font-size:15px}
-  .rules li + li{border-top:1px solid var(--rule)}
-  .rules li::before{content:"";position:absolute;left:18px;top:20px;width:10px;height:10px;background:var(--blood);transform:rotate(45deg)}
-
-  .socials{display:flex;flex-wrap:wrap;gap:8px}
-  .socials a{font:600 13px var(--f-body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--bone);border:1px solid var(--rule);border-radius:3px;padding:9px 12px}
-  .socials a:hover{border-color:var(--paper)}
+  .rules li{position:relative;padding:14px 0 14px 34px;border-bottom:1px solid var(--line);font-size:16px}
+  .rules li::before{content:"";position:absolute;left:4px;top:23px;width:14px;height:2px;background:var(--red)}
 
   /* ---------- footer ---------- */
-  footer{border-top:1px solid var(--rule);margin-top:20px}
-  footer .wrap{padding-block:26px 34px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
-  footer img{width:220px;height:auto;opacity:.9}
-  footer small{font-family:var(--f-type);color:var(--muted);font-size:12px}
+  footer .wrap{padding-block:34px 44px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+  footer img{width:200px;height:auto;opacity:.9}
+  .socials{display:flex;flex-wrap:wrap;gap:8px}
+  .socials a{font:600 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:2px;padding:9px 12px}
+  .socials a:hover{border-color:var(--text)}
+  footer small{font:400 12px var(--f-mono);color:var(--dim)}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .rec,.skel{animation:none}
+    *{transition:none!important}
+  }
 </style>
 </head>
 <body>
 
-<header class="wrap hero">
-  <h1><img src="/assets/logo.webp" width="1400" height="467" alt="Beyond The Alibi .com"></h1>
-  <p class="line">A true crime community for people who look <b>beyond the alibi.</b> Real cases, theories and discussion every day, plus free detective games when you want to work a case yourself.</p>
-  <nav class="quick" data-page="games" aria-label="Play the games">
-    <a data-page="murder" href="/murder/">🔍 Murder &amp; Motive <span>· play free</span></a>
-    <a class="k" data-page="neighbor" href="/neighbor/">🏡 Nice Quiet Neighbor <span>· play free</span></a>
-    <a class="f" data-page="family" href="/family/">🎩 Family Business <span>· play free</span></a>
-    <a class="c" data-page="custody" href="/custody/">🧪 Chain of Custody <span>· play free</span></a>
-    <a class="e" data-page="deaddrop" href="/deaddrop/">📦 Dead Drop <span>· play free</span></a>
-  </nav>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/logo-800.webp" width="800" height="267" alt="Beyond The Alibi .com"></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#updates">Updates</a>
+      <a href="#games" data-page="games">Games</a>
+      <a href="#about">Community</a>
+    </nav>
+    <a class="btn discord sm" id="joinNav" href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Join the Discord</a>
+  </div>
 </header>
 
-<div class="tape-wrap"><div class="tape tilt" aria-hidden="true">
-  <div class="run">
-    <span>Crime scene do not cross</span><span>True crime community</span><span>Cases &amp; theories</span><span>Free games inside</span>
-    <span>Crime scene do not cross</span><span>True crime community</span><span>Cases &amp; theories</span><span>Free games inside</span>
-    <span>Crime scene do not cross</span><span>True crime community</span><span>Cases &amp; theories</span><span>Free games inside</span>
-    <span>Crime scene do not cross</span><span>True crime community</span><span>Cases &amp; theories</span><span>Free games inside</span>
-  </div>
-</div></div>
-
-<main class="wrap board">
-  <section class="stage vertical" id="stage" aria-label="Now showing and case updates">
-    <div class="col">
-      <p class="kicker"><span class="dot"></span>Now showing</p>
-      <h2 class="h2" id="vtitle">The <em>Trailer</em></h2>
-      <div class="photo">
-        <div class="screen" id="screen"></div>
-        <div class="cap" id="vcap">Exhibit 01 · Surveillance footage</div>
+<section class="hero" aria-label="Beyond the Alibi">
+  <div class="wrap stage vertical" id="stage">
+    <div class="copy">
+      <p class="eyebrow"><span class="rec" aria-hidden="true"></span>True crime community · Real cases every day</p>
+      <h1>Look beyond <span>the alibi.</span></h1>
+      <p class="lede">Real cases, theories and discussion every day, plus free detective games when you want to work a case yourself.</p>
+      <div class="cta">
+        <a class="btn discord" id="joinTop" href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Join the Discord</a>
+        <a class="btn ghost" href="#games" data-page="games">Play free games</a>
       </div>
+      <ul class="quick" data-page="games" aria-label="Play the games">
+        <li data-page="murder"><a class="a" href="/murder/">Murder &amp; Motive</a></li>
+        <li data-page="neighbor"><a class="b" href="/neighbor/">Nice Quiet Neighbor</a></li>
+        <li data-page="family"><a class="c" href="/family/">Family Business</a></li>
+        <li data-page="custody"><a class="d" href="/custody/">Chain of Custody</a></li>
+        <li data-page="deaddrop"><a class="e" href="/deaddrop/">Dead Drop</a></li>
+      </ul>
     </div>
 
+    <figure class="monitor">
+      <div class="frame">
+        <div class="screen" id="screen"></div>
+        <div class="osd" aria-hidden="true"><span><span class="rec"></span>REC</span><span id="tc">00:00:00:00</span></div>
+        <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      </div>
+      <figcaption><span>Now showing · <b id="vtitle">The Trailer</b></span><span id="vcap">Exhibit 01 · Surveillance footage</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="sec" id="cotw" aria-label="Case of the month" hidden></section>
+
+  <section class="sec log" id="updates" aria-label="Case updates">
     <div class="col">
-      <div class="feed-head">
+      <div class="sec-head">
         <div>
-          <p class="kicker">From the Discord · #updates</p>
-          <h2 class="h2">Case <em>Updates</em></h2>
+          <p class="eyebrow">Case log · #updates on Discord</p>
+          <h2 class="h2">Latest <em>updates</em></h2>
         </div>
-        <a class="btn discord" id="joinTop" href="https://discord.gg/murderandmotive" target="_blank" rel="noopener">Join the Discord</a>
       </div>
       <ol class="feed" id="feed" aria-live="polite">
         <li class="skel"></li><li class="skel"></li><li class="skel"></li>
       </ol>
     </div>
-  </section>
 
-  <section class="cotw" id="cotw" aria-label="Case of the month" hidden></section>
-
-  <section class="duo" id="duo" hidden>
-    <div class="col" id="docketCol" hidden>
-      <div>
-        <p class="kicker">Events · Times shown in your time zone</p>
-        <h2 class="h2">On the <em>Docket</em></h2>
+    <aside class="side" id="duo" hidden>
+      <div class="card" id="docketCol" hidden>
+        <div class="card-h"><h2>On the docket</h2><p>Your time zone</p></div>
+        <ol class="docket" id="docket"></ol>
       </div>
-      <ol class="docket" id="docket"></ol>
-    </div>
-    <div class="col" id="hofCol" hidden>
-      <div>
-        <p class="kicker">This week · Top 3</p>
-        <h2 class="h2">Hall of <em>Fame</em></h2>
+      <div class="card" id="hofCol" hidden>
+        <div class="card-h"><h2>Hall of fame</h2><p>This week · Top 3</p></div>
+        <div class="hof" id="hof"></div>
       </div>
-      <div class="hof" id="hof"></div>
+    </aside>
+  </section>
+
+  <section class="sec" id="games" data-page="games" aria-label="Games">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Free to play · In your browser</p>
+        <h2 class="h2">The <em>games</em></h2>
+      </div>
+    </div>
+    <div class="posters">
+      <a class="poster a" data-page="murder" data-letter="A" href="/murder/">
+        <div class="tag"><span>Exhibit A</span><b>Open case</b></div>
+        <h3>Murder &amp; Motive</h3>
+        <p class="role">You're the detective.</p>
+        <p>Every killer is randomly generated, so no two cases are alike. Work the clues, read the letters, run the stakeouts, and make the arrest before they strike again.</p>
+        <div class="go"><span>Open the case</span><span>→</span></div>
+      </a>
+      <a class="poster b" data-page="neighbor" data-letter="B" href="/neighbor/">
+        <div class="tag"><span>Exhibit B</span><b>At large</b></div>
+        <h3>Nice Quiet Neighbor</h3>
+        <p class="role">You're the one they're hunting.</p>
+        <p>Live a whole life from 18 to the end. Keep the job, keep the friends, keep the secret, and keep your alibi straight.</p>
+        <div class="go"><span>Become the neighbor</span><span>→</span></div>
+      </a>
+      <a class="poster c" data-page="family" data-letter="C" href="/family/">
+        <div class="tag"><span>Exhibit C</span><b>Under indictment</b></div>
+        <h3>Family Business</h3>
+        <p class="role">You run the rackets.</p>
+        <p>Take one corner of an American city in 1950. Pay off the cops, outlast the feds and the other families, and hand the chair down for as long as the family lasts.</p>
+        <div class="go"><span>Take the chair</span><span>→</span></div>
+      </a>
+      <a class="poster d" data-page="custody" data-letter="D" href="/custody/">
+        <div class="tag"><span>Exhibit D</span><b>Awaiting lab</b></div>
+        <h3>Chain of Custody</h3>
+        <p class="role">You work the scene.</p>
+        <p>Walk a fresh crime scene before the rain hits, send evidence to the lab, break the suspects in the interview room, and make the charges stick in court.</p>
+        <div class="go"><span>Work the scene</span><span>→</span></div>
+      </a>
+      <a class="poster e" data-page="deaddrop" data-letter="E" href="/deaddrop/">
+        <div class="tag"><span>Exhibit E</span><b class="new">New</b></div>
+        <h3>Dead Drop</h3>
+        <p class="role">The evidence comes to you.</p>
+        <p>Every case arrives in sealed drops that open on set dates. Crack the ciphers, cross-check the records, and name the killer when the last drop lands.</p>
+        <div class="go"><span>Open the drop</span><span>→</span></div>
+      </a>
     </div>
   </section>
 
-  <section class="code" id="about" aria-labelledby="aboutTitle">
-    <div>
-      <p class="kicker">The community</p>
-      <h2 class="h2" id="aboutTitle">Who we are</h2>
-      <p class="body" id="aboutBody">Beyond the Alibi is a true crime community built around the cases themselves: the investigations, the evidence, and the questions that never got answered.</p>
-      <p style="margin:18px 0 0"><a class="btn discord" id="joinAbout" href="https://discord.gg/murderandmotive" target="_blank" rel="noopener">Join the Discord</a></p>
-    </div>
-    <div class="rules" id="rulesBox"><h3>Our code</h3><ul id="rules"></ul></div>
-  </section>
-
-  <section id="games" data-page="games" aria-label="Games">
-    <div class="games-head">
-      <p class="kicker">Bonus · Free to play</p>
-      <h2 class="h2">The <em>Games</em></h2>
-    </div>
-    <div class="games">
-      <a class="bag a" data-page="murder" href="/murder/">
-        <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>A</span></div>
-        <dl class="fields">
-          <div><dt>Item</dt><dd>Exhibit A</dd></div>
-          <div><dt>Role</dt><dd>Detective</dd></div>
-          <div><dt>Status</dt><dd>Open case</dd></div>
-        </dl>
-        <div class="bag-body">
-          <h3>Murder &amp; Motive</h3>
-          <p class="role">You're the detective.</p>
-          <p>Every killer is randomly generated, so no two cases are alike. Work the clues, read the letters, run the stakeouts, and make the arrest before they strike again.</p>
-          <span class="btn">Open the case →</span>
-        </div>
-      </a>
-      <a class="bag b" data-page="neighbor" href="/neighbor/">
-        <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>B</span></div>
-        <dl class="fields">
-          <div><dt>Item</dt><dd>Exhibit B</dd></div>
-          <div><dt>Role</dt><dd>The killer</dd></div>
-          <div><dt>Status</dt><dd>At large</dd></div>
-        </dl>
-        <div class="bag-body">
-          <h3>Nice Quiet Neighbor</h3>
-          <p class="role">You're the one they're hunting.</p>
-          <p>Live a whole life from 18 to the end. Keep the job, keep the friends, keep the secret, and keep your alibi straight.</p>
-          <span class="btn red">Become the neighbor →</span>
-        </div>
-      </a>
-      <a class="bag c" data-page="family" href="/family/">
-        <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>C</span></div>
-        <dl class="fields">
-          <div><dt>Item</dt><dd>Exhibit C</dd></div>
-          <div><dt>Role</dt><dd>The boss</dd></div>
-          <div><dt>Status</dt><dd>Under indictment</dd></div>
-        </dl>
-        <div class="bag-body">
-          <h3>Family Business</h3>
-          <p class="role">You run the rackets.</p>
-          <p>Take one corner of an American city in 1950. Pay off the cops, outlast the feds and the other families, and hand the chair down for as long as the family lasts.</p>
-          <span class="btn">Take the chair →</span>
-        </div>
-      </a>
-      <a class="bag d" data-page="custody" href="/custody/">
-        <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>D</span></div>
-        <dl class="fields">
-          <div><dt>Item</dt><dd>Exhibit D</dd></div>
-          <div><dt>Role</dt><dd>Crime scene tech</dd></div>
-          <div><dt>Status</dt><dd>Awaiting lab</dd></div>
-        </dl>
-        <div class="bag-body">
-          <h3>Chain of Custody</h3>
-          <p class="role">You work the scene.</p>
-          <p>Walk a fresh crime scene before the rain hits, send evidence to the lab, break the suspects in the interview room, and make the charges stick in court.</p>
-          <span class="btn">Work the scene →</span>
-        </div>
-      </a>
-      <a class="bag e" data-page="deaddrop" href="/deaddrop/">
-        <div class="bag-top"><span>EVIDENCE</span><span class="zip"></span><span>E</span></div>
-        <dl class="fields">
-          <div><dt>Item</dt><dd>Exhibit E</dd></div>
-          <div><dt>Role</dt><dd>Sleuth</dd></div>
-          <div><dt>Status</dt><dd>Sealed</dd></div>
-        </dl>
-        <div class="bag-body">
-          <h3>Dead Drop<span class="new">New</span></h3>
-          <p class="role">The evidence comes to you.</p>
-          <p>Every case arrives in sealed drops that open on set dates: letters, police reports, phone records, and whatever the killer left behind. Crack the ciphers, cross-check the records, and name the killer when the last drop lands.</p>
-          <span class="btn">Open the drop →</span>
-        </div>
-      </a>
+  <section class="sec" aria-labelledby="aboutTitle">
+    <div class="about" id="about">
+      <div>
+        <p class="eyebrow">The community</p>
+        <h2 class="h2" id="aboutTitle">Who we are</h2>
+        <p class="body" id="aboutBody">Beyond the Alibi is a true crime community built around the cases themselves: the investigations, the evidence, and the questions that never got answered.</p>
+        <a class="btn discord" id="joinAbout" href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Join the Discord</a>
+      </div>
+      <div class="rules" id="rulesBox"><h3>Our code</h3><ul id="rules"></ul></div>
     </div>
   </section>
 </main>
@@ -398,7 +383,7 @@
 <footer>
   <div class="wrap">
     <img src="/assets/logo-800.webp" width="800" height="267" alt="Beyond The Alibi">
-    <nav class="socials" id="socials" aria-label="Social links"><a href="https://discord.gg/murderandmotive" target="_blank" rel="noopener">Discord</a></nav>
+    <nav class="socials" id="socials" aria-label="Social links"><a href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Discord</a></nav>
     <small>True crime community · Free games inside</small>
   </div>
 </footer>
@@ -406,16 +391,24 @@
 <script>
 (function(){
   var DEMO = !!window.BTA_DEMO;
+  var INVITE = 'https://discord.gg/beyondthealibi';
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
 
   /* ---------- video ---------- */
+  var tcTimer = null;
+  function tc(t){
+    var f = Math.floor((t % 1) * 30), s = Math.floor(t);
+    var p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return p(Math.floor(s/3600)) + ':' + p(Math.floor(s/60) % 60) + ':' + p(s % 60) + ':' + p(f);
+  }
   function renderVideo(cfg){
     var v = (cfg && cfg.video) || {source:'default', orientation:'vertical'};
     var stage = $('stage'), screen = $('screen');
     stage.classList.toggle('vertical', v.orientation !== 'horizontal');
     stage.classList.toggle('horizontal', v.orientation === 'horizontal');
     if (v.title) { $('vtitle').textContent = v.title; $('vcap').textContent = 'Exhibit 01 · ' + v.title; }
+    if (tcTimer) { clearInterval(tcTimer); tcTimer = null; }
 
     if (v.source === 'youtube' && v.youtubeId) {
       var id = encodeURIComponent(v.youtubeId);
@@ -423,6 +416,8 @@
         '&playsinline=1&rel=0&modestbranding=1' + (v.start ? '&start=' + (+v.start) : '');
       screen.innerHTML = '<iframe src="' + src + '" title="' + esc(v.title || 'Beyond the Alibi video') +
         '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      var t0 = Date.now();
+      tcTimer = setInterval(function(){ $('tc').textContent = tc((Date.now() - t0) / 1000); }, 100);
       return;
     }
     var file = (v.source === 'upload' && v.uploadId) ? '/api/video/' + encodeURIComponent(v.uploadId) : 'assets/trailer.mp4';
@@ -437,6 +432,7 @@
       btn.setAttribute('aria-label', vid.muted ? 'Turn sound on' : 'Mute');
     });
     vid.addEventListener('click', function(){ btn.click(); });
+    vid.addEventListener('timeupdate', function(){ $('tc').textContent = tc(vid.currentTime || 0); });
   }
 
   /* ---------- Discord markdown (the parts people actually use) ---------- */
@@ -478,7 +474,6 @@
 
   function renderFeed(data){
     var feed = $('feed');
-    
     if (!data || !data.configured) {
       feed.innerHTML = '<li class="note"><strong>No updates yet</strong>Case updates from the Discord will show up here. Join the server to get them first.</li>';
       return;
@@ -507,7 +502,6 @@
   }
   document.addEventListener('click', function(e){ if (e.target.classList && e.target.classList.contains('spoiler')) e.target.classList.toggle('open'); });
 
-
   /* ---------- community content ---------- */
   function renderContent(c){
     if (!c) return;
@@ -518,13 +512,15 @@
       if (DEMO && cw.imageId) img = cw.imageId;
       var facts = [['Location', cw.location], ['Years', cw.years]].filter(function(f){ return f[1]; })
         .map(function(f){ return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('');
-      box.innerHTML = '<div class="folder' + (img ? ' has-img' : '') + '">' +
-        (img ? '<figure class="pic" style="margin:0"><img src="' + esc(img) + '" alt="' + esc(cw.name) + '" loading="lazy"><span>' + esc(cw.name) + '</span></figure>' : '') +
-        '<div class="txt"><span class="stamp' + (cw.status === 'Solved' ? ' solved' : '') + '">' + esc(cw.status || 'Unsolved') + '</span><p class="lbl">This month in the Discord</p><h3>' + esc(cw.name) + '</h3>' +
+      box.innerHTML = '<div class="sec-head"><div><p class="eyebrow">Featured · This month in the Discord</p><h2 class="h2">Case of the <em>month</em></h2></div></div>' +
+        '<article class="case' + (img ? ' has-img' : '') + '">' +
+        (img ? '<figure class="pic"><img src="' + esc(img) + '" alt="' + esc(cw.name) + '" loading="lazy"><figcaption>' + esc(cw.name) + '</figcaption></figure>' : '') +
+        '<div class="txt"><div class="row"><span class="status' + (cw.status === 'Solved' ? ' solved' : '') + '">' + esc(cw.status || 'Unsolved') + '</span></div>' +
+        '<h3>' + esc(cw.name) + '</h3>' +
         (facts ? '<dl class="facts">' + facts + '</dl>' : '') +
         (cw.summary ? '<p class="summary">' + esc(cw.summary) + '</p>' : '') +
         (cw.threadUrl ? '<a class="btn discord" href="' + esc(cw.threadUrl) + '" target="_blank" rel="noopener">Join the discussion</a>' : '') +
-        '</div></div>';
+        '</div></article>';
       box.hidden = false;
     } else { box.hidden = true; }
 
@@ -542,7 +538,7 @@
       }).join('');
       $('docketCol').hidden = false;
     }
-    syncDuo();
+    syncSide();
 
     var a = c.about || {};
     if (a.title) $('aboutTitle').textContent = a.title;
@@ -554,15 +550,15 @@
     var so = c.socials || {};
     var links = Object.keys(names).filter(function(k){ return so[k]; })
       .map(function(k){ return '<a href="' + esc(so[k]) + '" target="_blank" rel="noopener">' + names[k] + '</a>'; }).join('');
-    var invite = so.discord || 'https://discord.gg/murderandmotive';
-    $('joinTop').href = invite; $('joinAbout').href = invite;
+    var invite = so.discord || INVITE;
+    $('joinTop').href = invite; $('joinAbout').href = invite; $('joinNav').href = invite;
     $('socials').innerHTML = links + '<a href="' + esc(invite) + '" target="_blank" rel="noopener">Discord</a>';
   }
 
-  function syncDuo(){
+  function syncSide(){
     var d = !$('docketCol').hidden, h = !$('hofCol').hidden;
     $('duo').hidden = !(d || h);
-    $('duo').classList.toggle('both', d && h);
+    $('updates').classList.toggle('with-side', d || h);
   }
 
   function renderBoards(data){
@@ -582,7 +578,7 @@
     }
     hof.addEventListener('click', function(e){ var t = e.target.closest('button[data-i]'); if (t) { cur = +t.dataset.i; draw(); } });
     draw();
-    $('hofCol').hidden = false; syncDuo();
+    $('hofCol').hidden = false; syncSide();
   }
 
   /* ---------- load ---------- */
