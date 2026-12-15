@@ -1527,6 +1527,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b
  renderNet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NET.modal){NET.modal=null;renderNet()}});
 reset(Math.floor(Math.random()*9e6)+1e6);
+
+/* ---- Admin lives at beyondthealibi.com/admin now. That page shows this game's admin panel in its
+   Chain of Custody tab by loading /custody/?panel=admin in a frame; anywhere else the Admin button goes there. ---- */
+const BTA_EMBED=new URLSearchParams(location.search).get('panel')==='admin'&&window.top!==window;
+if(BTA_EMBED){
+ document.documentElement.classList.add('bta-embed');
+ const st=document.createElement('style');
+ st.textContent='.bta-embed #netmodal:not([hidden]){background:#0d1822;place-items:start center;overflow:auto}.bta-embed #netmodal .mbox{max-height:none;margin:8px 0 40px}';
+ document.head.appendChild(st);
+ const openAd=()=>{NET.modal='admin';AD.msg='';renderNet();api('/custody/api/admin',{method:'POST',body:JSON.stringify({action:'status'})}).then(r=>{AD.status=r;renderNet()}).catch(err=>{AD.msg=err.message;renderNet()})};
+ const _eRN=renderNet;renderNet=function(){const r=_eRN.apply(this,arguments);
+  if(NET.modal==='admin')document.querySelectorAll('#netmodal [data-n="close"]').forEach(b=>b.remove());
+  let b=document.getElementById('bta-back');
+  if(NET.modal!=='admin'&&NET.user&&NET.user.admin){if(!b){b=document.createElement('button');b.id='bta-back';b.textContent='← Back to the admin panel';
+   b.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.35)';b.onclick=openAd;document.body.appendChild(b)}}
+  else if(b)b.remove();return r};
+ const _eNI=netInit;netInit=async function(){await _eNI.apply(this,arguments);if(NET.user&&NET.user.admin)openAd()};
+}else document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-n="admin"]');if(b){e.preventDefault();e.stopImmediatePropagation();location.href='/admin#custody'}},true);
 netInit();
 }
 

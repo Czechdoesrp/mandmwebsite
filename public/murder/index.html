@@ -2475,6 +2475,24 @@ A.csHere=function(){const s=P.cs,st=document.getElementById("csxStage");if(!s||s
  if(best>=0&&bd<rad*.6){VZ.aim=best;return _vzSpot(best)}
  s.miss=(s.miss||0)+1;s.msg="Nothing there but grime.";s.ok=0;if(s.hit.length+s.miss>=s.max)s.end=1};
 
+/* ---- Admin lives at beyondthealibi.com/admin now. That page shows this game's admin panel in its
+   Murder & Motive tab by loading /murder/?panel=admin in a frame; anywhere else the Admin button goes there. ---- */
+const BTA_EMBED=new URLSearchParams(location.search).get("panel")==="admin"&&window.top!==window;
+if(BTA_EMBED){
+ document.documentElement.classList.add("bta-embed");
+ const wait=()=>`<div class="wrap" style="max-width:640px;padding:60px 16px;text-align:center"><p class="sub">${!NET.checked?"Loading the admin panel...":!NET.user?"Log in with Discord at the top of the admin page to manage this game.":"This Discord account isn't on the admin list (ADMIN_IDS)."}</p></div>`;
+ const _eR=render;render=function(){if(VIEW==="title")VIEW="admin";
+  if(VIEW==="admin"&&!(NET.user&&NET.user.admin)){const app=document.getElementById("app");if(app)app.innerHTML=wait();return}
+  _eR();if(VIEW==="admin")document.querySelectorAll('#app header [data-a="menu"]').forEach(b=>b.remove());
+  let bk=document.getElementById("bta-back");
+  if(VIEW!=="admin"&&!bk){bk=document.createElement("button");bk.id="bta-back";bk.className="btn";bk.textContent="← Back to the admin panel";
+   bk.style.cssText="position:fixed;left:12px;bottom:12px;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.35)";bk.onclick=()=>A.openAdmin();document.body.appendChild(bk)}
+  else if(VIEW==="admin"&&bk)bk.remove()};
+ const _eNI=netInit;netInit=async function(){const r=_eNI.apply(this,arguments);
+  const t=setInterval(()=>{if(!NET.checked)return;clearInterval(t);if(NET.user&&NET.user.admin)A.openAdmin();else render()},50);return r};
+ VIEW="admin";
+}else A.openAdmin=function(){location.href="/admin#murder";return true};
+
 if(P){suspectsTab();corkTab()}booted=true;render();netInit();
 </script>
 </body>

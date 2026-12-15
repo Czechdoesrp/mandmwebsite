@@ -2891,6 +2891,25 @@ function takeVacation(){if(!vacOk()||S.cash<vacCost())return;const pc=CUR;stream
  popToast(`Vacation in ${S.trip}`,'The out-of-town pin is open on tonight’s map.',{icon:'suitcase',col:'#b7841f'});}
 const showModal2=showModal;showModal=function(h,dark){if(S&&S.vacT===S.t&&/<h2>Morning<\/h2>/.test(h))h=h.replace('trip, you skip dinner with the client. In the morning you’re first at the hotel breakfast, pressed and smiling.','vacation, you slip out of the motel after dark. In the morning you’re at the pool with a paperback, sunburned and smiling.').replace("trip, you skip dinner with the client. In the morning you're first at the hotel breakfast, pressed and smiling.","vacation, you slip out of the motel after dark. In the morning you're at the pool with a paperback, sunburned and smiling.");showModal2(h,dark);};
 
+/* ---- Admin lives at beyondthealibi.com/admin now. That page shows this game's admin panel in its
+   Nice Quiet Neighbor tab by loading /neighbor/?panel=admin in a frame; anywhere else the Admin button goes there. ---- */
+const BTA_EMBED=new URLSearchParams(location.search).get('panel')==='admin'&&window.top!==window;
+if(BTA_EMBED){
+ document.documentElement.classList.add('bta-embed');
+ let play=false;
+ const back=on=>{let b=document.getElementById('bta-back');if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='bta-back';b.className='btn';b.textContent='← Back to the admin panel';
+   b.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.35)';b.onclick=()=>{play=false;VIEW='admin';openAdmin()};document.body.appendChild(b)}};
+ const _eR=render;render=function(){if(VIEW==='title'){VIEW='admin';play=false}
+  if(play&&S){back(true);return _eR()}
+  back(false);play=false;const app=$('#app');
+  if(!(NET.user&&NET.user.admin)){app.innerHTML=`<div class="wrap"><div class="title" style="max-width:640px;text-align:center;padding-top:60px"><p class="muted">${!NET.checked?'Loading the admin panel…':!NET.user?'Log in with Discord at the top of the admin page to manage this game.':'This Discord account isn’t on the admin list (ADMIN_IDS).'}</p></div></div>`;return}
+  app.innerHTML=adminScreen();smarten(app);[...app.querySelectorAll('button')].filter(b=>/Back to the game/.test(b.textContent)).forEach(b=>b.remove())};
+ const _eP=adminPreview;adminPreview=function(){play=true;VIEW='play';const r=_eP.apply(this,arguments);render();window.scrollTo(0,0);return r};
+ const _eNI=netInit;netInit=async function(){await _eNI.apply(this,arguments);if(NET.user&&NET.user.admin)openAdmin();else render()};
+ VIEW='admin';
+}else openAdmin=function(){location.href='/admin#neighbor'};
+
 render();
 netInit();
 </script>

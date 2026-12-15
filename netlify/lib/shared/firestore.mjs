@@ -85,11 +85,12 @@ export async function topDocs(parent, collectionId, field, limit = 10) {
 export async function deleteDoc(path) {
   await call(`${base()}/${path}`, { method: 'DELETE' });
 }
-/** Every document in a collection, as { id, data }. parent = '' for top level. */
-export async function listDocs(parent, collectionId) {
+/** Every document in a collection, as { id, data }. parent = '' for top level. fields = only read these fields (optional). */
+export async function listDocs(parent, collectionId, fields) {
   const out = []; let token = '';
+  const mask = (fields || []).map(f => '&mask.fieldPaths=' + encodeURIComponent(f)).join('');
   do {
-    const url = `${base()}/${parent ? parent + '/' : ''}${collectionId}?pageSize=300${token ? '&pageToken=' + encodeURIComponent(token) : ''}`;
+    const url = `${base()}/${parent ? parent + '/' : ''}${collectionId}?pageSize=300${mask}${token ? '&pageToken=' + encodeURIComponent(token) : ''}`;
     const { body } = await call(url);
     for (const d of (body && body.documents) || []) out.push({ id: d.name.split('/').pop(), data: fromFields(d.fields) });
     token = body && body.nextPageToken;

@@ -109,6 +109,9 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;min-heig
    ===================================================================== */
 const FN = "/.netlify/functions/";
 const PLAYER = "/deaddrop/";
+// This panel now lives in the Dead Drop tab of beyondthealibi.com/admin. Opened on its own, it sends you there.
+const EMBED = window.top !== window;
+if (!EMBED && !/[?&]standalone\b/.test(location.search)) location.replace("/admin#deaddrop");
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => String(s==null?"":s).toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -155,7 +158,7 @@ const AIKEY="dd_ai_key", AIMODEL="dd_ai_model", DEFAULT_MODEL="claude-sonnet-5-5
 
 function header(){
   return `<header class="top"><div class="brand" onclick="goList()"><div class="mark"><span>DD</span></div><div><h1>Dead Drop</h1><small>Admin</small></div></div>
-  <div class="row">${me?`<button class="btn sm ghost" onclick="showSettings()">AI key</button><button class="btn sm ghost" onclick="logout()">Log out</button>`:""}</div></header>`;
+  <div class="row">${me?`<button class="btn sm ghost" onclick="showSettings()">AI key</button>${EMBED?"":`<button class="btn sm ghost" onclick="logout()">Log out</button>`}`:""}</div></header>`;
 }
 
 function render(){
@@ -172,7 +175,7 @@ function render(){
 /* ---------- login ---------- */
 function loginView(){
   return `<div class="login"><h2>Admin login</h2><p class="muted">Only approved Discord accounts can open the Dead Drop admin panel.</p>
-  <a class="btn discord" href="${FN}dd-auth">Log in with Discord</a><p class="small muted" style="margin-top:20px"><a href="${PLAYER}">← Back to Dead Drop</a></p></div>`;
+  <a class="btn discord" href="/api/auth/login?next=/admin" target="_top">Log in with Discord</a><p class="small muted" style="margin-top:20px"><a href="${PLAYER}">← Back to Dead Drop</a></p></div>`;
 }
 async function logout(){ try{ await api("logout"); }catch(e){} me=null; render(); }
 
@@ -185,7 +188,8 @@ async function goList(){
 function fmt(iso){ if(!iso) return "no date"; return new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
 function listView(){
   const hasKey=!!ls(AIKEY);
-  return `<div class="wrap"><div class="row" style="margin-top:10px"><h2 style="margin:0">Cases</h2><span class="spacer"></span><button class="btn red" onclick="newCase()">+ New case</button></div>
+  return `<div class="wrap"><div class="row" style="margin-top:10px"><h2 style="margin:0">Cases</h2><span class="spacer"></span><button class="btn" onclick="$('#imp').click()">Import case</button><button class="btn red" onclick="newCase()">+ New case</button></div>
+  <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importCase(this)">
   <p class="muted small">Logged in as ${esc(me.name)}. The built-in demo case "Low Tide at Reyes Marine" always shows on the player site and isn't listed here.</p>
   ${hasKey?"":`<div class="warn">Add your Anthropic API key under <b>AI key</b> to have Claude write cases. You can still build cases by hand without one.</div>`}
   ${cases.length?cases.map(c=>`<div class="card case-row" onclick="openCase('${c.id}')"><div style="flex:1;min-width:0"><div class="muted small">${esc(c.number||"")} · ${c.drops} drops · first drop ${fmt(c.firstRelease)}</div><h4>${esc(c.title||"Untitled")}</h4></div><span class="badge ${c.status}">${c.status}</span></div>`).join(""):`<div class="card muted">No cases yet. Tap <b>New case</b> to make your first one.</div>`}
@@ -301,7 +305,7 @@ Return ONLY a JSON object, no markdown, with this shape:
  "tagline": "one-line hook",
  "location": "fictional town, region",
  "intro": "2-3 sentences shown on the case page, no spoilers",
- "art": "harbor | lighthouse | folder",
+ "art": "harbor | lighthouse | folder | snow (use snow for winter or Christmas cases)",
  "victim": {"name":"","age":0,"occupation":"","summary":""},
  "truth": {"killer":"suspect id","motive":"","method":"","weapon":"","timeline":[{"time":"","event":""}],"proof":"the reasoning chain a player follows to prove it, naming the documents"},
  "suspects": [{"id":"lowercase-slug","name":"","role":"short role","init":"2 initials","bio":"1-2 public sentences, no spoilers","secret":"what they are hiding","alibi":"what they claim","clearedBy":"the evidence that clears them, or for the killer, the evidence that breaks their alibi"}],
@@ -492,8 +496,23 @@ function assemble(plan, docsByDrop, solution, f){
   const sus=(plan.suspects||[]).map(s=>({id:String(s.id||"").toLowerCase().replace(/[^a-z0-9-]/g,"-"),name:s.name,role:s.role,init:s.init||(s.name||"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase(),bio:s.bio}));
   const fd=drops[drops.length-1];
   if(fd && fd.final && !sus.some(s=>s.id===fd.accusation.killer)) notes.push("The killer in the plan doesn't match a suspect ID. Pick the killer on the final drop tab.");
-  return { id, number:nextNumber(), title:plan.title, tagline:plan.tagline||"", location:plan.location||"", intro:plan.intro||"", art:["harbor","lighthouse","folder"].includes(plan.art)?plan.art:"folder", status:"draft",
+  return { id, number:nextNumber(), title:plan.title, tagline:plan.tagline||"", location:plan.location||"", intro:plan.intro||"", art:["harbor","lighthouse","folder","snow"].includes(plan.art)?plan.art:"folder", status:"draft",
     bible:{victim:plan.victim,truth:plan.truth,suspects:plan.suspects,drops:plan.drops,theme:f.theme}, suspects:sus, drops, genNotes:notes };
+}
+
+/* ---------- import a case file (.json) ---------- */
+async function importCase(input){
+  const file=input.files&&input.files[0]; input.value=""; if(!file) return;
+  let c;
+  try{ c=JSON.parse(await file.text()); }catch(e){ toast("That file isn't a valid case file (JSON)."); return; }
+  if(!c || !c.title || !Array.isArray(c.drops) || !Array.isArray(c.suspects)){ toast("That file doesn't look like a Dead Drop case."); return; }
+  const taken=new Set(cases.map(x=>x.id)), nums=new Set(cases.map(x=>x.number));
+  if(!c.id || !/^[a-z0-9-]{3,80}$/.test(c.id) || taken.has(c.id)) c.id=slug(c.title);
+  if(!c.number || nums.has(c.number)) c.number=nextNumber();
+  c.drops.forEach(d=>(d.docs||[]).forEach(doc=>{ doc.html=sanitize(doc.html); }));
+  c.status="draft"; c.genNotes=c.genNotes||[];
+  cur=c; dirty=true; curTab="publish"; view="editor"; render();
+  toast("Imported as a draft. Review it, then tap Save.",4000);
 }
 
 /* ---------- editor ---------- */
@@ -544,7 +563,7 @@ function rerenderTop(){ render(); const t=$(".tabs"); if(t) window.scrollTo(0,Ma
 function overviewTab(){
   const b=cur.bible||{}, tr=b.truth||{};
   const killer=(cur.suspects||[]).find(s=>s.id===(cur.drops.find(d=>d.final)||{accusation:{}}).accusation.killer);
-  return `<div class="card"><div class="grid2"><div><label class="f">Case number</label>${inp("number","Case 002")}</div><div><label class="f">Cover art</label><select data-p="art">${["folder","harbor","lighthouse"].map(a=>`<option ${cur.art===a?"selected":""}>${a}</option>`).join("")}</select></div></div>
+  return `<div class="card"><div class="grid2"><div><label class="f">Case number</label>${inp("number","Case 002")}</div><div><label class="f">Cover art</label><select data-p="art">${["folder","snow","harbor","lighthouse"].map(a=>`<option ${cur.art===a?"selected":""}>${a}</option>`).join("")}</select></div></div>
   <label class="f">Title</label>${inp("title")}
   <label class="f">Tagline</label>${inp("tagline")}
   <label class="f">Location</label>${inp("location")}

@@ -1,5 +1,5 @@
 // Public: checks objective answers and accusations on the server so answers never reach the browser.
-import { getCase, getAdmin, dropOpen, norm, json, readBody } from "../lib/dd.js";
+import { getCase, getAdmin, siteUser, recordSolve, getDb, BADGES, dropOpen, norm, json, readBody } from "../lib/dd.js";
 
 export const handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
@@ -15,7 +15,22 @@ export const handler = async (event) => {
     const a = d.accusation || {};
     const { k, m, w } = body.accuse;
     const right = (k === a.killer) + (m === a.motive) + (w === a.weapon);
-    return json(200, right === 3 ? { right, correct: true, solution: a.solution || "" } : { right, correct: false });
+    if (right !== 3) return json(200, { right, correct: false });
+    // Logged in with Discord? Record the solve so the case badge shows on their profile.
+    // Previews and drafts don't count. Solves made before logging in are sent again by the game once the player logs in.
+    const out = { right, correct: true, solution: a.solution || "" };
+    const user = siteUser(event);
+    if (user && !preview && c.status === "published") {
+      try {
+        out.firstSolve = await recordSolve(user, c.id, body.result || {});
+        out.recorded = true;
+        const b = await (await getDb()).collection(BADGES).doc(c.id).get();
+        if (b.exists && b.data().image) out.badge = { name: b.data().name || "", desc: b.data().desc || "", image: b.data().image };
+      } catch (e) {
+        console.error("dd solve", e);
+      }
+    }
+    return json(200, out);
   }
 
   const d = (c.drops || []).find((x) => x.n === Number(body.n) && !x.final);

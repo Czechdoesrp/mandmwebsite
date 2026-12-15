@@ -233,6 +233,7 @@
   .rules li{position:relative;padding:14px 0 14px 34px;border-bottom:1px solid var(--line);font-size:16px}
   .rules li::before{content:"";position:absolute;left:4px;top:23px;width:14px;height:2px;background:var(--red)}
 
+  .bar-acts{display:flex;gap:8px;align-items:center;flex:none}
   /* ---------- footer ---------- */
   footer .wrap{padding-block:34px 44px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
   footer img{width:200px;height:auto;opacity:.9}
@@ -258,7 +259,7 @@
       <a href="#games" data-page="games">Games</a>
       <a href="#about">Community</a>
     </nav>
-    <a class="btn discord sm" id="joinNav" href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Join the Discord</a>
+    <div class="bar-acts"><a class="btn ghost sm" id="profNav" href="/profile">Profile</a><a class="btn discord sm" id="joinNav" href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Join the Discord</a></div>
   </div>
 </header>
 
@@ -383,7 +384,7 @@
 <footer>
   <div class="wrap">
     <img src="/assets/logo-800.webp" width="800" height="267" alt="Beyond The Alibi">
-    <nav class="socials" id="socials" aria-label="Social links"><a href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Discord</a></nav>
+    <nav class="socials" id="socials" aria-label="Social links"><a href="https://discord.gg/beyondthealibi" target="_blank" rel="noopener">Discord</a><a href="/admin">Admin</a></nav>
     <small>True crime community · Free games inside</small>
   </div>
 </footer>
@@ -552,7 +553,7 @@
       .map(function(k){ return '<a href="' + esc(so[k]) + '" target="_blank" rel="noopener">' + names[k] + '</a>'; }).join('');
     var invite = so.discord || INVITE;
     $('joinTop').href = invite; $('joinAbout').href = invite; $('joinNav').href = invite;
-    $('socials').innerHTML = links + '<a href="' + esc(invite) + '" target="_blank" rel="noopener">Discord</a>';
+    $('socials').innerHTML = links + '<a href="' + esc(invite) + '" target="_blank" rel="noopener">Discord</a><a href="/admin">Admin</a>';
   }
 
   function syncSide(){

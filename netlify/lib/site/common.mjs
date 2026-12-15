@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual, createHash } from "node:crypto";
+import { readSession, adminIds } from "../shared/util.mjs";
 
 export const store = () => getStore({ name: "beyond-the-alibi", consistency: "strong" });
 
@@ -12,8 +13,16 @@ export const json = (data, status = 200, headers = {}) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
   });
 
-// Admin password lives in the ADMIN_PASSWORD environment variable on Netlify.
+// Two ways into /admin: log in with Discord as one of the ADMIN_IDS, or the ADMIN_PASSWORD (Netlify env).
+export function discordAdmin(req) {
+  try {
+    const s = readSession(req);
+    return s && adminIds().includes(s.id) ? s : null;
+  } catch { return null; } // SESSION_SECRET missing: fall back to the password
+}
+
 export function isAdmin(req) {
+  if (discordAdmin(req)) return true;
   const expected = env("ADMIN_PASSWORD");
   const given = req.headers.get("x-admin-password") || "";
   if (!expected || !given) return false;

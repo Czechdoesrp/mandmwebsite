@@ -31,6 +31,16 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .btn:hover{border-color:#4a433f}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .btn.red:hover{background:#d93b34}
+.who{display:flex;align-items:center;gap:8px}
+.who a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.who img{width:24px;height:24px;border-radius:50%}
+.badge-won{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.badge-won img{width:84px;height:84px;object-fit:contain;flex:none}
+.badge-won b{display:block;font-family:Oswald;letter-spacing:.06em;text-transform:uppercase;font-size:16px}
+.badge-won small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.badge-won.locked img{filter:grayscale(1) brightness(.45)}
+.case-art .bdg{position:absolute;right:10px;bottom:10px;width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.case-art .bdg.locked{filter:grayscale(1) brightness(.4)}
 .btn.ghost{background:transparent}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .preview-banner{background:var(--amber);color:#1a1400;text-align:center;font-weight:700;font-size:12px;padding:6px;letter-spacing:.05em}
@@ -210,7 +220,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 16px;bor
    for testing.
    ===================================================================== */
 
-const SITE = { name: "Dead Drop", parent: "Beyond the Alibi", parentUrl: "https://beyondthealibi.com", discord: "https://discord.gg/beyondthealibi" };
+const SITE = { name: "Dead Drop", parent: "Beyond the Alibi", parentUrl: "https://beyondthealibi.com", discord: "https://discord.gg/murderandmotive" };
 
 const CASES = [];
 const API = "/.netlify/functions/";
@@ -270,7 +280,29 @@ window.addEventListener("popstate",()=>{});
 function header(){
   return `${PREVIEW?`<div class="preview-banner">PREVIEW MODE: every drop is unlocked</div>`:""}
   <header class="top"><div class="brand" onclick="go({page:'home'})"><div class="mark"><span>DD</span></div><div><h1>Dead Drop</h1><small>${SITE.parent}</small></div></div>
-  <a class="btn ghost" href="${SITE.discord}" target="_blank" rel="noopener">Discord</a></header>`;
+  <div class="who">${whoHtml()}<a class="btn ghost" href="${SITE.discord}" target="_blank" rel="noopener">Discord</a></div></header>`;
+}
+
+/* ---------- Discord login + case badges (shown on beyondthealibi.com/profile) ---------- */
+let ME = null, BADGES = {};
+function whoHtml(){
+  if(ME) return `<a class="btn" href="/profile" title="Your profile and badges"><img src="${esc(ME.avatar||"")}" alt="">Profile</a>`;
+  return `<a class="btn" href="/api/auth/login?next=/deaddrop/">Log in</a>`;
+}
+function badgeFor(cid){ return BADGES[cid] || null; }
+async function loadMe(){
+  try{ const r=await fetch("/api/auth/me",{credentials:"same-origin"}); if(r.ok){ const j=await r.json(); ME=j.user||null; } }catch(e){}
+  try{ const r=await fetch(API+"dd-badges",{credentials:"same-origin"}); if(r.ok){ const j=await r.json(); BADGES=j.badges||{}; } }catch(e){}
+}
+// Cases solved before logging in (or on another device's old session) get sent once so the badge lands on the profile.
+async function syncSolves(){
+  if(!ME || PREVIEW) return;
+  for(const c of CASES){
+    const st=DB[c.id];
+    if(!c.remote || c.draft || !st || !st.accusation || !st.accusation.correct || st.recorded===ME.id) continue;
+    const {k,m,w}=st.accusation;
+    try{ const res=await remoteCheck({caseId:c.id,accuse:{k,m,w},result:rankFor(st)}); if(res.recorded){ st.recorded=ME.id; save(); } }catch(e){}
+  }
 }
 
 function render(){
@@ -287,14 +319,15 @@ function homeView(){
   <div class="how"><div><b>01 — Open the drop</b>Each drop unlocks on its release date. Everyone plays it at the same time.</div><div><b>02 — Work the evidence</b>Crack ciphers, cross-check records, and keep notes on every suspect.</div><div><b>03 — Name the killer</b>In the final drop, accuse the killer and name the motive and the weapon.</div></div></section>
   <h2 class="sec">Case Files</h2>
   <div class="cases">${CASES.length?CASES.map(caseCard).join(""):`<div class="case-card locked" style="cursor:default"><div class="case-body" style="padding:22px"><div class="no">Case files</div><h3>The next case is being prepared</h3><p>New case files drop here. Join the Beyond the Alibi Discord to hear when the next one opens.</p><a class="btn red" href="${SITE.discord}" target="_blank" rel="noopener">Join the Discord</a></div></div>`}</div>
-  </div><footer>Dead Drop is part of <a href="${SITE.parent==="Beyond the Alibi"?SITE.parentUrl:"#"}">${SITE.parent}</a>. All cases are fiction. Progress saves in this browser.</footer>`;
+  </div><footer>Dead Drop is part of <a href="${SITE.parent==="Beyond the Alibi"?SITE.parentUrl:"#"}">${SITE.parent}</a>. All cases are fiction. Progress saves in this browser. ${ME?`Badges go to <a href="/profile">your profile</a>.`:`Log in with Discord to earn a badge for every case you close.`}</footer>`;
 }
 
 function caseCard(c){
   if(c.comingSoon) return `<div class="case-card locked"><div class="case-art">${caseArt(c.art)}<div class="stamp">${esc(c.comingSoon)}</div></div><div class="case-body"><div class="no">${c.number}</div><h3>${esc(c.title)}</h3><p>${esc(c.tagline)}</p><div class="next-drop">Coming soon</div></div></div>`;
   const st=S(c.id), nd=nextDrop(c), solved = st.accusation && st.accusation.correct;
   const bars = c.drops.map(d=>`<i class="${dropDone(c,st,d)?"done":isOpen(d)?"open":""}"></i>`).join("");
-  return `<div class="case-card" onclick="go({page:'case',id:'${c.id}',tab:'drops'})"><div class="case-art">${caseArt(c.art)}${solved?`<div class="stamp green">SOLVED</div>`:`<div class="stamp">OPEN</div>`}</div>
+  const bd=badgeFor(c.id);
+  return `<div class="case-card" onclick="go({page:'case',id:'${c.id}',tab:'drops'})"><div class="case-art">${caseArt(c.art)}${solved?`<div class="stamp green">SOLVED</div>`:`<div class="stamp">OPEN</div>`}${bd?`<img class="bdg${solved&&ME?"":" locked"}" src="${esc(bd.image)}" alt="" title="${esc(bd.name)}">`:""}</div>
   <div class="case-body"><div class="no">${c.number} · ${esc(c.location)}</div><h3>${esc(c.title)}</h3><p>${esc(c.tagline)}</p>
   <div class="progress">${bars}</div>
   ${nd?`<div class="next-drop">Drop ${nd.n} unlocks in <span class="live-cd" data-t="${nd.release}">${until(nd.release)}</span></div>`:`<div class="next-drop" style="color:var(--muted)">All drops released</div>`}
@@ -380,7 +413,9 @@ function rankFor(st){
 
 function resultHtml(c,st,a){
   const r=rankFor(st);
-  return `<div class="result win"><h3>Case Closed</h3><div class="rank">${r.rank}: ${r.score}/100</div>
+  const b=badgeFor(c.id);
+  const bh=b?`<div class="badge-won${ME?"":" locked"}"><img src="${esc(b.image)}" alt=""><div><b>${esc(b.name)}</b><small>${ME?`Badge earned. It's on <a href="/profile">your profile</a>.`:`Log in with Discord to put this badge on your profile.`}</small>${ME?"":`<a class="btn red" style="display:inline-block;margin-top:8px;text-decoration:none" href="/api/auth/login?next=/deaddrop/">Log in to claim it</a>`}</div></div>`:"";
+  return `<div class="result win"><h3>Case Closed</h3><div class="rank">${r.rank}: ${r.score}/100</div>${bh}
   <div style="font-size:13px;color:var(--muted);margin-bottom:12px">${r.hints} hint${r.hints===1?"":"s"} used · ${r.misses} wrong answer${r.misses===1?"":"s"}</div>
   ${a.solution||st.solutionHtml||""}
   <button class="btn" style="margin-top:8px" onclick="shareResult('${c.id}')">Copy result for Discord</button></div>`;
@@ -451,10 +486,12 @@ async function accuse(cid){
   if(!k||!m||!w){ fb.className="feedback bad"; fb.textContent="Choose a killer, a motive, and a weapon."; return; }
   let right;
   if(c.remote){
-    let res; try{ res=await remoteCheck({caseId:cid,accuse:{k,m,w}}); }catch(e){ toast("Couldn't reach the case server. Try again."); return; }
+    let res; try{ res=await remoteCheck({caseId:cid,accuse:{k,m,w},result:rankFor(st)}); }catch(e){ toast("Couldn't reach the case server. Try again."); return; }
     right=res.right; if(res.correct) st.solutionHtml=sanitize(res.solution||"");
+    if(res.correct && res.recorded && ME) st.recorded=ME.id;
+    if(res.badge && !BADGES[cid]) BADGES[cid]=res.badge;
   } else right=(k===a.killer)+(m===a.motive)+(w===a.weapon);
-  if(right===3){ st.accusation={k,m,w,correct:true,at:Date.now()}; save(); render(); toast("Case closed"); }
+  if(right===3){ st.accusation={k,m,w,correct:true,at:Date.now()}; save(); render(); toast(badgeFor(cid)?(ME?"Case closed. Badge earned":"Case closed. Log in to keep the badge"):"Case closed"); }
   else { st.misses.acc=(st.misses.acc||0)+1; save(); fb.className="feedback bad";
     fb.textContent = right===0 ? "None of that holds up. Go back to the evidence." : `${right} of 3 hold up. Something in your theory is wrong.`; }
 }
@@ -555,7 +592,9 @@ async function loadRemote(){
   if(!$(".modal")) render();
 }
 render();
-loadRemote().then(()=>{
+Promise.all([loadRemote(), loadMe()]).then(()=>{
+  if(!$(".modal")) render();
+  syncSolves();
   const want=new URLSearchParams(location.search).get("case");
   if(want && CASES.find(c=>c.id===want)) go({page:"case",id:want,tab:"drops"});
 });

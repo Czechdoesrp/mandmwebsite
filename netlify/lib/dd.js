@@ -91,10 +91,49 @@ export function adminIds() {
   return (process.env.DD_ADMIN_DISCORD_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
 }
 
+// The site-wide Discord login (bta_session cookie, signed with SESSION_SECRET). Players use it to earn badges,
+// and admins (ADMIN_IDS or DD_ADMIN_DISCORD_IDS) get into the Dead Drop admin through /admin with it.
+export function siteUser(event) {
+  try {
+    const secret = process.env.SESSION_SECRET;
+    const tok = parseCookies(event).bta_session;
+    if (!secret || !tok) return null;
+    const [p, s] = tok.split(".");
+    if (!p || !s) return null;
+    const expect = crypto.createHmac("sha256", secret).update(p).digest("base64url");
+    if (expect.length !== s.length || !crypto.timingSafeEqual(Buffer.from(expect), Buffer.from(s))) return null;
+    const o = JSON.parse(Buffer.from(p, "base64url").toString());
+    return o.exp > Date.now() && o.id ? o : null;
+  } catch (e) {
+    return null;
+  }
+}
+const siteAdminIds = () => (process.env.ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+
 export function getAdmin(event) {
   const o = verify(parseCookies(event)[COOKIE]);
-  if (!o) return null;
-  return adminIds().includes(String(o.id)) ? o : null;
+  if (o && adminIds().includes(String(o.id))) return o;
+  const u = siteUser(event);
+  if (u && (siteAdminIds().includes(String(u.id)) || adminIds().includes(String(u.id)))) return { id: u.id, name: u.name };
+  return null;
+}
+
+/* ---------- badges ---------- */
+// dd_badges/{caseId}: { name, desc, image (data URL), updatedAt }   set in /admin -> Dead Drop
+// dd_players/{discordId}: { uid, name, avatar, solves: { caseId: { at, score, rank } } }
+export const BADGES = "dd_badges";
+export const PLAYERS = "dd_players";
+
+export async function recordSolve(user, caseId, result = {}) {
+  const ref = (await getDb()).collection(PLAYERS).doc(String(user.id));
+  const snap = await ref.get();
+  const p = snap.exists ? snap.data() : { uid: String(user.id), solves: {} };
+  const solves = { ...(p.solves || {}) };
+  const first = !solves[caseId];
+  const score = Math.max(0, Math.min(100, Math.round(Number(result.score) || 0)));
+  if (first) solves[caseId] = { at: Date.now(), score, rank: String(result.rank || "").slice(0, 40) };
+  await ref.set({ ...p, uid: String(user.id), name: user.name || p.name || "", avatar: user.avatar || p.avatar || "", solves, n: Object.keys(solves).length });
+  return first;
 }
 
 export function sessionCookie(user) {

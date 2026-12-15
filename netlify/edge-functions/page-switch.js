@@ -1,6 +1,7 @@
 // Page on/off switches (set in /admin → Pages).
 // Runs in front of the home page and each game page:
 //   - switched-off page  -> a "closed for now" page (status 503), unless you're signed in to /admin
+//                           (with the password, or logged in with Discord as an admin)
 //   - home page          -> hides links to switched-off games
 // If the settings can't be read, pages stay open, so a hiccup never takes the site down.
 
@@ -41,6 +42,30 @@ async function isAdminPreview(req) {
   let diff = 0;
   for (let i = 0; i < 64; i++) diff |= hex.charCodeAt(i) ^ m[1].charCodeAt(i);
   return diff === 0;
+}
+
+// Admins logged in with Discord (the site-wide bta_session cookie, user listed in ADMIN_IDS) can open closed pages too,
+// so the game tabs in /admin keep working while a game is switched off.
+async function isDiscordAdmin(req) {
+  try {
+    const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)bta_session=([^;]+)/);
+    const secret = (globalThis.Netlify && Netlify.env.get("SESSION_SECRET")) || "";
+    if (!m || !secret) return false;
+    const [body, sig] = decodeURIComponent(m[1]).split(".");
+    if (!body || !sig) return false;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)));
+    const good = btoa(String.fromCharCode(...mac)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if (good.length !== sig.length) return false;
+    let diff = 0;
+    for (let i = 0; i < good.length; i++) diff |= good.charCodeAt(i) ^ sig.charCodeAt(i);
+    if (diff) return false;
+    const s = JSON.parse(atob(body.replace(/-/g, "+").replace(/_/g, "/")));
+    const ids = ((globalThis.Netlify && Netlify.env.get("ADMIN_IDS")) || "").split(",").map((x) => x.trim()).filter(Boolean);
+    return s.exp > Date.now() && ids.includes(String(s.id));
+  } catch {
+    return false;
+  }
 }
 
 function closedPage(key, s) {
@@ -106,7 +131,7 @@ export default async (req, context) => {
   if (!s) return; // couldn't read settings: leave the page as it is
 
   const off = s.pages[key] === false;
-  if (off && !(await isAdminPreview(req))) return closedPage(key, s);
+  if (off && !(await isAdminPreview(req)) && !(await isDiscordAdmin(req))) return closedPage(key, s);
 
   const hiddenGames = Object.keys(GAMES).filter((g) => s.pages[g] === false);
   const banner = off

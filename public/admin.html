@@ -87,6 +87,29 @@
   .btnrow{display:flex;gap:10px;flex-wrap:wrap}
   #panel{display:contents}
   #login{max-width:440px;margin:8vh auto 0}
+  main.wrap{max-width:1200px}
+  .pane-site{display:flex;flex-direction:column;gap:22px;width:100%;max-width:760px;margin:0 auto}
+  .gtabs{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--night);border-bottom:1px solid var(--rule);scrollbar-width:thin}
+  .gtabs button{flex:none;font:600 13px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--bone);background:var(--board);border:1px solid var(--rule);border-radius:999px;padding:10px 16px;cursor:pointer}
+  .gtabs button:hover{border-color:var(--tape)}
+  .gtabs button[aria-selected=true]{background:var(--tape);color:var(--tape-ink);border-color:var(--tape)}
+  .gpane{display:flex;flex-direction:column;gap:14px}
+  .gpane[hidden]{display:none}
+  .gpane .gtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .gpane .gtop h2{font-family:var(--f-display);font-weight:400;font-size:30px;margin:0}
+  .gframe{width:100%;height:calc(100vh - 140px);min-height:560px;border:1px solid var(--rule);border-radius:4px;background:#000}
+  .who{display:flex;align-items:center;gap:8px;font-size:14px}
+  .who img{width:28px;height:28px;border-radius:50%}
+  .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-family:var(--f-type);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+  .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--rule)}
+  .badges{display:grid;gap:12px}
+  .brow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border:1px solid var(--rule);border-radius:4px;background:var(--night)}
+  .brow .pic{width:96px;height:96px;border:1px dashed var(--rule);border-radius:6px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center}
+  .brow .pic img{width:100%;height:100%;object-fit:contain}
+  .brow h3{margin:0 0 2px;font-size:17px}
+  .brow .meta{font-family:var(--f-type);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  .brow .f{display:grid;gap:8px}
+  @media (min-width:620px){.brow .f{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
 </style>
 </head>
 <body>
@@ -94,8 +117,10 @@
 <header class="wrap top">
   <a href="/"><img src="/assets/logo-800.webp" width="800" height="267" alt="Beyond The Alibi home"></a>
   <div class="actions" id="topActions" hidden>
+    <span class="who" id="whoChip"></span>
+    <a class="btn ghost" href="/profile">Profile</a>
     <a class="btn ghost" href="/" target="_blank" rel="noopener">View site</a>
-    <button class="btn ghost" id="logout" type="button">Lock</button>
+    <button class="btn ghost" id="logout" type="button">Log out</button>
   </div>
 </header>
 <div class="tape" aria-hidden="true"><div class="run"><span>Authorized personnel only</span><span>Authorized personnel only</span><span>Authorized personnel only</span><span>Authorized personnel only</span><span>Authorized personnel only</span><span>Authorized personnel only</span><span>Authorized personnel only</span><span>Authorized personnel only</span></div></div>
@@ -105,6 +130,9 @@
   <form class="card" id="login">
     <p class="kicker">Evidence room</p>
     <h2>Admin sign-in</h2>
+    <a class="btn discord" href="/api/auth/login?next=/admin" style="text-align:center">Log in with Discord</a>
+    <p class="hint" id="discordHint">Every admin tab works with your Discord login, as long as your Discord ID is in <code>ADMIN_IDS</code> on Netlify.</p>
+    <div class="or">or use the site password</div>
     <div>
       <label for="pw">Password</label>
       <input type="password" id="pw" autocomplete="current-password" required>
@@ -116,6 +144,30 @@
   <!-- panel -->
   <div id="panel" hidden>
 
+    <nav class="gtabs" id="gtabs" role="tablist" aria-label="Admin sections">
+      <button type="button" role="tab" data-tab="site">Site</button>
+      <button type="button" role="tab" data-tab="murder">Murder &amp; Motive</button>
+      <button type="button" role="tab" data-tab="neighbor">Nice Quiet Neighbor</button>
+      <button type="button" role="tab" data-tab="custody">Chain of Custody</button>
+      <button type="button" role="tab" data-tab="family">Family Business</button>
+      <button type="button" role="tab" data-tab="deaddrop">Dead Drop</button>
+    </nav>
+
+    <div class="gpane" data-pane="murder" hidden></div>
+    <div class="gpane" data-pane="neighbor" hidden></div>
+    <div class="gpane" data-pane="custody" hidden></div>
+    <div class="gpane" data-pane="family" hidden></div>
+    <div class="gpane" data-pane="deaddrop" hidden>
+      <section class="card" id="badgeCard">
+        <p class="kicker">Profile badges</p>
+        <h2>Case badges</h2>
+        <p class="hint">Give each case a badge. Players who close the case while logged in with Discord get it on their <a href="/profile" style="color:var(--tape)">profile</a>, and anyone who solved it before logging in gets it the next time they open Dead Drop logged in. Square pictures work best; they're shrunk to 256 × 256. Only published cases show their badge to players.</p>
+        <div class="badges" id="badgeList"><p class="hint">Loading cases…</p></div>
+        <div class="msg" id="bdMsg" hidden></div>
+      </section>
+    </div>
+
+    <div class="gpane pane-site" data-pane="site">
     <nav class="jump" aria-label="Sections">
       <a href="#pagesForm">Pages</a><a href="#videoForm">Video</a><a href="#caseForm">Case of the Month</a><a href="#eventsCard">Events</a><a href="#hofForm">Hall of Fame</a><a href="#aboutForm">Who we are</a><a href="#socialForm">Social links</a><a href="#feedCard">Discord feed</a>
     </nav>
@@ -292,6 +344,7 @@
       <p><span class="status" id="feedStatus">Checking…</span></p>
       <p class="hint" id="feedHint"></p>
     </section>
+    </div>
   </div>
 </main>
 
@@ -324,15 +377,127 @@
       document.cookie = 'bta_preview=' + hex + '; path=/; max-age=43200; secure; samesite=lax';
     }).catch(clear);
   }
+  var ME = null; // Discord admin (site-wide login), or null when signed in with the password only
+  var unlocked = false;
   function unlock(){
+    if (unlocked) return; unlocked = true;
     setPreview(true);
     $('login').hidden = true; $('panel').hidden = false; $('topActions').hidden = false;
+    $('whoChip').innerHTML = ME ? '<img src="' + esc(ME.avatar || '') + '" alt=""><b>' + esc(ME.name) + '</b>' : '<span class="hint">Password sign-in</span>';
     loadLive(); loadFeed(); loadContent();
+    showTab(tabFromHash());
   }
   function lock(){
     pw = ''; try { sessionStorage.removeItem(KEY); } catch(e){} setPreview(false);
+    if (ME) { location.href = '/api/auth/logout?next=/admin'; return; }
+    unlocked = false;
     $('panel').hidden = true; $('topActions').hidden = true; $('login').hidden = false; $('pw').value = '';
   }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  /* ---------- tabs: Site + one per game ---------- */
+  var GAMES = {
+    murder:   { name: 'Murder & Motive',     src: '/murder/?panel=admin',   play: '/murder/' },
+    neighbor: { name: 'Nice Quiet Neighbor', src: '/neighbor/?panel=admin', play: '/neighbor/' },
+    custody:  { name: 'Chain of Custody',    src: '/custody/?panel=admin',  play: '/custody/' },
+    family:   { name: 'Family Business',     src: '/family/?panel=admin',   play: '/family/' },
+    deaddrop: { name: 'Dead Drop',           src: '/deaddrop/admin/',       play: '/deaddrop/' }
+  };
+  function tabFromHash(){ var h = (location.hash || '').slice(1); return GAMES[h] ? h : 'site'; }
+  function showTab(t){
+    document.querySelectorAll('#gtabs button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.tab === t)); });
+    document.querySelectorAll('[data-pane]').forEach(function(p){ p.hidden = p.dataset.pane !== t; });
+    if (t !== 'site') {
+      fillGame(t);
+      // Line the tab bar up with the top of the screen so the whole game panel fits in view.
+      var pane = document.querySelector('[data-pane="' + t + '"]');
+      var y = pane.getBoundingClientRect().top + window.scrollY - $('gtabs').offsetHeight - 6;
+      if (window.scrollY < y) window.scrollTo(0, y);
+    }
+    if (t === 'deaddrop' && ME) loadBadges();
+    var want = t === 'site' ? location.pathname : '#' + t;
+    if ((location.hash || '') !== (t === 'site' ? '' : '#' + t)) history.replaceState(null, '', want);
+  }
+  function fillGame(t){
+    var pane = document.querySelector('[data-pane="' + t + '"]'), g = GAMES[t];
+    if (pane.querySelector('iframe, .needs-discord')) return;
+    var top = document.createElement('div'); top.className = 'gtop';
+    top.innerHTML = '<h2>' + esc(g.name) + '</h2><div class="btnrow"><a class="btn ghost" href="' + g.play + '" target="_blank" rel="noopener">Open the game</a>' +
+      (ME ? '<button class="btn ghost" type="button" data-reload>Reload panel</button>' : '') + '</div>';
+    pane.appendChild(top);
+    if (!ME) {
+      var c = document.createElement('section'); c.className = 'card needs-discord';
+      c.innerHTML = '<p class="hint">Game admin uses your Discord login, so the game knows it\'s you. You\'re signed in with the password only.</p><a class="btn discord" href="/api/auth/login?next=/admin">Log in with Discord</a>';
+      pane.appendChild(c); return;
+    }
+    var f = document.createElement('iframe'); f.className = 'gframe'; f.title = g.name + ' admin'; f.src = g.src;
+    pane.appendChild(f);
+    top.querySelector('[data-reload]').addEventListener('click', function(){ f.src = g.src; });
+  }
+  $('gtabs').addEventListener('click', function(e){ var b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+  window.addEventListener('hashchange', function(){ if (unlocked) showTab(tabFromHash()); });
+
+  /* ---------- Dead Drop case badges ---------- */
+  var ddBusy = false;
+  function ddApi(body){
+    return fetch('/.netlify/functions/dd-badges', {method:'POST', headers:{'content-type':'application/json'}, credentials:'same-origin', body: JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ if (!r.ok) throw new Error(d.error || ('Request failed (' + r.status + ').')); return d; }); });
+  }
+  function loadBadges(){
+    if (ddBusy) return; ddBusy = true;
+    ddApi({action:'list'}).then(drawBadges).catch(function(err){ $('badgeList').innerHTML = '<p class="hint">' + esc(err.message) + '</p>'; })
+      .then(function(){ ddBusy = false; });
+  }
+  function drawBadges(d){
+    var rows = d.cases || [];
+    if (!rows.length) { $('badgeList').innerHTML = '<p class="hint">No cases yet. Make one in the Dead Drop panel below, then come back to give it a badge.</p>'; return; }
+    $('badgeList').innerHTML = rows.map(function(c){
+      var b = c.badge || {};
+      return '<div class="brow" data-case="' + esc(c.id) + '">' +
+        '<label class="pic file-btn" title="Pick a picture">' + (b.image ? '<img src="' + esc(b.image) + '" alt="">' : 'Add a<br>picture') + '<input type="file" accept="image/*" data-pick></label>' +
+        '<div><h3>' + esc(c.title) + '</h3><div class="meta">' + esc(c.number || '') + (c.number ? ' · ' : '') + (c.status === 'published' ? 'Published' : 'Draft') + (c.badge ? ' · has a badge' : ' · no badge yet') + '</div>' +
+        '<div class="f"><input type="text" maxlength="60" data-name placeholder="Badge name" value="' + esc(b.name || '') + '"><input type="text" maxlength="200" data-desc placeholder="How you earn it (optional), e.g. Closed The Last Santa of Pembertons" value="' + esc(b.desc || '') + '"></div>' +
+        '<div class="btnrow" style="margin-top:10px"><button class="btn red" type="button" data-save>Save badge</button>' + (c.badge ? '<button class="mini del" type="button" data-del>Remove badge</button>' : '') + '</div></div></div>';
+    }).join('');
+  }
+  // Shrinks a picked image to fit 256 x 256 (keeps transparency) and returns a data URL.
+  function shrink(file){
+    return new Promise(function(ok, no){
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){
+        var n = 256, k = Math.min(1, n / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        var out = cv.toDataURL('image/webp', 0.9);
+        if (out.indexOf('data:image/webp') !== 0) out = cv.toDataURL('image/png');
+        ok(out);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); no(new Error('That file isn\'t a picture this browser can read.')); };
+      img.src = url;
+    });
+  }
+  $('badgeList').addEventListener('change', function(e){
+    var inp = e.target.closest('[data-pick]'); if (!inp || !inp.files[0]) return;
+    var row = inp.closest('.brow');
+    shrink(inp.files[0]).then(function(data){ row.dataset.image = data; var pic = row.querySelector('.pic'); Array.prototype.slice.call(pic.childNodes).forEach(function(n){ if (n !== inp) n.remove(); }); pic.insertBefore(Object.assign(document.createElement('img'), {src: data, alt: ''}), inp); })
+      .catch(function(err){ show($('bdMsg'), err.message, 'err'); });
+  });
+  $('badgeList').addEventListener('click', function(e){
+    var row = e.target.closest('.brow'); if (!row) return;
+    var id = row.dataset.case;
+    if (e.target.closest('[data-save]')) {
+      var img = row.dataset.image || ((row.querySelector('.pic img') || {}).src || '');
+      if (!img) { show($('bdMsg'), 'Pick a picture for the badge first (tap the empty square).', 'err'); return; }
+      ddApi({action:'save', caseId:id, image:img, name: row.querySelector('[data-name]').value, desc: row.querySelector('[data-desc]').value})
+        .then(function(){ show($('bdMsg'), 'Badge saved.', 'ok'); loadBadges(); })
+        .catch(function(err){ show($('bdMsg'), err.message, 'err'); });
+    }
+    if (e.target.closest('[data-del]')) {
+      if (!confirm('Remove this case\'s badge? Players who earned it stop seeing it on their profile until you add one again.')) return;
+      ddApi({action:'delete', caseId:id}).then(function(){ show($('bdMsg'), 'Badge removed.', 'ok'); loadBadges(); })
+        .catch(function(err){ show($('bdMsg'), err.message, 'err'); });
+    }
+  });
   $('login').addEventListener('submit', function(e){
     e.preventDefault();
     pw = $('pw').value; $('loginBtn').disabled = true; $('loginMsg').hidden = true;
@@ -342,10 +507,17 @@
       .then(function(){ $('loginBtn').disabled = false; });
   });
   $('logout').addEventListener('click', lock);
-  if (pw) {
+  function tryPassword(){
+    if (!pw) return;
     api('/api/config', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({check:true})})
       .then(unlock).catch(lock);
   }
+  fetch('/api/auth/me', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(m){
+    var u = m && m.user;
+    if (u && u.admin) { ME = u; unlock(); return; }
+    if (u) $('discordHint').innerHTML = 'You\'re logged in with Discord as <b>' + esc(u.name) + '</b>, but that account isn\'t an admin. Add its Discord ID (<code>' + esc(u.id) + '</code>) to <code>ADMIN_IDS</code> on Netlify and redeploy, or use the password.';
+    tryPassword();
+  }).catch(tryPassword);
 
   /* ---------- live status ---------- */
   function loadLive(){
