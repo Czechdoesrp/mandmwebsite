@@ -182,6 +182,22 @@ h2.sec:after{content:"";flex:1;height:1px;background:var(--line)}
 .cal .big{font-size:12px;color:#1d1d1d;word-break:normal;overflow-wrap:normal;letter-spacing:-.02em}
 .photo{background:#111;padding:10px 10px 30px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .photo .cap{font-family:'Caveat';color:#ddd;font-size:20px;text-align:center;margin-top:8px}
+/* text or 3D */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;margin-top:20px}
+.mode{display:flex;flex-direction:column;text-align:left;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--text);transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--red);transform:translateY(-2px)}
+.mode .pic{height:190px;background:#0f0d0c center/cover;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.mode .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.mode .in{padding:16px;display:block}
+.mode b{display:block;font-family:Oswald;font-size:22px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+.mode span span{display:block;font-size:14px;line-height:1.5;color:var(--muted);font-weight:400}
+.modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.modebar .btn[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.modebar small{color:var(--muted);font-size:13px}
+.card-modes{display:flex;gap:8px;margin-top:14px}.card-modes .btn{flex:1;min-height:44px;padding:8px 10px}
+.scene-shot{background:#111;padding:10px 10px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6)}.scene-shot img{display:block;width:100%;height:auto}.scene-shot p{font-family:'Caveat';font-size:23px;line-height:1.3;color:#e6ddcf;margin:12px 8px 0}
+.doc-item .ic.t-scene{background:linear-gradient(180deg,#4a4f55,#1b1d1f)}.doc-item .ic.t-scene:after{display:none}
+.paper .code{font-size:clamp(17px,4.4vw,24px);font-weight:700;text-align:center;padding:12px 0;overflow-wrap:anywhere}
 /* unbox */
 .unbox{max-width:440px;width:100%;margin-top:8vh;text-align:center}
 .box3d{width:200px;height:150px;margin:20px auto 26px;position:relative}
@@ -316,7 +332,7 @@ function homeView(){
   return `<div class="wrap">
   <section class="hero"><div class="kicker">Case files from ${SITE.parent}</div><h2>Evidence drops.<br>You solve it.</h2>
   <p>Every case comes in sealed drops. New evidence unlocks on set dates: letters, police reports, phone records, and whatever the killer left behind. Read everything, work the objectives, and name the killer when the last drop lands.</p>
-  <div class="how"><div><b>01 — Open the drop</b>Each drop unlocks on its release date. Everyone plays it at the same time.</div><div><b>02 — Work the evidence</b>Crack ciphers, cross-check records, and keep notes on every suspect.</div><div><b>03 — Name the killer</b>In the final drop, accuse the killer and name the motive and the weapon.</div></div></section>
+  <div class="how"><div><b>Text or 3D</b>Read each case as a file of evidence, or walk the scene in 3D and find it yourself. Switch any time.</div><div><b>01 — Open the drop</b>Each drop unlocks on its release date. Everyone plays it at the same time.</div><div><b>02 — Work the evidence</b>Crack ciphers, cross-check records, and keep notes on every suspect.</div><div><b>03 — Name the killer</b>In the final drop, accuse the killer and name the motive and the weapon.</div></div></section>
   <h2 class="sec">Case Files</h2>
   <div class="cases">${CASES.length?CASES.map(caseCard).join(""):`<div class="case-card locked" style="cursor:default"><div class="case-body" style="padding:22px"><div class="no">Case files</div><h3>The next case is being prepared</h3><p>New case files drop here. Join the Beyond the Alibi Discord to hear when the next one opens.</p><a class="btn red" href="${SITE.discord}" target="_blank" rel="noopener">Join the Discord</a></div></div>`}</div>
   </div><footer>Dead Drop is part of <a href="${SITE.parent==="Beyond the Alibi"?SITE.parentUrl:"#"}">${SITE.parent}</a>. All cases are fiction. Progress saves in this browser. ${ME?`Badges go to <a href="/profile">your profile</a>.`:`Log in with Discord to earn a badge for every case you close.`}</footer>`;
@@ -327,11 +343,37 @@ function caseCard(c){
   const st=S(c.id), nd=nextDrop(c), solved = st.accusation && st.accusation.correct;
   const bars = c.drops.map(d=>`<i class="${dropDone(c,st,d)?"done":isOpen(d)?"open":""}"></i>`).join("");
   const bd=badgeFor(c.id);
-  return `<div class="case-card" onclick="go({page:'case',id:'${c.id}',tab:'drops'})"><div class="case-art">${caseArt(c.art)}${solved?`<div class="stamp green">SOLVED</div>`:`<div class="stamp">OPEN</div>`}${bd?`<img class="bdg${solved&&ME?"":" locked"}" src="${esc(bd.image)}" alt="" title="${esc(bd.name)}">`:""}</div>
+  return `<div class="case-card" onclick="openCase('${c.id}')"><div class="case-art">${caseArt(c.art)}${solved?`<div class="stamp green">SOLVED</div>`:`<div class="stamp">OPEN</div>`}${bd?`<img class="bdg${solved&&ME?"":" locked"}" src="${esc(bd.image)}" alt="" title="${esc(bd.name)}">`:""}</div>
   <div class="case-body"><div class="no">${c.number} · ${esc(c.location)}</div><h3>${esc(c.title)}</h3><p>${esc(c.tagline)}</p>
   <div class="progress">${bars}</div>
   ${nd?`<div class="next-drop">Drop ${nd.n} unlocks in <span class="live-cd" data-t="${nd.release}">${until(nd.release)}</span></div>`:`<div class="next-drop" style="color:var(--muted)">All drops released</div>`}
+  ${has3d(c)?`<div class="card-modes"><button class="btn" onclick="event.stopPropagation();playText('${c.id}')">Play as text</button><button class="btn red" onclick="event.stopPropagation();play3d('${c.id}')">Play in 3D</button></div>`:""}
   </div></div>`;
+}
+
+/* ---------- text or 3D (same case, same saved progress) ---------- */
+const MODE_KEY="deaddrop_mode";
+let MODES={}; try{ MODES=JSON.parse(localStorage.getItem(MODE_KEY)||"{}")||{} }catch(e){}
+function setMode(cid,m){ MODES[cid]=m; try{ localStorage.setItem(MODE_KEY,JSON.stringify(MODES)) }catch(e){} }
+function has3d(c){ return !!c.remote && c.play3d!==false && isOpen(c.drops[0]); }
+function openCase(cid){ const c=CASES.find(x=>x.id===cid), m=MODES[cid]; if(m==="3d" && has3d(c)) return play3d(cid); go({page:"case",id:cid,tab:"drops",choose:!m && has3d(c)}); }
+function playText(cid){ setMode(cid,"text"); go({page:"case",id:cid,tab:"drops"}); }
+function play3d(cid){ setMode(cid,"3d"); save(); location.href="/deaddrop/3d/?case="+encodeURIComponent(cid)+(PREVIEW?"&preview=1":""); }
+// A case with scenes of its own gets a small drawing of its first place, in that place's colours
+function scenePic(c){
+  const r=!c.set&&c.drops[0]&&c.drops[0].room3d; if(!r) return `/deaddrop/3d/scenes/set-${setPic(c)}.jpg`;
+  const hx=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||"")?v:d, w=hx((r.wall||{}).color,"#5a5248"), f=hx((r.floor||{}).color,"#4a3826"), t=hx((r.wall||{}).trim,"#2a1c12"), l=hx((r.light||{}).color,"#ffbd78"), day={night:["#0b1420","#1b2c40"],dusk:["#2a2140","#a8603c"],dawn:["#3a4560","#c09078"],day:["#5d86a8","#a8bcc4"]}[(c.look3d||{}).time]||["#0b1420","#1b2c40"], n=esc(String(r.name||"").slice(0,40));
+  const door=`<path d="M270 118h60v92h-60z" fill="#120d0a"/><path d="M264 210v-98h72v98" fill="none" stroke="${t}" stroke-width="6"/><path d="M262 136l76 40m0-40l-76 40" stroke="#a3241f" stroke-width="9"/>`;
+  const svg=r.outdoor?`<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="${day[0]}"/><stop offset="1" stop-color="${day[1]}"/></linearGradient></defs><path d="M0 0h600v212H0z" fill="url(#a)"/><path d="M0 200q90-60 180-14t190-22 230 20v30H0z" fill="#10161a"/><path d="M0 208h600v128H0z" fill="${f}"/><g stroke="${w}" stroke-width="7">${Array.from({length:29},(_,k)=>k>12&&k<16?"":`<path d="M${k*21+6} 172v42"/>`).join("")}<path d="M0 184h262m76 0h262"/></g>${door}`
+   :`<path d="M0 0h600v336H0z" fill="${w}"/><path d="M0 0l150 70v140L0 336z" fill="#000" opacity=".32"/><path d="M600 0L450 70v140l150 126z" fill="#000" opacity=".22"/><path d="M0 0h600L450 70H150z" fill="#000" opacity=".5"/><path d="M0 336l150-126h300l150 126z" fill="${f}"/><path d="M0 0l150 70h300L600 0M150 70v140M450 70v140M0 336l150-126h300l150 126" fill="none" stroke="${t}" stroke-width="5"/>${door}`;
+  return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 336" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g" cy=".35"><stop stop-color="${l}" stop-opacity=".5"/><stop offset=".55" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></radialGradient></defs>${svg}<path d="M0 0h600v336H0z" fill="url(#g)"/><text x="300" y="296" text-anchor="middle" font-family="Georgia,serif" font-size="26" fill="#f0e6cf">${n}</text></svg>`).replace(/'/g,"%27");
+}
+function setPic(c){ return /pemberton/i.test(c.id+" "+c.title) ? "santa" : c.set==="lighthouse" ? "lighthouse" : ["house","holiday","waterfront","office"].includes(c.set) ? c.set : ({snow:"holiday",harbor:"waterfront",lighthouse:"waterfront"})[c.art]||"house"; }
+function chooseView(c){
+  return `<h2 class="sec">How do you want to play?</h2><div class="modes">
+  <button class="mode" onclick="playText('${c.id}')"><span class="pic">${caseArt(c.art)}</span><span class="in"><b>Text case file</b><span>Open each drop like a box of evidence. Read the documents, answer the question, name the killer.</span></span></button>
+  <button class="mode" onclick="play3d('${c.id}')"><span class="pic" style="background-image:url('${scenePic(c)}')"></span><span class="in"><b>3D walkthrough</b><span>Walk the scene in first person and find the same evidence yourself. Each solved drop unseals the next room.</span></span></button>
+  </div><p style="color:var(--muted);font-size:14px">Same case, same answers, same badge. Your progress carries over, so you can switch whenever you like.</p>`;
 }
 
 function getCase(){ return CASES.find(c=>c.id===view.id); }
@@ -339,15 +381,18 @@ function getCase(){ return CASES.find(c=>c.id===view.id); }
 function caseView(){
   const c=getCase(), st=S(c.id), tab=view.tab||"drops";
   const unread = c.drops.filter(isOpen).flatMap(d=>d.docs).some(d=>!st.read[d.id]);
+  const top=`<div class="wrap"><div class="case-head"><button class="back" onclick="go({page:'home'})">← All cases</button>
+  <div class="no" style="font-family:'Special Elite';color:var(--muted);font-size:13px">${c.number} · ${esc(c.location)}</div>
+  <h2>${esc(c.title)}</h2><div class="sub">${esc(c.intro)}</div>`;
+  if(view.choose) return top+`</div>${chooseView(c)}</div>`;
+  const bar=has3d(c)?`<div class="modebar" role="group" aria-label="How to play"><button class="btn" aria-pressed="true">Text case file</button><button class="btn" aria-pressed="false" onclick="play3d('${c.id}')">3D walkthrough</button><small>Progress is shared.</small></div>`:"";
   const tabs=[["drops","Drops"],["evidence","Evidence"],["suspects","Suspects"],["notebook","Notebook"]];
   let body="";
   if(tab==="drops") body=dropsTab(c,st);
   if(tab==="evidence") body=evidenceTab(c,st);
   if(tab==="suspects") body=suspectsTab(c,st);
   if(tab==="notebook") body=notebookTab(c,st);
-  return `<div class="wrap"><div class="case-head"><button class="back" onclick="go({page:'home'})">← All cases</button>
-  <div class="no" style="font-family:'Special Elite';color:var(--muted);font-size:13px">${c.number} · ${esc(c.location)}</div>
-  <h2>${esc(c.title)}</h2><div class="sub">${esc(c.intro)}</div></div>
+  return top+`${bar}</div>
   <div class="tabs">${tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="go({page:'case',id:'${c.id}',tab:'${k}'})">${l}${k==="evidence"&&unread?`<span class="dot"></span>`:""}</button>`).join("")}</div>
   ${body}
   <div style="text-align:center;margin-top:30px"><button class="btn ghost" style="font-size:12px;color:var(--muted)" onclick="resetCase('${c.id}')">Reset case progress</button></div>
@@ -510,7 +555,8 @@ function openDoc(cid,did){
   const i=all.findIndex(x=>x.id===did), doc=all[i];
   st.read[did]=true; save();
   let content;
-  if(doc.style==="plain" && doc.type==="diagram") content=`<div class="photo">${doc.html}<div class="cap">${esc(doc.title)}</div></div>`;
+  if(doc.type==="scene") content=`<div class="scene-shot">${/^[a-z0-9-]+$/.test(doc.prop||"")?`<img src="/deaddrop/3d/scenes/${doc.prop}.jpg" alt="" onerror="this.remove()">`:""}${doc.html}</div>`;
+  else if(doc.style==="plain" && doc.type==="diagram") content=`<div class="photo">${doc.html}<div class="cap">${esc(doc.title)}</div></div>`;
   else if(doc.style==="plain") content=doc.html;
   else content=`<div class="paper ${doc.style}">${doc.html}</div>`;
   const prev=all[i-1], next=all[i+1];
@@ -596,7 +642,10 @@ Promise.all([loadRemote(), loadMe()]).then(()=>{
   if(!$(".modal")) render();
   syncSolves();
   const want=new URLSearchParams(location.search).get("case");
-  if(want && CASES.find(c=>c.id===want)) go({page:"case",id:want,tab:"drops"});
+  if(want && CASES.find(c=>c.id===want)){
+    if(new URLSearchParams(location.search).get("mode")==="text") setMode(want,"text");
+    go({page:"case",id:want,tab:"drops",choose:!MODES[want] && has3d(CASES.find(c=>c.id===want))});
+  }
 });
 </script>
 </body>

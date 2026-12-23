@@ -156,5 +156,6 @@ export const config = {
     "/custody", "/custody/", "/custody/index.html",
     "/family", "/family/", "/family/index.html",
     "/deaddrop", "/deaddrop/", "/deaddrop/index.html",
+    "/deaddrop/3d", "/deaddrop/3d/", "/deaddrop/3d/index.html",
   ],
 };

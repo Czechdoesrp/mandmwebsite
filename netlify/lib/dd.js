@@ -168,13 +168,18 @@ export function publicCase(c, { preview = false } = {}) {
     location: c.location || "",
     intro: c.intro || "",
     art: c.art || "folder",
+    set: c.set || "", // which building the 3D version uses ("" = chosen from the case)
+    play3d: c.play3d !== false,
+    ...(c.look3d ? { look3d: c.look3d } : {}), // sky, weather and ground for the 3D version
     suspects: (c.suspects || []).map(({ id, name, role, init, bio }) => ({ id, name, role, init, bio })),
     drops: (c.drops || []).map((d) => {
       const open = dropOpen(d, preview);
       const base = { n: d.n, title: d.title, release: d.release, final: !!d.final, open, remote: true };
       if (!open) return base;
       base.blurb = d.blurb || "";
-      base.docs = (d.docs || []).map(({ id, title, sub, type, style, html }) => ({ id, title, sub, type, style, html }));
+      if (d.room) base.room = d.room; // 3D room type, set in the admin
+      if (d.room3d) { const { about, ...place } = d.room3d; base.room3d = place; } // the 3D place the case writer built (its design note stays private)
+      base.docs = (d.docs || []).map(({ id, title, sub, type, style, html, prop }) => ({ id, title, sub, type, style, html, ...(prop ? { prop } : {}) }));
       if (d.final) {
         const a = d.accusation || {};
         base.accusation = { motives: a.motives || [], weapons: a.weapons || [], hints: a.hints || [] };

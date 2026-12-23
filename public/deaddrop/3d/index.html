@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dead Drop 3D | Beyond the Alibi</title>
+<meta name="description" content="Walk the scene of a Dead Drop case in 3D, find the evidence and name the killer.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0c0b0b"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500;700&family=Libre+Franklin:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="view" tabindex="0" aria-label="3D crime scene. Use W A S D to walk and drag to look."></canvas>
+<div id="vignette"></div>
+
+<div id="hud" hidden>
+  <section id="goal"><div class="drop" id="gDrop"></div><p id="gText"></p>
+    <div class="row"><button id="answerBtn" class="red">Answer</button><span id="gCount"></span></div></section>
+  <nav><button id="boardBtn">Suspects</button><button id="padBtn" aria-pressed="false">Notepad</button><button id="fileBtn">Case file<i id="dot" hidden></i></button><button id="helpBtn">Menu</button></nav>
+  <div id="ret"></div>
+  <button id="prompt" hidden></button>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="stick" aria-hidden="true"><b></b></div>
+  <button id="torchBtn" aria-label="Turn the torch on or off">Torch</button>
+</div>
+
+<main id="title">
+  <div class="mast"><strong>Dead Drop 3D</strong><span>Beyond the Alibi</span></div>
+  <div class="open">
+    <p id="tNum"></p>
+    <h1 id="tTitle">Dead Drop</h1>
+    <p id="intro">Opening the case file.</p>
+    <div class="row"><button id="start" class="red big" disabled>Loading</button><button id="textBtn" class="big">Play the text version</button></div>
+    <p class="keys desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, drag to look, <kbd>E</kbd> or click to inspect</p>
+    <p class="keys touch">Left thumb walks, right thumb looks, tap to inspect</p>
+  </div>
+</main>
+
+<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">
+  <div class="bar"><h2 id="mTitle"></h2><div class="tools"><button id="mBoard">Suspects</button><button id="mPad">Notepad</button><button id="close">Close</button></div></div><div id="body"></div></div></div>
+<aside id="pad" hidden aria-label="Notepad"><div class="spiral" aria-hidden="true"></div><div class="padbar"><label for="notes">Notepad</label><button id="padClose">Put away</button></div><textarea id="notes" class="lined" spellcheck="false" placeholder="Times, names, anything that does not fit"></textarea></aside>
+<div id="debug" hidden></div>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="game.js"></script>
+</body></html>

@@ -350,7 +350,7 @@ function wizardView(){
   const f=ls("dd_last_form")?JSON.parse(ls("dd_last_form")):{};
   const v=k=>esc(f[k]||"");
   return `<div class="wrap"><button class="btn ghost sm" onclick="goList()">← Cases</button><h2>New case</h2>
-  <p class="muted small">Describe the victim and the situation. Claude plans the whole mystery (killer, timeline, clues and puzzles), writes every document, and saves it as a draft for you to edit.</p>
+  <p class="muted small">Describe the victim and the situation. Claude plans the whole mystery (killer, timeline, clues and puzzles), writes every document, builds a 3D place for every drop, and saves it as a draft for you to edit.</p>
   <div class="card"><h3 class="sec" style="margin-top:0">The victim</h3>
   <div class="grid2"><div><label class="f">Name</label><input type="text" id="w-name" value="${v("name")}" placeholder="e.g. Evelyn Marsh"></div>
   <div><label class="f">Age</label><input type="number" id="w-age" value="${v("age")}" placeholder="e.g. 46"></div></div>
@@ -360,6 +360,7 @@ function wizardView(){
   <label class="f">Theme / situation</label><textarea id="w-theme" placeholder="e.g. A small-town funeral home where bodies have been buried with fake jewelry. Set in coastal Louisiana in the fall. Family secrets and an inheritance fight.">${v("theme")}</textarea>
   <label class="f">Setting <span class="opt">(optional, Claude picks if blank)</span></label><input type="text" id="w-setting" value="${v("setting")}" placeholder="e.g. Bayou Teche, Louisiana — 1990s">
   <label class="f">Anything about the killer? <span class="opt">(optional)</span></label><input type="text" id="w-killer" value="${v("killer")}" placeholder="e.g. Make it the person who reports the body. Or leave blank.">
+  <label class="f">Ideas for the 3D scenes <span class="opt">(optional, Claude designs a place for every drop either way)</span></label><input type="text" id="w-scenes" value="${v("scenes")}" placeholder="e.g. Start at the viewing parlor in a storm, end in the flooded cemetery">
   <div class="grid2"><div><label class="f">Drops</label><select id="w-drops">${[3,4,5].map(n=>`<option ${String(f.drops||3)==n?"selected":""}>${n}</option>`).join("")}</select></div>
   <div><label class="f">Difficulty</label><select id="w-diff">${["Easy","Medium","Hard"].map(n=>`<option ${(f.diff||"Medium")===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
   <h3 class="sec">Schedule</h3>
@@ -369,7 +370,7 @@ function wizardView(){
   <div id="w-gap-box" style="${f.mode==="nodelay"?"display:none":""}"><label class="f">Days between drops</label><input type="number" id="w-gap" value="${esc(f.gap==null?7:f.gap)}" min="0"></div></div>
   <p class="small muted" id="w-mode-note">${f.mode==="nodelay"?"Every drop opens at once. Pick today and the case is playable as soon as you publish it.":"Drops unlock at midnight in your timezone. You can change every date later."}</p>
   <div class="row" style="margin-top:16px"><button class="btn red" onclick="startGenerate()">✦ Write the case with Claude</button><button class="btn" onclick="startBlank()">Start blank instead</button></div>
-  <p class="small muted">Writing a case usually takes 2–5 minutes and a few cents of API credit. Keep this tab open while it runs.</p></div></div>`;
+  <p class="small muted">Writing a case and building its 3D scenes usually takes several minutes and uses your API credit. Keep this tab open while it runs.</p></div></div>`;
 }
 function wizMode(){
   const nd=$("#w-mode").value==="nodelay";
@@ -380,7 +381,7 @@ function wizMode(){
   $("#w-mode-note").textContent=nd?"Every drop opens at once. Pick today and the case is playable as soon as you publish it.":"Drops unlock at midnight in your timezone. You can change every date later.";
 }
 function readForm(){
-  const f={mode:$("#w-mode").value,name:$("#w-name").value.trim(),age:$("#w-age").value.trim(),who:$("#w-who").value.trim(),found:$("#w-found").value.trim(),theme:$("#w-theme").value.trim(),setting:$("#w-setting").value.trim(),killer:$("#w-killer").value.trim(),drops:Number($("#w-drops").value),diff:$("#w-diff").value,start:$("#w-start").value,gap:$("#w-mode").value==="nodelay"?0:Number($("#w-gap").value||7)};
+  const f={mode:$("#w-mode").value,name:$("#w-name").value.trim(),age:$("#w-age").value.trim(),who:$("#w-who").value.trim(),found:$("#w-found").value.trim(),theme:$("#w-theme").value.trim(),setting:$("#w-setting").value.trim(),killer:$("#w-killer").value.trim(),scenes:$("#w-scenes").value.trim(),drops:Number($("#w-drops").value),diff:$("#w-diff").value,start:$("#w-start").value,gap:$("#w-mode").value==="nodelay"?0:Number($("#w-gap").value||7)};
   ls("dd_last_form",JSON.stringify({...f,start:undefined}));
   return f;
 }
@@ -423,7 +424,7 @@ async function startGenerate(retry){
   if(!ls(AIKEY)){ toast("Add your Anthropic API key first"); showSettings(); return; }
   gen={form:f,error:null,plan:retry&&gen?gen.plan:null,steps:[{label:"Planning the mystery: killer, timeline, clues",state:"wait"}]};
   for(let i=1;i<=f.drops;i++) gen.steps.push({label:`Writing drop ${i} documents`,state:"wait"});
-  gen.steps.push({label:"Writing the solution reveal",state:"wait"},{label:"Checking puzzles & saving draft",state:"wait"});
+  gen.steps.push({label:"Writing the solution reveal",state:"wait"},{label:"Checking puzzles & saving draft",state:"wait"},{label:"Building the 3D scenes for this story",state:"wait"});
   view="generating"; render();
   const userBrief = `Create a ${f.drops}-drop case (the last drop is the final accusation drop, so there are ${f.drops-1} drops with objectives before it). Difficulty: ${f.diff}.
 Victim: ${f.name||"(invent a name)"}${f.age?", age "+f.age:""}. ${f.who?"Who they were: "+f.who+".":""}
@@ -455,7 +456,13 @@ ${f.killer?"Direction about the killer from the case designer: "+f.killer:""}`;
     cur = assemble(plan, docsByDrop, fin.solution||"", f);
     await api("save",{case:cur});
     dirty=false; setStep(step,"done");
-    toast("Draft saved"); curTab="publish"; view="editor"; render();
+
+    // The case is already safe at this point, so a problem with the scenes never costs you the writing.
+    step++; setStep(step,"run"); let sceneErr="";
+    try{ const left=await designScenes(null, f.scenes, prog); if(left.length) sceneErr=`Drop ${left.join(", ")} did not get a 3D scene.`; await api("save",{case:cur}); }catch(e){ sceneErr="The 3D scenes were not finished: "+e.message.replace(/\.?$/,"."); }
+    if(sceneErr){ cur.genNotes.push(sceneErr+" The case itself is saved. Use “Build 3D scenes” on the Overview tab to try again."); try{ await api("save",{case:cur}); }catch(e){} }
+    setStep(step,sceneErr?"err":"done");
+    toast(sceneErr?"Draft saved, but check the 3D note":"Draft and 3D scenes saved"); curTab="publish"; view="editor"; render();
   }catch(e){
     gen.error=e.message; if(gen.steps[step]) gen.steps[step].state="err"; render();
   }
@@ -560,6 +567,8 @@ function editorView(){
 }
 function rerenderTop(){ render(); const t=$(".tabs"); if(t) window.scrollTo(0,Math.max(0,t.offsetTop-70)); }
 
+const SETS=[["","Choose from the cover art"],["house","Old house"],["holiday","Old house at Christmas"],["waterfront","Waterfront building"],["office","Office building"],["lighthouse","Keeper's lighthouse (Low Water)"]];
+const ROOMS3D=[["","Choose from the evidence"],["office","Office"],["security","Security office"],["mailroom","Mail room"],["photostudio","Photo studio"],["lab","Examiner's lab"],["lounge","Lounge and bar"],["kitchen","Kitchen"],["bedroom","Bedroom"],["workshop","Workshop"],["dock","Loading dock"]];
 function overviewTab(){
   const b=cur.bible||{}, tr=b.truth||{};
   const killer=(cur.suspects||[]).find(s=>s.id===(cur.drops.find(d=>d.final)||{accusation:{}}).accusation.killer);
@@ -569,6 +578,14 @@ function overviewTab(){
   <label class="f">Location</label>${inp("location")}
   <label class="f">Intro <span class="opt">(shown at the top of the case page)</span></label>${ta("intro")}
   <label class="f">Case ID <span class="opt">(used in links; can't change after the first save)</span></label><input type="text" value="${esc(cur.id)}" disabled></div>
+
+  <h3 class="sec">3D version</h3>
+  <div class="card"><label class="chk"><input type="checkbox" data-p="play3d" data-t="bool" ${cur.play3d!==false?"checked":""}> Let players walk this case in 3D (they can always play it as text)</label>
+  <label class="f">3D places</label><select data-p="set" data-rerender="1">${SETS.map(([v,l])=>`<option value="${v}" ${(cur.set||"")===v?"selected":""}>${v||!hasScenes()?l:"Built for this story"}</option>`).join("")}</select>
+  ${hasScenes()?`<div class="grid2">${Object.entries({time:"Time of day",weather:"Weather",ground:"Outside"}).map(([k,l])=>`<div><label class="f">${l}</label><select data-p="look3d.${k}">${LOOK3D[k].map(([v,t])=>`<option value="${v}" ${((cur.look3d||{})[k])===v?"selected":""}>${t}</option>`).join("")}</select></div>`).join("")}</div>
+  <p class="small muted" style="margin:8px 0 0">${cur.drops.map(d=>`Drop ${d.n}: ${d.room3d?esc(d.room3d.name):"no scene yet"}`).join("<br>")}</p>`:`<p class="small muted" style="margin:8px 0 0">This case has no scenes of its own yet, so it uses stock rooms. Claude can read the finished documents and build a place for every drop.</p>`}
+  ${ls(AIKEY)?`<label class="f">Ideas for the scenes <span class="opt">(optional)</span></label><input type="text" id="ask3d" placeholder="e.g. Set drop 2 in the greenhouse, keep it raining">`:`<p class="small muted">Add your Anthropic API key to build scenes with Claude.</p>`}
+  <div class="row" style="margin-top:10px">${ls(AIKEY)?`<button class="btn sm red" id="build3d" onclick="buildScenes()">✦ ${hasScenes()?"Rebuild all 3D scenes":"Build 3D scenes with Claude"}</button>`:""}<button class="btn sm" onclick="preview3d()">Save and preview in 3D</button></div></div>
 
   <h3 class="sec">Release schedule</h3>
   <div class="card"><div class="grid2"><div><label class="f">First drop</label><input type="date" id="sch-start" value="${cur.drops[0]&&cur.drops[0].release?toLocalInput(cur.drops[0].release).slice(0,10):nextSat()}"></div><div><label class="f">Days between drops</label><input type="number" id="sch-gap" value="7" min="0"></div></div>
@@ -599,10 +616,12 @@ function dropTab(i){
   const d=cur.drops[i], P=`drops.${i}`;
   const planD=((cur.bible||{}).drops||[])[i]||{};
   return `<div class="card"><div class="grid2"><div><label class="f">Drop title</label>${inp(P+".title")}</div><div><label class="f">Unlocks</label><input type="datetime-local" data-p="${P}.release" data-t="date" value="${toLocalInput(d.release)}"></div></div>
-  <label class="f">Blurb <span class="opt">(one line shown when it opens)</span></label>${inp(P+".blurb")}</div>
+  <label class="f">Blurb <span class="opt">(one line shown when it opens)</span></label>${inp(P+".blurb")}
+  ${i>0&&!hasScenes()&&cur.set!=="lighthouse"?`<label class="f">3D room <span class="opt">(where this drop's evidence is laid out)</span></label><select data-p="${P}.room">${ROOMS3D.map(([v,l])=>`<option value="${v}" ${(d.room||"")===v?"selected":""}>${l}</option>`).join("")}</select>`:""}</div>
   <h3 class="sec">Documents (${d.docs.length})</h3>
   ${d.docs.map((doc,j)=>docEditor(i,j)).join("")}
   <div class="row"><button class="btn" onclick="addDoc(${i})">+ Add document</button>${ls(AIKEY)?`<button class="btn ghost" id="regen-${i}" onclick="regenDrop(${i})">✦ Rewrite all of this drop's documents</button>`:""}</div>
+  ${sceneCard(i)}
   ${d.final?finalEditor(i):objectiveEditor(i,planD)}`;
 }
 function docEditor(i,j){
@@ -671,6 +690,49 @@ async function delCase(){
   try{ await api("delete",{id:cur.id}); dirty=false; toast("Deleted"); goList(); }catch(e){ toast(e.message); }
 }
 
+/* ---------- 3D scenes ---------- */
+// The list of props, the instructions for Claude and the clean-up all live in one file that the 3D game uses too.
+let _spec; const spec3d=()=>(_spec=_spec||import(PLAYER+"3d/scene-spec.js").catch(()=>{ _spec=null; throw new Error("the file deaddrop/3d/scene-spec.js could not be loaded. Check that it was uploaded."); }));
+// Designs every drop (only=null) or just the given drop numbers. Returns the drops that still have no scene.
+async function designScenes(only,ask,onProgress){
+  const S=await spec3d(), want=n=>!only||only.includes(n), work=JSON.parse(JSON.stringify(cur));
+  work.drops.forEach(d=>{ if(want(d.n)) delete d.room3d; }); if(!only) delete work.look3d;
+  let left=S.applyScene(work, await claudeJSON(S.SCENE_PROMPT, S.sceneRequest(work,only,ask), 64000, onProgress), only);
+  for(const n of only?[]:[...left]) left=left.filter(x=>x!==n).concat(S.applyScene(work, await claudeJSON(S.SCENE_PROMPT, S.sceneRequest(work,[n],ask), 32000, onProgress), [n]));
+  cur.look3d=work.look3d; cur.drops.forEach((d,i)=>{ if(want(d.n)&&work.drops[i].room3d) d.room3d=work.drops[i].room3d; }); if(!only) cur.set="";
+  return left;
+}
+const hasScenes=()=>!!(cur.drops[0]&&cur.drops[0].room3d);
+async function buildScenes(n){
+  if(!n && hasScenes() && window._bs!==cur.id){ window._bs=cur.id; toast("Tap again to replace every 3D scene in this case"); return; }
+  window._bs=null; const box=$(n?"#ask3d-"+n:"#ask3d"), btn=$(n?"#build3d-"+n:"#build3d"), id=cur.id, ask=box?box.value.trim():"";
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Building… <span id="gen-prog"></span>';
+  try{ const left=await designScenes(n?[n]:null,ask,prog); if(!cur||cur.id!==id) return; markDirty(); toast(left.length?`Drop ${left.join(", ")} did not get a scene. Try again.`:n?"New scene built. Preview it, then Save.":"3D scenes built. Preview them, then Save.",5000); }
+  catch(e){ toast(e.message,6000); }
+  if(cur&&cur.id===id&&view==="editor") rerender();
+}
+// The preview shows what is saved, so save first. The tab is opened right away or the browser would block it.
+async function preview3d(n){
+  const w=window.open("","_blank"); if(dirty && !(await saveCase(true))){ if(w) w.close(); return; }
+  const u=`${PLAYER}3d/?case=${encodeURIComponent(cur.id)}&preview=1${n?"&room="+n:""}`; if(w) w.location=u; else location.href=u;
+}
+const LOOK3D={time:[["night","Night"],["dusk","Dusk"],["dawn","Dawn"],["day","Day"]],weather:[["clear","Clear"],["rain","Rain"],["storm","Thunderstorm"],["snow","Snow"],["fog","Fog"]],ground:[["grass","Grass and trees"],["dirt","Bare earth"],["sand","Sand"],["snow","Snow"],["water","Water"],["street","City street"]]};
+function sceneCard(i){
+  const d=cur.drops[i], r=d.room3d, ai=ls(AIKEY); if(!hasScenes()) return "";
+  const name=k=>{ if(k==="wall") return "on the wall"; const p=r.props.find(x=>x.id===k); return p?(p.name||p.type.replace(/_/g," ")).toLowerCase():"on the wall"; };
+  return `<h3 class="sec">3D scene</h3><div class="card">${cur.set?`<div class="warn">This case is set to a stock building on the Overview tab, so this scene is not used.</div>`:""}${r?`<label class="f">Place <span class="opt">(players read “The door to … is opening”)</span></label>${inp(`drops.${i}.room3d.name`)}
+  ${r.about?`<p class="small muted" style="margin:8px 0 0">${esc(r.about)}</p>`:""}
+  <p class="small" style="margin:8px 0 0"><b>${r.outdoor?"Outdoors":"Indoors"}.</b> ${esc(r.props.map(p=>(p.name||p.type.replace(/_/g," ")).toLowerCase()).join(", "))}.</p>
+  <ul class="small" style="margin:8px 0 0;padding-left:18px">${d.docs.map(x=>{ const e=r.evidence.find(q=>q.id===x.id); return `<li>${esc(x.title)}: <span class="muted">${e?esc(name(e.on)):"wherever there is room"}</span></li>`; }).join("")}</ul>`:`<p class="small muted" style="margin:0">This drop has no scene yet, so it gets a plain storage room.</p>`}
+  ${ai?`<label class="f">What should change? <span class="opt">(optional)</span></label><input type="text" id="ask3d-${d.n}" placeholder="e.g. Make it a greenhouse at night, and hide the letter in a flowerpot">`:""}
+  <div class="row" style="margin-top:10px">${ai?`<button class="btn sm" id="build3d-${d.n}" onclick="buildScenes(${d.n})">✦ ${r?"Rebuild":"Build"} this scene</button>`:""}${r?`<button class="btn sm" onclick="preview3d(${d.n})">Save and walk in</button>`:""}</div>
+  ${r?`<details style="margin-top:10px"><summary class="small muted" style="cursor:pointer">Edit the scene by hand (JSON)</summary><textarea class="code" id="raw3d-${i}">${esc(JSON.stringify(r,null,1))}</textarea><button class="btn sm" style="margin-top:6px" onclick="saveScene(${i})">Apply JSON</button></details>`:""}</div>`;
+}
+async function saveScene(i){
+  let raw; try{ raw=JSON.parse($("#raw3d-"+i).value); }catch(e){ toast("That JSON isn't valid"); return; }
+  try{ const S=await spec3d(), d=cur.drops[i]; (raw.evidence||[]).forEach(e=>{ if(e&&e.doc==null) e.doc=e.id; }); const r=S.cleanRoom(raw,d.docs); if(!r||!r.props.length){ toast("A scene needs at least one prop"); return; } d.room3d=r; markDirty(); rerender(); toast("Scene updated. Save to keep it."); }catch(e){ toast(e.message,5000); }
+}
+
 /* ---------- AI edits ---------- */
 async function rewriteDoc(i,j,btn){
   const ins=$(`#rw-${i}-${j}`).value.trim(); if(!ins){ toast("Say what to change"); return; }
@@ -693,8 +755,10 @@ async function regenDrop(i){
     if(!plan) throw new Error("This case has no AI plan to work from. Write the documents by hand.");
     const res=await claudeJSON(SYS_DOCS,`SECRET CASE PLAN (for consistency):\n${JSON.stringify(plan)}\n\nWrite the documents for drop ${d.n}: "${d.title}". Write every document listed in that drop's "docs", in order.${d.final?"":"\nThe current accepted answers for this drop's objective are: "+(d.objective.answers||[]).join(" / ")+". Keep the documents consistent with them."}`,64000);
     const o=(plan.drops[i]||{}).objective||{};
+    const was=d.docs.map(x=>x.id);
     d.docs=(res.docs||[]).map((x,j)=>{ let html=sanitize(x.html||""); if(o.type==="cipher"&&o.cipher) html=html.split("{{CIPHER}}").join(caesar(o.cipher.plaintext,o.cipher.shift)); return {id:`${cur.id}-d${d.n}-${Date.now().toString(36)}${j}`,title:x.title,sub:x.sub||"",style:x.style==="hand"?"hand":"typed",type:x.style==="hand"?"letter":(x.kind||"report"),html}; });
-    markDirty(); toast("New documents written. Review them, then Save.");
+    if(d.room3d) d.room3d.evidence=d.room3d.evidence.map(e=>({...e,id:(d.docs[was.indexOf(e.id)]||{}).id})).filter(e=>e.id); // new documents lie where the old ones did
+    markDirty(); toast(d.room3d?"New documents written. If they changed a lot, rebuild this drop's 3D scene too.":"New documents written. Review them, then Save.",5000);
   }catch(e){ toast(e.message,5000); }
   rerender();
 }
