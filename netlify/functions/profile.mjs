@@ -63,6 +63,7 @@ function deaddrop(p, badgeDocs, caseDocs) {
   const cases = Object.fromEntries(caseDocs.map(d => [d.id, d.data]));
   const badges = badgeDocs
     .filter(d => d.data && d.data.image && cases[d.id] && cases[d.id].status === 'published')
+    .filter(d => solves[d.id] || !cases[d.id].closed) // a closed case's badge can't be earned any more
     .map(d => {
       const s = solves[d.id];
       return { id: d.id, name: d.data.name || cases[d.id].title, how: d.data.desc || `Close the case: ${cases[d.id].title || ''}`, image: d.data.image, at: s ? s.at : null, rank: s ? s.rank : null, score: s ? s.score : null };
@@ -90,7 +91,7 @@ export default async (req) => {
       safe(getDoc(`mm_players/${id}`)), safe(getDoc('mm_meta/badges')),
       safe(getDoc(`players/${id}`)), safe(getDoc(`badges/${id}`)), safe(getDoc('stats/badges')),
       safe(getDoc(`coc_players/${id}`)), safe(getDoc(`fb_players/${id}`)),
-      safe(getDoc(`dd_players/${id}`)), safe(listDocs('', 'dd_badges')).then(x => x || []), safe(listDocs('', 'dd_cases', ['title', 'number', 'status'])).then(x => x || []),
+      safe(getDoc(`dd_players/${id}`)), safe(listDocs('', 'dd_badges')).then(x => x || []), safe(listDocs('', 'dd_cases', ['title', 'number', 'status', 'closed'])).then(x => x || []),
     ]);
     return json({
       user: { id, name: user.name, avatar: user.avatar, member: user.member, admin: adminIds().includes(id) },
@@ -100,7 +101,7 @@ export default async (req) => {
         neighbor: neighbor(nqn, nqnB, nqnStats),
         custody: custody(coc),
         family: family(fb),
-        deaddrop: deaddrop(dd, ddBadges, ddCases.map(d => ({ id: d.id, data: { title: d.data.title, number: d.data.number, status: d.data.status } }))),
+        deaddrop: deaddrop(dd, ddBadges, ddCases.map(d => ({ id: d.id, data: { title: d.data.title, number: d.data.number, status: d.data.status, closed: !!d.data.closed } }))),
       },
     });
   } catch (e) {

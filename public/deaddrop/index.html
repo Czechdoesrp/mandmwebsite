@@ -63,6 +63,7 @@ h2.sec:after{content:"";flex:1;height:1px;background:var(--line)}
 .case-art{height:130px;position:relative;background:linear-gradient(135deg,#231a17,#0f0d0c);border-bottom:1px solid var(--line);overflow:hidden}
 .case-art svg{position:absolute;inset:0;width:100%;height:100%}
 .stamp{position:absolute;top:12px;right:12px;border:2px solid var(--red);color:var(--red);font-family:'Special Elite';padding:3px 8px;transform:rotate(-6deg);font-size:12px;letter-spacing:.1em;background:rgba(12,11,11,.6)}
+.stamp.grey{border-color:var(--muted);color:var(--muted)}
 .stamp.green{border-color:var(--green);color:var(--green)}
 .case-body{padding:14px}
 .case-body .no{font-family:'Special Elite';color:var(--muted);font-size:12px}
@@ -315,7 +316,7 @@ async function syncSolves(){
   if(!ME || PREVIEW) return;
   for(const c of CASES){
     const st=DB[c.id];
-    if(!c.remote || c.draft || !st || !st.accusation || !st.accusation.correct || st.recorded===ME.id) continue;
+    if(!c.remote || c.draft || c.closed || !st || !st.accusation || !st.accusation.correct || st.recorded===ME.id) continue;
     const {k,m,w}=st.accusation;
     try{ const res=await remoteCheck({caseId:c.id,accuse:{k,m,w},result:rankFor(st)}); if(res.recorded){ st.recorded=ME.id; save(); } }catch(e){}
   }
@@ -341,6 +342,8 @@ function homeView(){
 function caseCard(c){
   if(c.comingSoon) return `<div class="case-card locked"><div class="case-art">${caseArt(c.art)}<div class="stamp">${esc(c.comingSoon)}</div></div><div class="case-body"><div class="no">${c.number}</div><h3>${esc(c.title)}</h3><p>${esc(c.tagline)}</p><div class="next-drop">Coming soon</div></div></div>`;
   const st=S(c.id), nd=nextDrop(c), solved = st.accusation && st.accusation.correct;
+  if(c.closed) return `<div class="case-card" onclick="openCase('${c.id}')"><div class="case-art">${caseArt(c.art)}<div class="stamp ${solved?"green":"grey"}">${solved?"SOLVED":"CLOSED"}</div></div>
+  <div class="case-body"><div class="no">${c.number} · ${esc(c.location)}</div><h3>${esc(c.title)}</h3><p>${esc(c.tagline)}</p><div class="next-drop" style="color:var(--muted)">Closed. No longer open to play.</div></div></div>`;
   const bars = c.drops.map(d=>`<i class="${dropDone(c,st,d)?"done":isOpen(d)?"open":""}"></i>`).join("");
   const bd=badgeFor(c.id);
   return `<div class="case-card" onclick="openCase('${c.id}')"><div class="case-art">${caseArt(c.art)}${solved?`<div class="stamp green">SOLVED</div>`:`<div class="stamp">OPEN</div>`}${bd?`<img class="bdg${solved&&ME?"":" locked"}" src="${esc(bd.image)}" alt="" title="${esc(bd.name)}">`:""}</div>
@@ -384,6 +387,7 @@ function caseView(){
   const top=`<div class="wrap"><div class="case-head"><button class="back" onclick="go({page:'home'})">← All cases</button>
   <div class="no" style="font-family:'Special Elite';color:var(--muted);font-size:13px">${c.number} · ${esc(c.location)}</div>
   <h2>${esc(c.title)}</h2><div class="sub">${esc(c.intro)}</div>`;
+  if(c.closed) return top+`</div>${closedView(c,st)}</div>`;
   if(view.choose) return top+`</div>${chooseView(c)}</div>`;
   const bar=has3d(c)?`<div class="modebar" role="group" aria-label="How to play"><button class="btn" aria-pressed="true">Text case file</button><button class="btn" aria-pressed="false" onclick="play3d('${c.id}')">3D walkthrough</button><small>Progress is shared.</small></div>`:"";
   const tabs=[["drops","Drops"],["evidence","Evidence"],["suspects","Suspects"],["notebook","Notebook"]];
@@ -397,6 +401,12 @@ function caseView(){
   ${body}
   <div style="text-align:center;margin-top:30px"><button class="btn ghost" style="font-size:12px;color:var(--muted)" onclick="resetCase('${c.id}')">Reset case progress</button></div>
   </div>`;
+}
+
+function closedView(c,st){
+  const won=st.accusation && st.accusation.correct;
+  return `<div class="objective"><div class="lbl">Closed</div><p>${won?"This case is no longer open to play. You solved it in time, and your result is below.":"This case is no longer open to play, so its evidence is sealed. Anything you worked out is still saved in this browser."}</p>
+  <a class="btn" href="${SITE.discord}" target="_blank" rel="noopener">Join the Discord for the next one</a></div>${won?resultHtml(c,st,{}):""}`;
 }
 
 function dropsTab(c,st){
@@ -459,7 +469,7 @@ function rankFor(st){
 function resultHtml(c,st,a){
   const r=rankFor(st);
   const b=badgeFor(c.id);
-  const bh=b?`<div class="badge-won${ME?"":" locked"}"><img src="${esc(b.image)}" alt=""><div><b>${esc(b.name)}</b><small>${ME?`Badge earned. It's on <a href="/profile">your profile</a>.`:`Log in with Discord to put this badge on your profile.`}</small>${ME?"":`<a class="btn red" style="display:inline-block;margin-top:8px;text-decoration:none" href="/api/auth/login?next=/deaddrop/">Log in to claim it</a>`}</div></div>`:"";
+  const bh=b&&(!c.closed||st.recorded)?`<div class="badge-won${ME?"":" locked"}"><img src="${esc(b.image)}" alt=""><div><b>${esc(b.name)}</b><small>${ME?`Badge earned. It's on <a href="/profile">your profile</a>.`:`Log in with Discord to put this badge on your profile.`}</small>${ME?"":`<a class="btn red" style="display:inline-block;margin-top:8px;text-decoration:none" href="/api/auth/login?next=/deaddrop/">Log in to claim it</a>`}</div></div>`:"";
   return `<div class="result win"><h3>Case Closed</h3><div class="rank">${r.rank}: ${r.score}/100</div>${bh}
   <div style="font-size:13px;color:var(--muted);margin-bottom:12px">${r.hints} hint${r.hints===1?"":"s"} used · ${r.misses} wrong answer${r.misses===1?"":"s"}</div>
   ${a.solution||st.solutionHtml||""}
@@ -502,16 +512,18 @@ function confirmReset(){ /* inline two-tap confirm, avoids browser dialogs */
 
 async function remoteCheck(payload){
   const r=await fetch(API+"dd-check",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({...payload,preview:PREVIEW})});
-  if(!r.ok) throw new Error("check failed");
+  if(!r.ok){ const e=new Error("check failed"); try{ e.closed=!!(await r.json()).closed }catch(x){} throw e; }
   return r.json();
 }
+// Closed in the admin while this page was open: say so and load the closed version of the case
+function checkFailed(e){ if(e.closed){ toast("This case has just been closed"); loadRemote(); } else toast("Couldn't reach the case server. Try again."); }
 async function checkAns(cid,n){
   const c=CASES.find(x=>x.id===cid), d=c.drops.find(x=>x.n===n), st=S(cid);
   const raw=$("#ans-"+n).value, v=norm(raw);
   if(!v) return;
   if(c.remote){
     const btn=document.querySelector(".ans-row button"); if(btn) btn.disabled=true;
-    let res; try{ res=await remoteCheck({caseId:cid,n,answer:raw}); }catch(e){ toast("Couldn't reach the case server. Try again."); if(btn) btn.disabled=false; return; }
+    let res; try{ res=await remoteCheck({caseId:cid,n,answer:raw}); }catch(e){ checkFailed(e); if(btn) btn.disabled=false; return; }
     if(res.correct){ st.solved[n]=raw.toUpperCase().trim(); st.debrief[n]=res.debrief||""; save(); toast("Objective solved"); render(); }
     else { st.misses["o"+n]=(st.misses["o"+n]||0)+1; save(); const fb=$("#fb-"+n); fb.className="feedback bad"; fb.textContent="That doesn't fit the evidence. Keep digging."; if(btn) btn.disabled=false; }
     return;
@@ -531,7 +543,7 @@ async function accuse(cid){
   if(!k||!m||!w){ fb.className="feedback bad"; fb.textContent="Choose a killer, a motive, and a weapon."; return; }
   let right;
   if(c.remote){
-    let res; try{ res=await remoteCheck({caseId:cid,accuse:{k,m,w},result:rankFor(st)}); }catch(e){ toast("Couldn't reach the case server. Try again."); return; }
+    let res; try{ res=await remoteCheck({caseId:cid,accuse:{k,m,w},result:rankFor(st)}); }catch(e){ checkFailed(e); return; }
     right=res.right; if(res.correct) st.solutionHtml=sanitize(res.solution||"");
     if(res.correct && res.recorded && ME) st.recorded=ME.id;
     if(res.badge && !BADGES[cid]) BADGES[cid]=res.badge;

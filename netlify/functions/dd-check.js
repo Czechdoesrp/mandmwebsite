@@ -1,5 +1,5 @@
 // Public: checks objective answers and accusations on the server so answers never reach the browser.
-import { getCase, getAdmin, siteUser, recordSolve, getDb, BADGES, dropOpen, norm, json, readBody } from "../lib/dd.js";
+import { getCase, getAdmin, siteUser, recordSolve, getDb, BADGES, dropOpen, isClosed, norm, json, readBody } from "../lib/dd.js";
 
 export const handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
@@ -8,6 +8,7 @@ export const handler = async (event) => {
   const preview = admin && body.preview === true;
   const c = await getCase(body.caseId);
   if (!c || (c.status !== "published" && !admin)) return json(404, { error: "Case not found" });
+  if (isClosed(c, preview)) return json(403, { error: "This case is closed.", closed: true });
 
   if (body.accuse) {
     const d = (c.drops || []).find((x) => x.final);

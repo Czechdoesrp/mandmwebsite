@@ -156,12 +156,17 @@ export function dropOpen(d, preview) {
   return !!preview || (d.release && Date.parse(d.release) <= Date.now());
 }
 
-// What players are allowed to see: no answers, no solution, nothing from locked drops.
+// Closed in the admin: the case stays listed, but nobody can play it. Admin previews still open it.
+export const isClosed = (c, preview) => !!c.closed && !preview;
+
+// What players are allowed to see: no answers, no solution, nothing from locked drops, no evidence once the case is closed.
 export function publicCase(c, { preview = false } = {}) {
+  const closed = isClosed(c, preview);
   return {
     id: c.id,
     remote: true,
     draft: c.status !== "published",
+    ...(closed ? { closed: true } : {}),
     number: c.number || "",
     title: c.title || "Untitled",
     tagline: c.tagline || "",
@@ -171,9 +176,9 @@ export function publicCase(c, { preview = false } = {}) {
     set: c.set || "", // which building the 3D version uses ("" = chosen from the case)
     play3d: c.play3d !== false,
     ...(c.look3d ? { look3d: c.look3d } : {}), // sky, weather and ground for the 3D version
-    suspects: (c.suspects || []).map(({ id, name, role, init, bio }) => ({ id, name, role, init, bio })),
+    suspects: closed ? [] : (c.suspects || []).map(({ id, name, role, init, bio }) => ({ id, name, role, init, bio })),
     drops: (c.drops || []).map((d) => {
-      const open = dropOpen(d, preview);
+      const open = !closed && dropOpen(d, preview);
       const base = { n: d.n, title: d.title, release: d.release, final: !!d.final, open, remote: true };
       if (!open) return base;
       base.blurb = d.blurb || "";

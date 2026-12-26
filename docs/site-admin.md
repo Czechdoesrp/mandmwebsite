@@ -35,3 +35,6 @@ Posts show up on the site within about a minute.
 - **Social links**: TikTok, YouTube, Instagram, X, Twitch. Blank ones are hidden.
 
 Sections with nothing in them stay hidden on the home page.
+
+## Closing a Dead Drop case
+/admin > Dead Drop: each published case has a **Close case** button (also under the case's Check & publish tab). Tap it twice to end play for everyone, in text and 3D. The case stays listed for players, marked Closed, with its evidence sealed; the server refuses answers. Earned badges stay on profiles. **Reopen** brings it back and players keep their progress. Unpublish hides a case completely.

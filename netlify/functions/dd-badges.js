@@ -34,7 +34,7 @@ export const handler = async (event) => {
       case "list": {
         const [badges, cases] = await Promise.all([allBadges(), listCases()]);
         const rows = cases
-          .map((c) => ({ id: c.id, title: c.title || "Untitled", number: c.number || "", status: c.status || "draft", badge: badges[c.id] || null }))
+          .map((c) => ({ id: c.id, title: c.title || "Untitled", number: c.number || "", status: c.status || "draft", closed: !!c.closed, badge: badges[c.id] || null }))
           .sort((a, b) => String(b.number).localeCompare(String(a.number)) || a.title.localeCompare(b.title));
         return json(200, { cases: rows });
       }

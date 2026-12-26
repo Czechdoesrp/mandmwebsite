@@ -48,6 +48,7 @@ textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;min-heig
 .badge{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:4px;text-transform:uppercase}
 .badge.published{background:var(--green);color:#fff}
 .badge.draft{background:var(--panel2);color:var(--amber);border:1px solid var(--amber)}
+.badge.closed{background:var(--red);color:#fff}
 .case-row{display:flex;align-items:center;gap:12px;cursor:pointer}
 .case-row h4{margin:0;font-family:Oswald;font-size:19px;text-transform:uppercase;letter-spacing:.03em}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 16px;overflow-x:auto;scrollbar-width:none;position:sticky;top:57px;background:var(--bg);z-index:10}
@@ -115,7 +116,7 @@ if (!EMBED && !/[?&]standalone\b/.test(location.search)) location.replace("/admi
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => String(s==null?"":s).toUpperCase().replace(/[^A-Z0-9]/g,"");
-function toast(t,ms=2600){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),ms); }
+function toast(t,ms=2600){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),ms); }
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null} }
 
 /* ---------- HTML sanitizer (same rules as the player site) ---------- */
@@ -186,13 +187,15 @@ async function goList(){
   try{ const j=await api("list"); cases=j.cases; render(); }catch(e){ if(me) toast(e.message); }
 }
 function fmt(iso){ if(!iso) return "no date"; return new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+const statusOf=c=>c.status==="published"&&c.closed?"closed":c.status||"draft";
+function statusBadge(c){ const s=statusOf(c); return `<span class="badge ${s}">${s}</span>`; }
 function listView(){
   const hasKey=!!ls(AIKEY);
   return `<div class="wrap"><div class="row" style="margin-top:10px"><h2 style="margin:0">Cases</h2><span class="spacer"></span><button class="btn" onclick="$('#imp').click()">Import case</button><button class="btn red" onclick="newCase()">+ New case</button></div>
   <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importCase(this)">
   <p class="muted small">Logged in as ${esc(me.name)}. The built-in demo case "Low Tide at Reyes Marine" always shows on the player site and isn't listed here.</p>
   ${hasKey?"":`<div class="warn">Add your Anthropic API key under <b>AI key</b> to have Claude write cases. You can still build cases by hand without one.</div>`}
-  ${cases.length?cases.map(c=>`<div class="card case-row" onclick="openCase('${c.id}')"><div style="flex:1;min-width:0"><div class="muted small">${esc(c.number||"")} · ${c.drops} drops · first drop ${fmt(c.firstRelease)}</div><h4>${esc(c.title||"Untitled")}</h4></div><span class="badge ${c.status}">${c.status}</span></div>`).join(""):`<div class="card muted">No cases yet. Tap <b>New case</b> to make your first one.</div>`}
+  ${cases.length?cases.map(c=>`<div class="card case-row" onclick="openCase('${c.id}')"><div style="flex:1;min-width:0"><div class="muted small">${esc(c.number||"")} · ${c.drops} drops · first drop ${fmt(c.firstRelease)}</div><h4>${esc(c.title||"Untitled")}</h4></div>${c.status==="published"?`<button class="btn sm" aria-label="${c.closed?"Reopen":"Close"} ${esc(c.title||"Untitled")}" onclick="event.stopPropagation();setClosed('${c.id}',${!c.closed})">${c.closed?"Reopen":"Close case"}</button>`:""}${statusBadge(c)}</div>`).join(""):`<div class="card muted">No cases yet. Tap <b>New case</b> to make your first one.</div>`}
   </div>`;
 }
 
@@ -559,7 +562,7 @@ function editorView(){
   else if(curTab==="suspects") body=suspectsTab();
   else if(curTab==="publish") body=publishTab();
   else body=dropTab(Number(curTab.slice(4)));
-  return `<div class="wrap"><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="goList()">← Cases</button><span class="spacer"></span><span class="badge ${c.status||"draft"}">${c.status||"draft"}</span></div>
+  return `<div class="wrap"><div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="goList()">← Cases</button><span class="spacer"></span>${statusBadge(c)}</div>
   <h2 style="margin-top:10px">${esc(c.title||"Untitled")}</h2>
   <div class="savebar"><button class="btn red" onclick="saveCase()">Save</button><a class="btn" href="${PLAYER}?case=${encodeURIComponent(c.id)}&preview=1" target="_blank" rel="noopener">Preview as player</a><span id="dirty" class="dirty">${dirty?"Unsaved changes":""}</span></div>
   <div class="tabs">${tabs.map(([k,l])=>`<button class="${curTab===k?"on":""}" onclick="curTab='${k}';rerenderTop()">${esc(l)}</button>`).join("")}</div>
@@ -664,11 +667,12 @@ function finalEditor(i){
 }
 
 function publishTab(){
-  return `<div class="card"><h3 class="sec" style="margin-top:0">Status: ${esc(cur.status||"draft")}</h3>
+  return `<div class="card"><h3 class="sec" style="margin-top:0">Status: ${esc(statusOf(cur))}</h3>
   <p class="small muted" style="margin-top:0">Published cases show up on the player site. Each drop unlocks on its date. Drafts are only visible to you, through Preview.</p>
+  ${cur.status==="published"?`<p class="small muted">${cur.closed?"This case is closed. Players see it marked Closed and can't open the evidence or send answers. Reopen it and they carry on where they left off.":"Close case ends play for everyone, in text and 3D. The case stays on the player site marked Closed, and earned badges are kept. You can reopen it any time."}</p>`:""}
   <div id="val"><span class="spin"></span> Checking…</div>
   ${(cur.genNotes||[]).length?`<h3 class="sec">Notes from the AI check</h3>${cur.genNotes.map((n,k)=>`<div class="warn">${esc(n)} <button class="btn sm ghost" onclick="cur.genNotes.splice(${k},1);markDirty();rerender()">Dismiss</button></div>`).join("")}`:""}
-  <div class="row" style="margin-top:14px">${cur.status==="published"?`<button class="btn" onclick="setStatus('unpublish')">Unpublish</button>`:`<button class="btn green" onclick="setStatus('publish')">Publish</button>`}
+  <div class="row" style="margin-top:14px">${cur.status==="published"?`<button class="btn" onclick="setClosed('${cur.id}',${!cur.closed})">${cur.closed?"Reopen case":"Close case"}</button><button class="btn" onclick="setStatus('unpublish')">Unpublish</button>`:`<button class="btn green" onclick="setStatus('publish')">Publish</button>`}
   <a class="btn" href="${PLAYER}?case=${encodeURIComponent(cur.id)}&preview=1" target="_blank" rel="noopener">Preview as player</a><span class="spacer"></span><button class="btn ghost sm" onclick="delCase()">Delete case</button></div></div>`;
 }
 async function runValidate(){
@@ -682,8 +686,17 @@ async function saveCase(silent){
 }
 async function setStatus(action){
   if(dirty && !(await saveCase(true))) return;
-  try{ await api(action,{id:cur.id}); cur.status=action==="publish"?"published":"draft"; toast(action==="publish"?"Published. It's live on the player site.":"Unpublished"); rerender(); }
+  try{ await api(action,{id:cur.id}); cur.status=action==="publish"?"published":"draft"; cur.closed=false; toast(action==="publish"?"Published. It's live on the player site.":"Unpublished"); rerender(); }
   catch(e){ const box=$("#val"); if(box&&e.errors) box.innerHTML=e.errors.map(x=>`<div class="err">${esc(x)}</div>`).join(""); toast(e.message); }
+}
+async function setClosed(id,close){
+  if(close && !(window._cc && window._cc.id===id && Date.now()-window._cc.t<4000)){ window._cc={id,t:Date.now()}; toast("Tap Close case again to end play for everyone",4000); return; }
+  window._cc=null;
+  try{
+    await api(close?"close":"reopen",{id});
+    cases.forEach(c=>{ if(c.id===id) c.closed=close; }); if(cur&&cur.id===id) cur.closed=close;
+    toast(close?"Closed. Nobody can play it now.":"Reopened. Players can carry on."); rerender();
+  }catch(e){ toast(e.message); }
 }
 async function delCase(){
   if(!window._dc || Date.now()-window._dc>4000){ window._dc=Date.now(); toast("Tap Delete case again to permanently delete it"); return; }
