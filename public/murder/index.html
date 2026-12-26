@@ -2493,6 +2493,46 @@ if(BTA_EMBED){
  VIEW="admin";
 }else A.openAdmin=function(){location.href="/admin#murder";return true};
 
+/* @@M3D-START */
+/* ---------- 3D view (test, 2026-12-23) ----------
+   The case can be played in first person. Everything here is presentation: the 3D view shows C and P and calls the same
+   actions as the buttons, so seeds, clues, costs and scores are identical and players can switch views at any time.
+   The 3D code itself is 3d/murder3d.js and is only loaded when somebody opens the 3D view. */
+const M3={mod:null,on:false,busy:false,pref:store.get("mm_view","3d"),err:""};
+const m3src=()=>NET.online?"/murder/3d/murder3d.js":"./3d/murder3d.js";
+const m3live=()=>!!(P&&C&&!P.over&&VIEW===null&&!BTA_EMBED&&!(REQUIRE_LOGIN&&NET.online&&(!NET.user||(REQUIRE_MEMBER&&!NET.user.member&&!NET.user.admin))));
+const M3G={get C(){return C},get P(){return P},get sel(){return sel},get dim(){return hasMut("blackout")},LOCS,SIGS,HAIR,HAIRC,G0,TL,SND,tv,ic,escH,cost,dead,D,maxHours,isOut,match,boardClues,portrait,mapHTML,paperHTML:()=>paperHTML(),
+ fitCount,sceneSpots,drawStrings,folderHTML:i=>folderHTML(i),corkTab:()=>corkTab(),victimsTab:()=>victimsTab(),logTab:()=>logTab(),lettersTab:()=>lettersTab(),deskTab:()=>deskTab(),side:()=>side(),
+ playing:()=>!!CS.cur,classic(){m3pref("classic")},
+ act(a,i,quiet){A[a](i);save();if(!quiet)render()},
+ spot(k){const t=VZ.ptype;VZ.ptype="mouse";A.csSpot(k);VZ.ptype=t;save();render()}};
+function m3pref(v){M3.pref=v;store.set("mm_view",v);if(v!=="3d")m3close();render();window.scrollTo(0,0)}
+function m3close(){if(!M3.on)return;M3.on=false;M3.mod.close();document.body.classList.remove("m3on")}
+async function m3open(){if(M3.busy||M3.on)return;M3.busy=true;document.body.insertAdjacentHTML("beforeend",'<div id="m3load" role="status"><b>Opening the case</b></div>');
+ try{if(!M3.mod)M3.mod=await import(m3src());await new Promise(r=>setTimeout(r,40));
+  if(m3live()&&M3.pref==="3d"){document.getElementById("app").innerHTML="";document.body.classList.add("m3on");M3.on=true;await M3.mod.open(M3G);if(!m3live())m3close();else M3.mod.sync()}}
+ catch(e){console.error(e);try{M3.mod&&M3.mod.close()}catch(x){}M3.on=false;document.body.classList.remove("m3on");M3.pref="classic";if(P)P.notice="3D could not start in this browser. You can keep playing in the classic view."}
+ const l=document.getElementById("m3load");if(l)l.remove();M3.busy=false;render()}
+/* On a copycat scene the search used to say "the same mark as the others", while the victim's card says the mark is missing */
+const _m3Spot=A.csSpot;A.csSpot=function(k){const s=P.cs,n=s?s.hit.length:0,r=_m3Spot.apply(this,arguments);if(s&&s.hit.length>n&&sceneSpots(s.v)[k].sig&&C.victims[s.v].copy)s.msg="The held-back detail is not here. Whoever did this read the papers, but not the file.";return r};
+const _m3Tab=A.tab;A.tab=function(t){const r=_m3Tab.apply(this,arguments);if(M3.on)M3.mod.gotoTab(t);return r};
+A.m3view=v=>{m3pref(v);return true};
+const m3pick=()=>`<section class="m3pick"><div><h2>How do you want to play?</h2><p>Same case, same clues, same score. You can switch in the middle of a case.</p></div><div class="acts"><button class="btn ${M3.pref==="3d"?"dark":""}" data-a="m3view" data-i="3d" aria-pressed="${M3.pref==="3d"}">Walk it in 3D</button><button class="btn ${M3.pref==="3d"?"":"dark"}" data-a="m3view" data-i="classic" aria-pressed="${M3.pref!=="3d"}">Classic view</button></div>${NET.online?"":m3test()}</section>`;
+/* Test page only: jump to any of the twelve crime scenes */
+const m3test=()=>`<details class="m3t"><summary>For this test: jump to a crime scene</summary><div class="m3l">${["Railway arch","Canal lock","Cinema","Church","Allotment","Parking stairwell","Storm drain","Greenhouse","Bus shelter","Laundromat","Footbridge","Freight yard"].map((n,i)=>`<button class="btn" data-a="m3jump" data-i="${i}">${n}</button>`).join("")}</div></details>`;
+A.m3jump=i=>{let s;do s=newSeed();while(LOCS.indexOf(generate(s).victims[0].loc)!==i);M3.pref="3d";store.set("mm_view","3d");VIEW=null;const on=CS.on;CS.on=false;startCase(s);CS.on=on;A.scene(0);save();render();return true};
+const _m3Render=render;render=function(){
+ if(M3.on){if(m3live()){M3.mod.sync();try{badgeScan()}catch(e){}return}m3close()}
+ _m3Render();const app=document.getElementById("app");if(!app)return;
+ if(VIEW==="title"){const m=app.querySelector(".modes");if(m)m.insertAdjacentHTML("beforebegin",m3pick())}
+ if(m3live()){if(M3.pref==="3d")m3open();else{const b=app.querySelector('header [data-a="menu"]');if(b)b.insertAdjacentHTML("beforebegin",'<button class="btn" data-a="m3view" data-i="3d">3D view</button>')}}};
+document.head.insertAdjacentHTML("beforeend",`<style id="m3-css">
+body.m3on{overflow:hidden}body.m3on #app{visibility:hidden}body.m3on #cs{z-index:60}
+#m3load{position:fixed;inset:0;z-index:45;background:#0c0808;color:#efe7da;display:grid;place-content:center}#m3load b{font:40px "Permanent Marker",cursive}
+.m3pick{border:2px solid var(--muted);background:var(--card);padding:16px 18px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.m3pick h2{margin:0 0 2px;font-size:1.5rem}.m3pick p{margin:0}.m3pick .acts{margin:0}.m3t{flex-basis:100%}.m3t summary{cursor:pointer;min-height:32px}.m3l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+</style>`);
+/* @@M3D-END */
+
 if(P){suspectsTab();corkTab()}booted=true;render();netInit();
 </script>
 </body>

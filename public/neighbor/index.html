@@ -2910,6 +2910,58 @@ if(BTA_EMBED){
  VIEW='admin';
 }else openAdmin=function(){location.href='/admin#neighbor'};
 
+/* @@3D-START */
+/* ---------- 3D street (test, 2026-12-23) ----------
+   You can live this life in first person: walk around your house and street, and use things there to open the same pages.
+   Presentation only. The 3D view reads S and calls the functions above; rules, randomness, seeds and scoring are untouched,
+   and players can switch views at any time. The 3D code is 3d/neighbor3d.js, loaded only when somebody opens it. */
+const N3={mod:null,on:false,busy:false,fail:false,embed:typeof BTA_EMBED!=='undefined'&&BTA_EMBED};
+const n3want=()=>!N3.embed&&!N3.fail&&PREF.get('nqn_view3d',true);
+const n3live=()=>!!(S&&!S.over&&!S.pr&&VIEW!=='badges'&&VIEW!=='admin'&&(!NET.online||NET.user));
+const n3close=closeModal;
+const N3G={get S(){return S},VI,VCOL,vic,esc,money,half,cap,household,smarten,sound:()=>SOUND_ON,strip:()=>{vSyncStrip();return VSTRIP},cutting:()=>!!CUT,hideModal:()=>n3close(),
+ tab:k=>{tab=k;render()},openNight:()=>openNight(false),endSeason:()=>endSeason(),exit:()=>{PREF.set('nqn_view3d',false);n3shut();render()},
+ card:id=>{VSEL=id;const d=document.createElement('div');d.innerHTML=vPeople();const c=d.querySelector('.vpcard');return c?c.outerHTML:''}};
+async function n3open(){if(N3.on||N3.busy)return;N3.busy=true;document.body.insertAdjacentHTML('beforeend','<div id="n3load" role="status"><b>'+esc(S.town)+', '+S.year+'</b><span>Turning onto your street</span></div>');
+ try{if(!N3.mod)N3.mod=await import(NET.online?'/neighbor/3d/neighbor3d.js':'./3d/neighbor3d.js');await new Promise(r=>setTimeout(r,40));if(n3live()){N3.on=true;document.body.classList.add('n3on');await N3.mod.open(N3G);if(!n3live())n3shut()}}
+ catch(e){console.error(e);N3.fail=true;n3shut();render();popToast('3D could not start','You can keep playing in the classic view.',{icon:'x',col:'#7b6f61'})}
+ const l=document.getElementById('n3load');if(l)l.remove();N3.busy=false}
+function n3shut(){if(N3.mod)N3.mod.close();N3.on=false;document.body.classList.remove('n3on','n3sheet','n3hold')}
+const n3render=render;render=function(){n3render();const live=n3live();
+ if(N3.on&&!live){n3shut();window.scrollTo(0,0)}
+ else if(live&&!N3.on&&n3want())n3open();
+ else if(N3.on&&!N3.busy)N3.mod.sync();
+ if(live&&!N3.on&&!N3.embed){const n=document.querySelector('.vtop');if(n&&!N3.fail)n.insertAdjacentHTML('afterend','<div class="n3bar"><button class="btn teal" onclick="PREF.set(\'nqn_view3d\',true);render()">'+vic('home',18)+' Walk your street in 3D</button></div>')}};
+const n3new=newGame;newGame=function(o){n3new(o);if(n3live()&&n3want())n3open()};
+// Events remember what they are, so the 3D view can stage them in the right place
+Object.keys(EV).forEach(k=>{const f=EV[k];EV[k]=function(d){const e=f.apply(this,arguments);if(e&&typeof e==='object')e.n3={type:k,d};return e}});
+const n3event=drawEvent;drawEvent=function(){n3event();if(N3.mod)N3.mod.event(curEv);else N3.ev=curEv};
+const n3show=showModal;showModal=function(h,dark){if(N3.on&&S&&!S.pr&&/<h2>Morning<\/h2>/.test(h)){const c=S.cases[S.cases.length-1];if(N3.mod.night(()=>n3show(h,dark),{home:c.home,city:c.city,traces:c.traces,cabin:!!(NS&&NS.cabin&&S.cabin)}))return}n3show(h,dark)};
+// These three short cutscenes happen in the 3D world instead
+const n3cut=playCut;playCut=function(id,data,done){if(N3.on&&(id==='knock'||id==='morning')){done();return}n3cut(id,data,done)};
+const n3title=titleScreen;titleScreen=function(){const w=n3want();let h=n3title();if(N3.embed)return h;
+ h=h.replace('<div class="setrow">',`<label style="margin-top:12px">How do you want to play?</label><div class="n3pick">${[[1,'home','In 3D','Walk your house and street'],[0,'plan','Classic','Pages and pictures']].map(([v,i,a,b])=>`<button type="button" class="${w===!!v?'on':''}" aria-pressed="${w===!!v}" onclick="PREF.set('nqn_view3d',${!!v});document.querySelectorAll('.n3pick button').forEach((b,i)=>{const on=i===${v?0:1};b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})">${vic(i,26)}<b>${a}</b><span>${b}</span></button>`).join('')}</div><div class="setrow">`);
+ if(!NET.online)h=h.replace('<div class="card" style="margin-top:16px"><p>You',`<div class="card n3test" style="margin-top:16px"><h3>Test: jump into a life</h3><p class="small muted">So you can see the different houses and decades without playing for an hour. Only this test page has these.</p><div>${N3T.map((x,i)=>`<button class="btn sm" onclick="n3jump(${i})">${x[0]}</button>`).join('')}</div></div><div class="card" style="margin-top:16px"><p>You`);
+ return h};
+/* test page only: ready-made lives */
+const N3T=[['1950, first apartment'],['1957, newlyweds, bungalow'],['1974, family home, two cars'],['1988, house on the hill, police outside'],['2012, everyone suspects you']];
+function n3jump(i){const go=()=>{const c=CUTS_ON;CUTS_ON=false;const w=PREF.get('nqn_view3d',true);PREF.set('nqn_view3d',false);newGame({first:'Pat',last:'Miller',pron:'they',pref:'anyone',town:'Maple Hollow'});CUTS_ON=c;PREF.set('nqn_view3d',true);S.queue=[];n3close();
+ const Y=[1950,1957,1974,1988,2012][i],f=infl(Y);S.year=Y;S.t=(Y-1950)*4;S.age=18+Math.min(Y-1950,[0,7,24,38,44][i]);S.startYear=1950;S.cash=[300,900,2600,6000,9000][i]*f;S.people.forEach(p=>{p.age+=S.age-18;if(p.age>88)p.alive=false});
+ const h=(id)=>{const H=HOMES.find(x=>x.id===id),v=homePrice(H);S.house={tier:id,value:v,loan:v*.5,rate:.05,pay:v*.01}},kid=(g,a)=>S.people.push(mk('child',g,a,{last:'Miller',close:70,trust:85})),kase=(n,y,st,p,o)=>S.cases.push(Object.assign({id:S.uid++,name:'the '+n+' case',city:S.town,home:true,year:y,season:0,traces:{print:.4,bio:.6,witness:.4,vehicle:.3,digital:0},link:.2,care:.45,progress:p,status:st,age:(Y-y)*4,coldAt:10},o||{}));
+ const job=(k,l)=>{setJob(k,l);S.job.perf=60;S.job.tenure=8;S.job.start=Y-3};
+ if(i>=1){const s=mk('spouse',i%2?'f':'m',S.age-1,{close:75,trust:80});S.people.push(s);S.everMarried=true;S.need=45;S.prep=40}
+ if(i===1){h('starter');S.cars=[1500*f];job('plant',1)}
+ if(i===2){h('family');S.cars=[1600*f,900*f];job('sales',2);kid('f',9);kid('m',5);kase('Fairgrounds',1966,'cold',35);kase('Quarry Lane',1973,'open',30);S.count=2;S.need=72;S.prep=70;spouse().susp=30;S.standing=62}
+ if(i===3){h('hill');S.cars=[2000*f,1500*f];S.cabin={value:6000*f};job('bank',2);kid('m',15);kase('Union Station',1969,'cold',50);kase('Drive-In',1978,'cold',42);kase('Route 9',1986,'open',68);S.count=3;S.focus=62;S.need=55;S.prep=80;S.standing=70}
+ if(i===4){h('family');S.cars=[2200*f];job('office',3);kase('Water Tower',1991,'open',74,{f50:1});kase('Overpass',2009,'open',55);S.count=2;S.focus=40;S.need=88;S.prep=50;S.people.forEach(p=>{if(p.alive)p.susp=48+S.people.indexOf(p)%3*12;p.lastConf=S.t});}
+ S.log=[];log('You are living in '+S.town+'.');if(S.cases.length)log('Police ask for help with '+S.cases[S.cases.length-1].name+'.','case');tab='season';VSTRIP=null;render()};confirmNew(go)}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#modal .dark .btn.ghost{color:#ebe3d0;border-color:#ebe3d0}
+#n3load{position:fixed;inset:0;z-index:18;background:#141a28;color:#ebe3d0;display:grid;place-content:center;text-align:center;gap:6px;font:17px Karla,sans-serif}#n3load b{font:400 40px "DM Serif Display",serif;color:#f0c9bd}
+.n3pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.n3pick button{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.n3pick button.on{border-color:var(--teal);background:#fff;box-shadow:0 3px 0 var(--teal)}.n3pick span{font-size:13px;color:var(--muted)}
+.n3test div{display:flex;flex-wrap:wrap;gap:8px}.n3test .btn{min-height:40px}.n3bar{margin:0 0 8px}.n3bar .btn{display:inline-flex;gap:7px;align-items:center}
+</style>`);
+/* @@3D-END */
 render();
 netInit();
 </script>

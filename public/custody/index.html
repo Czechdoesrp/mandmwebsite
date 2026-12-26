@@ -1548,6 +1548,59 @@ if(BTA_EMBED){
 netInit();
 }
 
+/* @@3D-START */
+/* ---------- 3D crime scene (test, 2026-12-23) ----------
+   The scene phase can be walked in 3D. Everything here is presentation: the 3D view calls act(), leave() and the
+   other rules above, and the floor plan and the 3D view share the same case state S, so players can switch at any time.
+   The 3D code itself is 3d/custody3d.js and is only loaded when somebody opens the 3D view. */
+const D3EMBED=typeof location!=='undefined'&&/panel=admin/.test(location.search);
+const D3={mod:null,busy:false,on:false,rid:null,start:false,err:''};
+const d3src=()=>NET.online?'/custody/3d/custody3d.js':'./3d/custody3d.js';
+const D3G={get S(){return S},O,act,leave,respond,worth,cued,clk,esc,notes,when,vi,snd,render:()=>render(),TOOLS:VX_TOOLS,ROLE:VX_ROLE,START,MUTS,chips:()=>vxChips(),notebook:()=>vxNotebook(),spatSVG:sp=>vxSpatSVG(sp),partner:PARTNER,ask,confront,contraOK:i=>contraOK(i),granted:i=>granted(i),pc:i=>pc(i),cardName:k=>cardName(k),story:()=>story(),PERS,face:(i,n)=>vxFace(i,n),moodOf:x=>x>=70?'Rattled':x>=40?'Uneasy':'Calm',mood:i=>D3G.moodOf(S.stress[i]),
+ look:i=>({hair:vxHair[(S.c.seed+i)%vxHair.length],skin:['#e7c9a9','#c99a74','#8d5a3b','#f1d5bd'][(S.c.seed+i*3)%4],coat:colorOf(S.c.sus[i].coat,COATC)}),closed(){D3.on=false;const pop=document.getElementById('vx-pop');if(pop)pop.classList.remove('show');document.body.classList.remove('d3on');render()}};
+async function d3open(mode){if(D3.busy||D3.on)return;D3.busy=true;D3.err='';D3.start=false;d3start();document.body.insertAdjacentHTML('beforeend','<div id="d3load" role="status"><b>'+(mode==='replay'?'Rebuilding that night':mode==='iv'?'Opening the interview room':'Driving to the scene')+'</b><span>'+esc(mode==='iv'?S.c.sus.map(s=>s.first).join(', '):S.c.sc.place)+'</span></div>');
+ try{if(!D3.mod)D3.mod=await import(d3src());await new Promise(r=>setTimeout(r,60));await D3.mod.open(D3G,mode);D3.on=true;document.body.classList.add('d3on')}
+ catch(e){console.error(e);D3.err='3D could not start in this browser. You can keep playing on the regular screens.';S.msg=D3.err;render()}
+ const l=document.getElementById('d3load');if(l)l.remove();D3.busy=false}
+function d3start(){let el=document.getElementById('d3start');if(!D3.start||S.phase!=='scene'){if(el)el.remove();return}
+ if(!el){document.body.insertAdjacentHTML('beforeend','<div id="d3start" role="dialog" aria-modal="true" aria-label="New case"></div>');el=document.getElementById('d3start')}
+ const C=S.c,st=C.staging,w=C.weapon.kind;
+ el.innerHTML=`<div class="d3box"><p class="d3k">${S.week?'Case of the Week':'Case #'+C.seed}</p><h2>${esc(C.sc.label)}</h2><p class="d3p">${esc(C.sc.place)}</p>
+ <p>${esc(C.victim)} was found by ${esc(C.sc.discover)} at 8:00 AM, ${st==='suicide'?'an apparent suicide':st==='accident'?'an apparent fall':({blunt:'with a head wound',knife:'with a stab wound',lig:'with marks on the neck',poison:'with no visible wounds',gun:'with a gunshot wound'})[w]}. You have the scene until ${clk(S.end)}.</p>
+ <button class="d3go" data-d3="open">${vi('scene',24)}Walk the scene in 3D</button><button class="d3alt" data-d3="plan">Use the floor plan</button>
+ ${S.week||NET.online?'':`<p class="d3k d3t">For this test, pick a location</p><div class="d3locs">${Object.keys(SC).map(k=>`<button data-d3="loc" data-v="${k}" aria-pressed="${k===C.scene}">${esc(SC[k].label)}</button>`).join('')}</div><button class="d3alt d3skip" data-d3="skip">${vi('person',22)}Skip to the interviews</button><p class="d3s">The scene, lab and board are done for you.</p>`}</div>`}
+const d3render=render;render=function(){
+ if(D3.rid!==S.rid){D3.rid=S.rid;D3.start=S.phase==='scene'&&!D3.on&&!D3EMBED}
+ d3render();d3start();
+ if(!D3.on&&(S.phase==='scene'||S.phase==='investigate')){const c=document.querySelector('.card.plan');let b=document.getElementById('d3btn');if(!b){c.insertAdjacentHTML('beforeend','<button id="d3btn" data-d3="open"></button>');b=document.getElementById('d3btn')}b.hidden=false;b.innerHTML=vi('scene',22)+(S.phase==='scene'?'Walk it in 3D':'Look around again in 3D')}else{const b=document.getElementById('d3btn');if(b)b.hidden=true}
+ if(D3.on&&D3.mod)D3.mod.sync()};
+const d3sus=vxSuspects;vxSuspects=function(){const h=d3sus();return S.phase!=='investigate'?h:h.replace('Interview room</h2>','Interview room</h2><button class="d3replay" data-d3="iv">'+vi('person',22)+'Interview them in 3D</button>')};
+/* Test only: works the scene, the lab, the canvass and part of the board through the game's own rules, so the interviews can be tried right away */
+function d3skip(){S.suit=true;const C=S.c,ord={body:0,contact:1,weaponHide:2,struggle:3,docs:4,phone:5,cleanup:6,outside:-1};
+ for(const o of C.sc.objs.slice().sort((a,b)=>(ord[a.role]??9)-(ord[b.role]??9)))for(const t of ['examine','photo','prints','uv','collect'])if(S.phase==='scene'&&(t==='examine'?ord[o.role]!=null:worth(o,t))){S.sel=o.id;act(t)}
+ if(S.phase==='scene')leave();const rank=e=>(typeof e.src==='number'?0:9)-evW({...e,q:'full'});
+ for(const e of S.ev.slice().sort((a,b)=>rank(a)-rank(b))){const ty=TYPES[e.type];if(e.sent||e.contam||S.budget<ty.c)continue;S.budget-=ty.c;e.sent=true;e.due=S.t+ty.h*60}
+ C.leads.forEach((L,j)=>{if(L.kind==='wit'&&!S.lead[j])canvass(j)});for(let n;(n=nextDue())&&n<S.dl-1500;)S.t=n;
+ S.ev.forEach((e,i)=>{if(done(e))S.opened.add(i)});for(const c of boardCards()){const[k,x]=c.key.split('-'),src=k==='e'?S.ev[+x].src:leadSrc(+x);if(typeof src==='number')S.pin[c.key]=src}
+ S.modal=null;S.msg='';S.tab='sus';S.vxSus=0;D3.start=false;render()}
+const d3verdict=verdict;verdict=function(){return d3verdict().replace('The real order</h3>','The real order</h3><button class="d3replay" data-d3="replay">'+vi('scene',22)+'Watch it happen in 3D</button>')};
+if(typeof document!=='undefined'&&document.getElementById('plan')){
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-d3]');if(!b)return;const k=b.dataset.d3;
+  if(k==='open')d3open('walk');else if(k==='iv')d3open('iv');else if(k==='skip'){d3skip();d3open('iv')}else if(k==='replay')d3open('replay');else if(k==='plan'){D3.start=false;d3start()}
+  else if(k==='loc'){let s;do{s=Math.floor(Math.random()*9e6)+1e6}while(gen(s,genOpts(false,[],CAR)).scene!==b.dataset.v);reset(s)}});
+ document.head.insertAdjacentHTML('beforeend',`<style id="d3-css">
+ body.d3on{overflow:hidden}body.d3on>.wrap{visibility:hidden}body.d3on #vx-pop{display:none}
+ #d3load{position:fixed;inset:0;z-index:46;background:#08111b;color:#f3efe4;display:grid;place-content:center;text-align:center;gap:6px;font:16px Barlow,sans-serif}#d3load b{font:700 34px "Barlow Condensed",sans-serif}#d3load span{color:#a9bccb}
+ #d3start{position:fixed;inset:0;z-index:45;background:rgba(6,13,21,.86);display:grid;place-items:center;padding:16px;overflow:auto}
+ .d3box{background:#f4efe2;color:#16202a;max-width:520px;width:100%;padding:26px 26px 24px;border-top:10px solid #f5c518;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+ .d3box h2{font:700 46px/1 "Barlow Condensed",sans-serif;margin:2px 0 2px;color:#16202a}.d3box p{margin:0 0 16px;font-size:17px;line-height:1.5}.d3box .d3k{margin:0;font-size:15px;color:#5a6470}.d3box .d3p{color:#5a6470;margin-bottom:14px}.d3box .d3t{margin:20px 0 8px;border-top:1px solid #d3cab5;padding-top:14px}
+ .d3go,.d3alt,.d3locs button,#d3btn,.d3replay{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font:700 19px "Barlow Condensed",sans-serif;border-radius:6px;min-height:50px}
+ .d3go{width:100%;background:#16202a!important;color:#fff!important;border:0!important;font-size:22px}.d3go:hover{background:#25384a!important}.d3alt{width:100%;margin-top:8px;background:transparent!important;color:#16202a!important;border:1.5px solid #16202a!important}
+ .d3box .d3s{margin:6px 0 0;font-size:15px;color:#5a6470;text-align:center}.d3locs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.d3locs button{min-height:44px;font-size:16px;background:#e6dec9!important;color:#16202a!important;border:1.5px solid transparent!important;padding:4px}.d3locs button[aria-pressed=true]{border-color:#16202a!important;background:#f5c518!important}
+ #d3btn,.d3replay{margin:10px 0 0;width:100%;background:#f5c518!important;color:#1b1400!important;border:0!important}#d3btn svg,.d3replay svg,.d3go svg{width:24px!important;height:24px!important;flex:none;min-height:0}#d3btn[hidden]{display:none}.d3replay{margin:4px 0 14px}
+ </style>`)}
+if(typeof document!=='undefined'&&document.getElementById('plan'))render();
+/* @@3D-END */
 if(typeof window!=='undefined')window.__coc={NET,AD,submitResult,careerStep,genOpts,MUTS,evS,gen,reset,act,get S(){return S},set S(v){S=v},get CAR(){return CAR},set CAR(v){CAR=v},respond,result,weight,strength,pc,buildTrial,ask,confront,leave,tlScore,verdict,trialView,render,pinTo,mpick,markFrame,openFoot,connect,finishCase,candidates,boardCards,DEDS,chips,leadSrc,rankOf};
 }
 </script>
